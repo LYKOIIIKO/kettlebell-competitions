@@ -1,0 +1,48 @@
+# Adjacent-sport research: one-secretary competition workflow
+
+Research date: 2026-12-16.
+
+## Scope and confidence
+
+This note answers which practices from weightlifting, powerlifting, and strongman can reduce the work of one competition secretary. It uses first-party rulebooks, federation documents, and software documentation. It does not treat any source as proof that one person can replace referees or other required officials.
+
+The strongest evidence is normative: the current [IWF Technical and Competition Rules & Regulations 2026](https://iwf.sport/wp-content/uploads/downloads/2026/10/IWF-TCRR-2026.pdf) and [IPF Technical Rulebook, effective 1 March 2026](https://www.powerlifting.sport/fileadmin/ipf/data/rules/technical-rules/english/2026_IPF_Technical_Rulebook__effective_01_March_2026__v3.pdf). The software sources show feasible implementations, but their feature claims still require a local pilot.
+
+## Verified patterns
+
+| Area | Verified practice | Design implication for this project |
+| --- | --- | --- |
+| Weigh-in | IWF uses a start list, weigh-in list, athlete cards, and a secretariat. Two referees verify each athlete's bodyweight, while the secretary records it. The athlete is called by lot number. ([IWF TCRR 2026, Regulation 6.4](https://iwf.sport/wp-content/uploads/downloads/2026/10/IWF-TCRR-2026.pdf#page=73)) | Keep an immutable weigh-in record with athlete identity, category, bodyweight, timestamp, lot number, officials, and a correction history. Do not overwrite a prior value. |
+| Weigh-in and entry data | IWF's weigh-in list includes lot number, athlete identity, entry total, bodyweight, first attempts, and official signatures. ([IWF TCRR 2025, sections 3.4.4–3.4.5](https://iwf.sport/wp-content/uploads/downloads/2025/05/IWF-TCRR-2025-as-of-01-June-2025.pdf#page=15)) | Make the weigh-in form the source for starting attempts and later start-list generation. Support a print-ready form with signature fields. |
+| Official documents | IWF defines a start-list package, weigh-in list, athlete card, protocol, and final-results package. The protocol may be handwritten or computer generated. ([IWF TCRR 2025, sections 3.4.4–3.4.8](https://iwf.sport/wp-content/uploads/downloads/2025/04/IWF-TCRR-2025.pdf#page=17)) | Generate every print/export artifact from one event ledger. Include a paper protocol path for a network or device failure. |
+| Call order | IWF's official technology guidance orders calls by bar weight, attempt number, previous attempt sequence, then start number. ([IWF technology guidance](https://iwf.sport/wp-content/uploads/downloads/2015/11/IWF-Guidelines_Sport-Equipment-Licensing.pdf#page=12)) | Implement call order as a pure, testable rule. Show the reason for the current order and allow an authorised correction with an audit entry. |
+| Ranking | IWF uses explicit tie-break keys for lifts and totals: best result, bodyweight, attempt number, previous attempts, and lot number. ([IWF technology guidance](https://iwf.sport/wp-content/uploads/downloads/2015/11/IWF-Guidelines_Sport-Equipment-Licensing.pdf#page=12)) | Store all tie-break inputs. Never resolve a tie by display order or an implicit database order. |
+| Powerlifting grouping | IPF requires groups when a session has 15 or more lifters. It groups by prior best totals, with lower totals lifting first. ([IPF rulebook, section 6.1](https://www.powerlifting.sport/fileadmin/ipf/data/rules/technical-rules/english/2026_IPF_Technical_Rulebook__effective_01_March_2026__v3.pdf#page=27)) | Provide a deterministic grouping preview before publishing starts. Preserve the input ranking and the secretary's approval as an event revision. |
+| Attempt intake | IPF records first attempts at weigh-in, then uses coloured attempt cards. A lifter or coach submits the next attempt directly to the designated official, which removes the need for numerous marshals. ([IPF rulebook, section 6.1](https://www.powerlifting.sport/fileadmin/ipf/data/rules/technical-rules/english/2026_IPF_Technical_Rulebook__effective_01_March_2026__v3.pdf#page=26)) | Support both a typed secretary entry and a paper/card fallback. Validate the next attempt against the event rules before it enters the call queue. |
+| Judge decisions | IPF uses three referee decisions, white/red lights, and numbered failure cards. If the electrical system fails, referees use flags or paddles. ([IPF rulebook, sections 2.8–2.9](https://www.powerlifting.sport/fileadmin/ipf/data/rules/technical-rules/english/2026_IPF_Technical_Rulebook__effective_01_March_2026__v3.pdf#page=9)) | Model a lift decision as structured data: valid/invalid, individual referee votes, failure reasons, and final decision. Keep a manual-entry path for flags or paddles. |
+| Strongman event schema | World Strongman's technical framework makes event parameters explicit: load, attempts, repetitions, time limit, progression, equipment, sequence, result, and tie-break. It distinguishes `NO LIFT` from `NO REP`. ([Power Octathlon Technical Rules](https://worldstrongman.org/power-octathlon-technical-rules/)) | Use configurable event definitions instead of hard-coding kettlebell disciplines. Store the result kind and invalid-attempt reason separately from the numeric result. |
+| Local operation | OWLCMS documents local laptop operation, a relational database, local decisions/timers, athlete registration and weigh-in screens, marshal/announcer screens, and session/interim/final result packages. ([OWLCMS documentation](https://jflamy.github.io/owlcms4/)) | Make the competition usable on a local machine with no internet. Keep displays as projections of local state, not as separate sources of truth. |
+| Autosave and recovery | OpenLifter documents offline operation, autosave, USB-based multi-platform work, CSV registration, and one audience-readable display. ([OpenLifter comparison and design goals](https://www.openlifter.com/en/about/)) | Save after every meaningful state transition. Add a portable backup and a restore check before competition day. Treat a backup as a first-class event artifact. |
+| Print and resume | British Weightlifting's competition-management guide documents a Windows/Excel local program, automatic save/resume, print, archive export, and failed-lift marking by strikeout. It also warns that changing the workbook format can destroy data. ([British Weightlifting program guide, pp. 1–3 and 16](https://britishweightlifting.org/resources/weightlifting-competition-management-program-user-guide-160321152231.pdf)) | Prefer a controlled UI and generated files over direct editing of a spreadsheet. Make printed results readable in monochrome and retain the event data separately from the archive export. |
+
+## Recommended minimum for a one-secretary mode
+
+1. **One local event ledger.** Store registration, division, lot/start number, weigh-in, starting attempts, attempts, decisions, ranking inputs, and publication revisions together.
+2. **Two explicit engines.** Keep `call_order` and `ranking` as separate deterministic functions. Each function must expose its rule version and tie-break keys.
+3. **Fast intake screens.** Use one keyboard-first secretary screen for weigh-in, next attempt, decision, correction, and print. Show the current athlete, next athlete, pending input, and timer state.
+4. **Paper-compatible outputs.** Produce start lists, weigh-in sheets, athlete cards, attempt/protocol sheets, and final results. Number each printed revision.
+5. **Offline recovery.** Run from a local database. Autosave after every state transition. Write a portable backup after each session and before each print batch. Provide an explicit restore command and test it with a copy of the event.
+6. **Audit trail.** Record who changed a value, when, why, and what the previous value was. Do not delete a recorded attempt or weigh-in.
+7. **Role boundary.** A one-secretary mode can reduce data-entry and publication work. It cannot remove the rulebook's required referees, jury, or identity and weigh-in checks.
+
+## Gaps and validation work
+
+- **No source validates the exact one-secretary staffing model.** IWF requires a weigh-in secretariat and two referees per athlete. IPF requires two or three referees at weigh-in and assigns separate operational roles. Treat one-secretary mode as a workload feature, not a staffing claim.
+- **Offline recovery needs an acceptance test.** OpenLifter and the British Weightlifting guide document offline/autosave behaviour, but neither proves recovery for this project's data model. Test power loss during weigh-in, after a referee decision, during printing, and during a correction.
+- **Current kettlebell rules are missing from this comparison.** The report does not choose tie-breaks, invalid-attempt semantics, category rules, or session limits for kettlebell events. Those must come from the project's approved rule set.
+- **World Strongman page currency is limited.** Its rules page identifies the current edition as 2022–2025. Use the strongman source for a useful event-schema pattern, not as a current 2026 competition-policy authority.
+- **Implementation claims are self-reported.** OWLCMS and OpenLifter are first-party project documentation. Confirm release versions, export formats, and restore behaviour in a pilot before adopting any product or design wholesale.
+
+## Bottom line
+
+The reusable pattern is an offline-first event ledger with explicit rule engines, generated paper artifacts, structured judge decisions, and tested backups. The IWF model is the best template for the secretary's documents; the IPF model is the best template for attempt intake and referee fallback; the strongman model is useful for configurable event definitions.

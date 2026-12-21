@@ -30,7 +30,8 @@ Create an original modern design on one portrait A4 page (210 × 297 mm). Start 
 
 ## Check the exported PDF
 
-- Verify page count, dimensions and orientation. Inspect the full page at print size for clipping, overlap and readable contact details.
-- Check every date, time, address, category boundary, weight, duration and phone digit against the sources.
-- Pick an athlete in each group. Confirm they can find their category, equipment, scoring rule, application steps and arrival time without consulting the regulations.
-- Save the verified `poster.pdf` beside its `regulations.pdf`.
+Save the final `poster.pdf` beside its `regulations.pdf` when all three checks pass.
+
+- [ ] The PDF contains one portrait A4 page. At print size, all text including contact details is legible, with no clipping or overlap.
+- [ ] Every date, time, address, category boundary, weight, duration and phone digit matches the signed regulations and confirmed clarifications.
+- [ ] For one sample athlete in each group, the poster alone identifies their category, equipment, scoring rule, application steps and arrival time.

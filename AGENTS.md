@@ -7,6 +7,10 @@
 
 Write agent-facing files in English. Write project glossaries in Russian.
 
+## Tournament archive and posters
+
+Before archiving tournament documents or creating, updating, or reviewing a poster, read the [poster guide](docs/agents/poster.md).
+
 ## Implementation
 
 File each agreed change as a GitHub issue first. Approval of a plan or specification authorizes filing, not implementation. Start implementation only on a separate, explicit request from the repository owner with the issue number. This rule applies to every skill.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<!-- Прототип №38. Сравнение трёх вариантов регистрации на ноутбуке через ?variant=A/B/C. -->
+<!-- Прототип №38. Выбран вариант В. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Регистрация спортсменов · Гиревой спорт</title>
@@ -15,7 +15,7 @@ button:hover{background:#edf7f3}
 :focus-visible{outline:3px solid #3b92c8;outline-offset:1px}
 svg{width:18px;height:18px;vertical-align:middle;flex:none}
 header{background:white;border-bottom:1px solid var(--line)}
-.bar,.brand,.row,.search,.actions,.profile,.filters,.switch,.switch button,.status,.event{display:flex;align-items:center}
+.bar,.brand,.row,.search,.profile,.filters,.status,.event{display:flex;align-items:center}
 .bar,.row{justify-content:space-between;gap:14px}
 .bar,main{max-width:1536px;margin:auto;padding:0 3vw}
 .bar{height:60px;font-size:14px}
@@ -53,7 +53,7 @@ kbd{font:12px "Segoe UI";color:var(--muted);border:1px solid var(--line);border-
 .s2{background:#e1f4ec;color:#066049}
 .primary{color:white;background:var(--green);border-color:var(--green)}
 .primary:hover{background:#034936}
-.actions{gap:9px}
+.title h1{margin-right:12px} .title>div:first-child{display:flex;align-items:center;gap:12px}
 .profile{gap:13px}
 .avatar{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:50%;font-weight:600;color:#2a5b51;background:#e4efeb}
 .t1{background:#e9edf8;color:#405884}
@@ -63,7 +63,7 @@ dialog{border:none;border-radius:18px;box-shadow:0 20px 70px #122e2933;padding:2
 dialog::backdrop{background:#10292355}
 .close{padding:5px;border:none}
 form .profile{margin:18px 0}
-form .profile small,.card small{display:block;margin-top:3px}
+form .profile small{display:block;margin-top:3px}
 dl{margin:14px 0;border-block:1px solid var(--line);padding:10px 0}
 dl .row{padding:5px 0}
 dt{color:var(--muted);font-size:14px}
@@ -76,18 +76,6 @@ dd{font-weight:600;margin:0;text-align:right}
 form>button{width:100%;padding:12px}
 form>button+button{margin-top:8px}
 form>button svg{margin-right:5px}
-.A{background:#fafbf9;font-size:17px}
-.A main,.A .bar{max-width:1250px}
-.A h1{font-size:32px}
-.A .title{padding:26px 0}
-.A .toolbar{margin-bottom:16px}
-.A .search{width:37%}
-.A .filters button{font-size:15px}
-.card{background:white;border:1px solid var(--line);border-radius:12px;padding:15px 20px;display:grid;grid-template-columns:2fr 1.12fr .75fr 1fr 146px;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer}
-.card:hover{border-color:#6fa692}
-.card.active{border-color:var(--green);box-shadow:inset 4px 0 var(--green)}
-.card .status{font-size:14px}
-.card button{font-size:15px;padding:11px 6px}
 table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;background:white;white-space:nowrap}
 th{position:sticky;top:0;z-index:1;background:#edf3f0;color:#415950;font-size:13px;font-weight:600;box-shadow:inset 0 -1px var(--line)}
 th,td{padding:9px 12px}
@@ -99,31 +87,6 @@ tr.active{background:#e2f3eb}
 tr.active td:first-child{box-shadow:inset 4px 0 var(--green)}
 .name{border:0;background:none;color:inherit;padding:0;text-align:left;font-size:inherit;white-space:normal}
 .name:hover{color:var(--green);text-decoration:underline;background:none}
-.B{background:white;font:14px/1.3 "Segoe UI",sans-serif}
-.B header{background:#064d3e;color:white}
-.B .brand,.B header small{color:white}
-.B .bar,.B main{max-width:none;padding:0 20px}
-.B .bar{height:44px}
-.B .brand{font-size:16px}
-.B main{height:calc(100dvh - 112px)}
-.B .title{padding:10px 0;justify-content:start;gap:24px}
-.B h1{font-size:21px;letter-spacing:-.4px}
-.B .filters{margin-left:auto}
-.B .filters button{border-radius:4px;padding:6px 9px}
-.B .search{width:255px;border-radius:4px}
-.B input{padding:6px 0}
-.B .scroll{border:1px solid #b8cdc3}
-.B td,.B th{padding:4px 9px;border-right:1px solid #dfe8e3}
-.B td{height:32px}
-.B th{background:#e0ebe6;color:#193e33;height:32px}
-.B tbody tr:nth-child(even):not(:hover,.active){background:#f6f9f8}
-.B .status{background:none;padding:0}
-.B .edit{border:0;padding:1px 4px;background:none;font-size:13px}
-.B .edit:hover{text-decoration:underline}
-.B .inline input{width:78px;text-align:center;border-radius:4px;padding:3px}
-.B .inline button{padding:4px 7px;border-radius:4px;font-size:13px}
-.B .inline td{background:#e4f3ec}
-.B .row-total{padding-top:8px;font-size:13px}
 .C .split{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px;min-height:0;flex:1}
 .C .scroll,.C aside{background:white;border:1px solid #d4e1da;border-radius:12px}
 .C .toolbar{margin-bottom:13px}
@@ -146,33 +109,35 @@ tr.active td:first-child{box-shadow:inset 4px 0 var(--green)}
  .C td,.C th{padding:8px 6px}
  .C .toolbar{display:block}
  .C .search{width:100%;margin-bottom:8px}
- .B .bar,.B main{padding:0 10px}
- .B .title{gap:10px}
- .filters button{padding:7px}
- .A .card{grid-template-columns:1.8fr 1fr .65fr 1fr 125px;gap:8px;padding:12px}
 }
-.switch{position:fixed;left:50%;bottom:9px;transform:translateX(-50%);border-radius:40px;padding:5px;background:#142f29;box-shadow:0 4px 16px #16342a29;gap:3px}
-.switch button{border:none;border-radius:28px;background:transparent;color:white;font-size:14px;padding:8px 14px;gap:7px}
-.switch button:hover{background:#34544c}
-.switch button[aria-pressed=true]{background:white;color:#0a4d3e}
-.switch span{font-weight:400}
-.switch .arrow{font-size:19px;padding:3px 11px}
-#notice{position:fixed;bottom:15px;left:20px;font-size:14px;color:#065341;font-weight:600;max-width:240px}
+.primary:disabled,.primary:disabled:hover{cursor:not-allowed;background:#e8eeeb;border-color:#e0e7e4;color:#60736b}
+main{height:calc(100dvh - 110px)}
+#notice{text-align:center;padding:10px;color:var(--green)}
+.entry{border:none;padding:0;font-size:14px}
+.editor{display:grid;gap:14px}
+.editor label{display:grid;gap:5px;font-weight:600}
+.editor input,.editor select{width:100%;min-width:0;font-weight:400}
+.editor .row>*{flex:1}
+.C aside dl{padding:7px 0}
+.profile div,.name{overflow-wrap:anywhere;white-space:normal}
+.C td:nth-child(4){max-width:145px;white-space:normal;overflow-wrap:anywhere}
 </style>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</div>
-<div class="event"><b>Рождественский рывок</b><span>Солигорск · 9 января 2027</span></div>
+<div class="event"><select id="event" aria-label="Пример турнира"><option>Турнир Ушакова · учебный пример</option><option>Рождественский рывок</option></select><span id="date"></span></div>
 <small>Прототип · Данные до перезагрузки</small>
 </div></header>
 <main></main>
 <div id="notice" role="status"></div>
-<nav class="switch" aria-label="Варианты оформления"></nav>
 <dialog aria-label="Карточка спортсмена"></dialog>
 <script>
 const $=s=>document.querySelector(s)
-const url=new URL(location.href)
-const layouts={A:['А','Просторный',VariantA],B:['Б','Компактный',VariantB],C:['В','Сбалансированный',VariantC]}
-let variant=Object.hasOwn(layouts,url.searchParams.get('variant'))?url.searchParams.get('variant'):'A'
+document.body.className='C'
+const christmas=()=>$('#event').selectedIndex===1
+function program(sex){
+  if(christmas())return {'Армейский рывок':sex==='М'?[16,24,32]:[8,10,12]}
+  return sex==='М'?{'Рывок':[24,32],'Двоеборье':[24,32]}:{'Рывок':[16]}
+}
 const icons={
   search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
   clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
@@ -181,7 +146,7 @@ const icons={
   close:'M6 6l12 12M6 18L18 6'
 }
 const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'
-const athletes=[
+const sample=[
   'Александров Иван','Андреева Анна','Белов Андрей','Белов Артём','Бондарь Илья','Васильева Дарья','Волков Павел','Горбунов Никита','Громова Ирина','Денисов Егор','Дрозд Сергей','Егорова Вера','Жуков Максим','Зайцев Кирилл','Иванова Полина','Карпов Олег','Козлов Артур','Кравцова Яна','Лапин Денис','Лисовский Юрий','Макарова Алёна','Мороз Алексей','Никитин Михаил','Новикова Ольга','Орлов Роман','Петров Владислав','Полякова Елена','Романов Игорь','Савин Дмитрий','Сидорова Мария','Соколов Антон','Тихонов Степан','Фомина Ксения','Чернов Ярослав','Шевцов Вадим','Яковлева Инна'
 ].map((name,i)=>{
   const female=[1,5,8,11,14,17,20,23,26,29,32,35].includes(i)
@@ -191,6 +156,9 @@ const athletes=[
   const bell=female?[8,10,12][i%4%3]:[24,16,32,24,16][i%5]
   return {id:i+1,name,sex,state,weight,actual:state===2?weight:undefined,bell,year:1990+(i*7%18),team:['Атлант','Солигорск','Минск','Витязь','Брест','Гомель','Сила'][i%7]}
 })
+const rosters=[sample.map(a=>({...a,discipline:a.id%2?'Рывок':Object.keys(program(a.sex)).at(-1),
+  bell:a.sex==='Ж'?16:a.bell===32?32:24})),sample.map(a=>({...a,discipline:'Армейский рывок'}))]
+let athletes=rosters[0]
 const states=['Не прибыл','На взвешивании','Зарегистрирован']
 const status=a=>{
   const label=a.sex==='Ж'?['Не прибыла','На взвешивании','Зарегистрирована'][a.state]:states[a.state]
@@ -198,13 +166,16 @@ const status=a=>{
 }
 const kg=value=>value.toFixed(2).replace(/(\.\d)0$/,'$1').replace('.',',')
 function category(a,w=a.weight){
-  const limit=a.sex==='Ж'?[60]:a.bell===24?[80,90]:[90]
+  if(!w)return 'Укажите фактический вес'
+  if(!christmas()&&a.bell===32)return 'Абсолютная'
+  const limit=a.sex==='Ж'?[60]:!christmas()?[75,90]:a.bell===24?[80,90]:[90]
   const upper=limit.find(n=>w<n)
   return (upper?'до '+upper:'свыше '+limit.at(-1))+' кг'
 }
-let selected=1,filter=-1,query='',editing=false
+let selected=1,filter=-1,query=''
 const drafts=new Map()
-const inputValue=a=>drafts.get(a.id)??(a.actual?kg(a.actual):'')
+const draftKey=a=>$('#event').selectedIndex+'-'+a.id
+const inputValue=a=>drafts.get(draftKey(a))??(a.actual?kg(a.actual):'')
 const escapeAttr=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 const search=()=>'<label class="search">'+icon('search')+'<input type="search" aria-label="Поиск" placeholder="Фамилия или команда" value="'+escapeAttr(query)+'"><kbd>/</kbd></label>'
 const rows=()=>athletes.filter(a=>(a.name+' '+a.team).toLowerCase().replaceAll('ё','е').includes(query.trim().toLowerCase().replaceAll('ё','е')))
@@ -215,13 +186,13 @@ function filters(){
 }
 function title(){
   const done=athletes.filter(a=>a.state===2).length
-  return `<div class="row title"><div><h1>Регистрация спортсменов</h1></div>
+  return `<div class="row title"><div><h1>Регистрация спортсменов</h1><button class="primary" data-add>＋ Добавить спортсмена</button></div>
   <div class="progress"><div class="row"><span>Зарегистрировано</span><strong>${done} из ${athletes.length}</strong></div><div class="track"><div style="width:${100*done/athletes.length}%"></div></div></div></div>`
 }
 function profile(a){
-  return `<div class="profile"><span class="avatar t${a.id%4}">${a.name.split(' ').map(w=>w[0]).join('')}</span><div><b>${a.name}</b><small>${a.team} · ${a.year} г. р. · ${a.sex}</small></div></div>`
+  return `<div class="profile"><span class="avatar t${a.id%4}">${a.name.split(' ').map(w=>w[0]).join('')}</span><div><b>${escapeAttr(a.name)}</b><small>${escapeAttr(a.team)} · ${a.year} г. р. · ${a.sex}</small></div></div>`
 }
-const action=a=>['Отметить явку','Взвесить','Изменить'][a.state]
+
 const empty='<div class="empty"><p>По этим условиям никого нет</p><button data-reset>Сбросить фильтры</button></div>'
 const toolbar=()=>'<div class="row toolbar">'+search()+filters()+'</div>'
 function field(a){
@@ -231,156 +202,164 @@ function asNumber(value){
   const n=Number(value.replace(',','.'))
   return /^\d{1,3}([.,]\d{1,2})?$/.test(value)&&n>0?n:null
 }
-function details(a,modal){
+function details(a){
   const w=asNumber(inputValue(a))
   return `<form data-person="${a.id}">
-  <div class="row"><span class="label">Участник № ${a.id}</span>${modal?'<button type="button" class="close" aria-label="Закрыть" data-close>'+icon('close')+'</button>':status(a)}</div>
-  ${profile(a)}${modal?status(a):''}
-  <dl><div class="row"><dt>Дисциплина</dt><dd>Армейский рывок</dd></div>
+  <div class="row"><span class="label">Участник № ${a.id}</span>${status(a)}</div>
+  ${profile(a)}
+  <dl><div class="row"><dt>Дисциплина</dt><dd>${a.discipline}</dd></div>
   <div class="row"><dt>Гиря</dt><dd>${a.bell} кг</dd></div>
-  <div class="row"><dt>Заявленный вес</dt><dd>${kg(a.weight)} кг</dd></div></dl>
-  ${a.state===0?'<button class="primary">'+action(a)+'</button>':
+  <div class="row"><dt>Заявленный вес</dt><dd>${a.weight?kg(a.weight)+' кг':'Без заявки'}</dd></div>
+  <div class="row"><button class="entry" type="button" data-entry>Изменить выступление</button></div></dl>
+  ${a.state===0?'<button class="primary">Отметить явку</button>':
     `<label class="weight">Фактический вес, кг</label><div class="field">${field(a)}<span>кг</span></div>
-    <div class="category">${w?'Категория · '+category(a,w):inputValue(a)?'Проверьте вес':'По заявке · '+category(a)}</div>
-    <button class="primary">${icon('check')}${a.state===1?'Зарегистрировать':'Сохранить вес'}</button>`}
+    <div class="category">${w?'Категория · '+category(a,w):inputValue(a)?'Проверьте вес':a.weight?'По заявке · '+category(a):'Укажите фактический вес'}</div>
+    <button class="primary" data-weight ${!w||w===a.actual?"disabled":""}>${icon('check')}${a.state===1?'Зарегистрировать':'Изменить вес'}</button>`}
   </form>`
-}
-function VariantA(list){
-  return title()+toolbar()+'<div class="scroll">'+(list.map(a=>
-    `<div class="card ${a.id===selected?'active':''}" data-id="${a.id}">
-    ${profile(a)}<div>Армейский рывок<small>Гиря ${a.bell} кг</small></div>
-    <div><b>${kg(a.actual??a.weight)} кг</b><small>${a.state===2?'Фактический':'Заявленный'}</small></div>
-    ${status(a)}<button class="${a.state===1?'primary':''}">${action(a)}</button></div>`).join('')||empty)+'</div>'
 }
 function grid(headers,body){
   return '<div class="scroll">'+(body?'<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>':empty)+'</div>'
 }
-const nameButton=a=>'<button class="name">'+a.name+'</button>'
-function VariantB(list){
-  const body=list.map(a=>{
-    const edit=editing&&a.id===selected&&a.state>0
-    const weight=asNumber(inputValue(a))
-    return `<tr data-id="${a.id}" class="${a.id===selected?'active':''} ${edit?'inline':''}">
-      <td>${a.id}</td><td>${nameButton(a)}</td><td>${a.sex}</td><td>${a.year}</td><td>${a.team}</td>
-      <td>Армейский рывок</td><td>${a.bell}</td><td>${kg(a.weight)}</td>
-      <td>${edit?field(a):a.state===2?'<b>'+kg(a.actual)+'</b>':'—'}</td>
-      <td class="limit">${edit?(weight?category(a,weight):'—'):category(a,a.actual)}</td>
-      <td>${status(a)}</td><td>${edit?'<div class="actions"><button class="primary" data-save>Сохранить</button><button data-cancel aria-label="Отменить">×</button></div>':
-        '<button class="edit">'+action(a)+'</button>'}</td></tr>`
-  }).join('')
-  return '<div class="row title"><h1>Регистрация</h1>'+search()+filters()+'</div>'+
-    grid(['№','Фамилия и имя','Пол','Год','Команда','Дисциплина','Гиря, кг','Заявка, кг','Факт, кг','Категория','Статус','Действие'],body)+
-    '<div class="row row-total"><b>Показано '+list.length+' из '+athletes.length+'</b><span>До взвешивания категория указана по заявке</span></div>'
-}
-function VariantC(list,a){
+const nameButton=a=>'<button class="name">'+escapeAttr(a.name)+'</button>'
+function registration(list,a){
   const body=list.map(person=>
-    `<tr data-id="${person.id}" class="${person.id===selected?'active':''}"><td>${person.id}</td><td>${nameButton(person)}</td><td>${person.year}</td><td>${person.team}</td><td>${person.bell}</td><td>${person.actual?kg(person.actual):'—'}</td><td>${status(person)}</td></tr>`).join('')
+    `<tr data-id="${person.id}" class="${person.id===selected?'active':''}"><td>${person.id}</td><td>${nameButton(person)}</td><td>${person.year}</td><td>${escapeAttr(person.team)}</td><td>${person.bell}</td><td>${person.actual?kg(person.actual):'—'}</td><td>${status(person)}</td></tr>`).join('')
   return title()+'<div class="split"><div class="left">'+toolbar()+
     grid(['№','Фамилия и имя','Год','Команда','Гиря, кг','Факт, кг','Статус'],body)+
-    '</div><aside>'+(a?details(a,false):'<p>Выберите спортсмена из списка</p>')+'</aside></div>'
+    '</div><aside>'+(a?details(a):'<p>Выберите спортсмена из списка</p>')+'</aside></div>'
 }
-const keys=Object.keys(layouts)
 const current=()=>athletes.find(a=>a.id===selected)
 function render(keepScroll=true){
   const scroll=keepScroll?$('.scroll')?.scrollTop||0:0
   const list=rows().filter(a=>filter===-1||a.state===filter)
-  if(!list.some(a=>a.id===selected)){selected=list[0]?.id;editing=false}
-  document.body.className=variant
-  $('main').innerHTML=layouts[variant][2](list,current())
+  if(!list.some(a=>a.id===selected)){selected=list[0]?.id}
+  $('#date').textContent=christmas()?'9 января 2027':'17 октября 2026'
+  $('main').innerHTML=registration(list,current())
   $('.scroll').scrollTop=scroll
-  $('.switch').innerHTML='<button data-delta="-1" class="arrow" aria-label="Предыдущий вариант">←</button>'+
-    keys.map(k=>'<button data-variant="'+k+'" aria-pressed="'+(k===variant)+'">'+layouts[k][0]+' <span>'+layouts[k][1]+'</span></button>').join('')+
-    '<button data-delta="1" class="arrow" aria-label="Следующий вариант">→</button>'
-}
-function switchTo(next){
-  variant=next
-  url.searchParams.set('variant',variant)
-  history.replaceState(null,'',url)
-  editing=false
+ }
+$('#event').onchange=()=>{
+  athletes=rosters[$('#event').selectedIndex]
+  selected=1
+  query=''
+  filter=-1
+  $('#notice').textContent=''
   render(false)
-  const scroll=$('.scroll'),active=$('.active')
-  if(active&&active.getBoundingClientRect().bottom>scroll.getBoundingClientRect().bottom){
-    scroll.scrollTop=active.offsetTop-scroll.offsetTop-scroll.clientHeight/2
-  }
 }
-function cycle(delta){switchTo(keys[(keys.indexOf(variant)+delta+keys.length)%keys.length])}
 function focusWeight(){
-  const input=$('main [name=weight],dialog[open] [name=weight]')
+  const input=$('[name=weight]')
   if(input){input.focus();input.select()}
 }
-function openCard(a){
-  $('dialog').innerHTML=details(a,true)
-  if(!$('dialog').open)$('dialog').showModal()
-  focusWeight()
+function editEntry(person){
+  const dialog=$('dialog')
+  dialog.innerHTML=`<form class="editor">
+    <div class="row"><h2>${person?'Изменить выступление':'Добавить спортсмена'}</h2>
+    <button type="button" class="close" aria-label="Закрыть" data-close>${icon('close')}</button></div>
+    ${person?profile(person):`
+      <label>Фамилия и имя<input name="fullName" required maxlength="64" pattern=".*\\S+\\s+\\S+.*" title="Введите фамилию и имя"></label>
+      <div class="row"><label>Год рождения<input name="year" type="number" required min="1900" max="${christmas()?2009:2008}"></label>
+      <label>Пол<select name="sex"><option value="М">Мужской</option><option value="Ж">Женский</option></select></label></div>
+      <label>Команда <input name="team" placeholder="Необязательно" maxlength="40"></label>`}
+    <label>Дисциплина<select name="discipline"></select></label>
+    <label>Вес гири, кг<select name="bell"></select></label>
+    <small role="status"></small>
+    <button class="primary">${person?'Сохранить выступление':'Добавить и взвесить'}</button>
+  </form>`
+  const form=dialog.querySelector('form')
+  const fields=form.elements
+  const sex=()=>person?.sex??fields.sex.value
+  function options(select,values,value){
+    select.replaceChildren(...values.map(v=>new Option(v,v,false,v===value)))
+  }
+  function preview(){
+    const bell=Number(fields.bell.value)
+    const weight=person?.actual??person?.weight
+    form.querySelector('[role=status]').textContent=weight?
+      (person.actual?'По фактическому весу':'По заявке')+' · '+category({...person,bell},weight):'Категория определится после взвешивания'
+    form.querySelector('.primary').disabled=person?.discipline===fields.discipline.value&&person.bell===bell
+  }
+  function bells(){
+    options(fields.bell,program(sex())[fields.discipline.value],Number(fields.bell.value)||person?.bell)
+    preview()
+  }
+  function disciplines(){
+    options(fields.discipline,Object.keys(program(sex())),person?.discipline)
+    bells()
+  }
+  if(!person)fields.sex.onchange=disciplines
+  fields.discipline.onchange=bells
+  fields.bell.onchange=preview
+  disciplines()
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const entry={discipline:fields.discipline.value,bell:Number(fields.bell.value)}
+    if(person)Object.assign(person,entry)
+    else{
+      selected=athletes.length+1
+      athletes.push({...entry,id:selected,name:fields.fullName.value.trim().replace(/\s+/g,' '),
+        year:Number(fields.year.value),sex:sex(),team:fields.team.value.trim()||'—',state:1})
+      query=''
+      filter=-1
+    }
+    dialog.close()
+    render()
+    if(!person)$('.scroll').scrollTop=$('.scroll').scrollHeight
+    focusWeight()
+    $('#notice').textContent=current().name+(person?' · Выступление изменено':' · Регистрация без заявки')
+  }
+  dialog.showModal()
 }
 function save(){
   const a=current()
   const arrival=a.state===0
-  if(arrival)a.state=1
+  if(arrival){a.state=1;if(filter===0)filter=1}
   else{
     const input=$('[name=weight]')
     const weight=asNumber(input.value)
     if(!weight){input.setCustomValidity('Введите положительный вес в кг, например 78,5');input.reportValidity();return}
+    if(weight===a.actual)return
     a.actual=weight
     a.state=2
-    drafts.delete(a.id)
+    drafts.delete(draftKey(a))
   }
-  editing=arrival&&variant==='B'
   render()
-  if(arrival&&a.id===selected){
-    if(variant==='A')openCard(a)
-    else focusWeight()
-  }else $('dialog').close()
+  if(arrival)focusWeight()
   $('#notice').textContent=a.name+(arrival?' · Явка отмечена':' · '+kg(a.actual)+' кг сохранено')
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('button')
   const d=button?.dataset||{}
-  if(d.variant)return switchTo(d.variant)
-  if(d.delta)return cycle(Number(d.delta))
   if('close' in d)return $('dialog').close()
-  if('save' in d)return save()
-  if('cancel' in d){drafts.delete(selected);editing=false;return render()}
+  if('add' in d)return editEntry()
+  if('entry' in d)return editEntry(current())
   if('reset' in d){query='';filter=-1;return render(false)}
   if('filter' in d){filter=Number(d.filter);return render(false)}
   const row=e.target.closest('[data-id]')
   if(!row||e.target.matches('input'))return
   selected=Number(row.dataset.id)
-  const a=current()
-  if(variant==='B'&&a.state===0&&button?.matches('.edit'))return save()
-  editing=variant==='B'
   render()
-  if(variant==='A')openCard(a)
-  else if(variant==='B'&&a.state===0)$('tr.active .edit').focus()
-  else focusWeight()
+  focusWeight()
 })
 document.addEventListener('input',e=>{
   const el=e.target
   if(el.type==='search'){
     const pos=el.selectionStart
     query=el.value
-    editing=false
     render(false)
     const replacement=$('input[type=search]')
     replacement.focus()
     replacement.setSelectionRange(pos,pos)
   }else if(el.name==='weight'){
     el.setCustomValidity('')
-    drafts.set(selected,el.value)
+    drafts.set(draftKey(current()),el.value)
     const w=asNumber(el.value)
-    const label=$('main .category')||$('dialog[open] .category')||$('.inline .limit')
-    if(label)label.textContent=w?(variant==='B'?'':'Категория · ')+category(current(),w):'Проверьте вес'
+    $('[data-weight]').disabled=!w||w===current().actual
+    $('.category').textContent=w?'Категория · '+category(current(),w):'Проверьте вес'
   }
 })
-document.addEventListener('submit',e=>{e.preventDefault();save()})
+$('main').addEventListener('submit',e=>{e.preventDefault();save()})
 document.addEventListener('keydown',e=>{
-  if(e.target.name==='weight'&&variant==='B'){
-    if(e.key==='Enter'){e.preventDefault();save()}
-    if(e.key==='Escape')$('[data-cancel]').click()
-  }
-  if($('dialog').open||e.target.closest('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
+  if($('dialog').open||e.target.closest('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.key==='/'){e.preventDefault();$('input[type=search]').focus()}
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
 })
 render()
 </script>

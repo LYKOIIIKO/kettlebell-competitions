@@ -45,7 +45,7 @@ Leave calculation formulas, individual standings, category mergers and detailed 
 2. Save numbered variants separately. Show a comparison sheet with matching numbers and equal page scales. Wait for the owner's choice.
 3. Keep the selected version unchanged as a reference. Record its identifier, approved wording, protected regions, dimensions and assets with the decision. For revisions, work on a copy. Seek approval for changes to those elements before replacing a reference.
 4. Before downloading logos, check `docs/assets/organizations/README.md` (#77) if available. Reuse the confirmed version. If the library or entry is missing, verify the source and version with the owner. Preserve text credits and pin the assets so later replacements cannot change past releases.
-5. Fit additions by adjusting gaps or reflowing text. Preserve the aspect ratio of every selected element. If space runs out, agree on cuts with the owner.
+5. Fit additions by adjusting gaps or reflowing text. If space runs out, agree on cuts with the owner. Proceed to export when all approved content fits one page and each selected element retains its original aspect ratio.
 
 ## Export and verify
 
@@ -69,4 +69,7 @@ Run `python tools/check-posters.py` from the repository root when available (#78
 
 For [#70 at 549f450](https://github.com/LYKOIIIKO/kettlebell-competitions/pull/70), the owner kept team scoring and the passport reminder. They omitted detailed scoring, category mergers, individual standings and the medical clearance reminder. Medical clearance remains mandatory. These choices apply only to this tournament.
 
-Check the phone against page 2. A 78 kg man enters the up-to-80 kg category with 24 kg and up-to-90 kg with 16 kg. Adding the FSK text credit and six logos must leave variant 2's winter header at its original 67.7 mm height. A reduction to 94% at unchanged width fails even if the page still fits.
+- **Selection.** Identify the numbered winter forest design (variant 2) on the comparison sheet. Use its 67.7 mm header as the reference. A reduction to 94% at unchanged width fails even if the page still fits.
+- **Export.** Render the approved PDF to PNG at 300 dpi. Compare the header with variant 2 and the contact block, FSK text credit and six logos with the preceding partner version (`addd8f7`). Both regions should match their respective references.
+- **Entry.** Verify the phone and 5 January deadline against page 2. Find registration and weigh-in at 10:00 and opening at 10:40 on 9 January in Soligorsk.
+- **Categories.** A 78 kg man enters the up-to-80 kg category with 24 kg and up-to-90 kg with 16 kg. A 45-year-old veteran can choose 16, 20 or 24 kg. A 62 kg woman competes above 60 kg. An eligible press entrant has five minutes and no weight category.

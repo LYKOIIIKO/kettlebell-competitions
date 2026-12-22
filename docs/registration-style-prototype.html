@@ -225,7 +225,7 @@ function registration(list,a){
   const body=list.map(person=>
     `<tr data-id="${person.id}" class="${person.id===selected?'active':''}"><td>${person.id}</td><td>${nameButton(person)}</td><td>${person.year}</td><td>${escapeAttr(person.team)}</td><td>${person.bell}</td><td>${person.actual?kg(person.actual):'—'}</td><td>${status(person)}</td></tr>`).join('')
   return title()+'<div class="split"><div class="left">'+toolbar()+
-    grid(['№','Фамилия и имя','Год','Команда','Гиря, кг','Факт, кг','Статус'],body)+
+    grid(['№','Фамилия и имя','Год','Команда','Гиря, кг','Вес, кг','Статус'],body)+
     '</div><aside>'+(a?details(a):'<p>Выберите спортсмена из списка</p>')+'</aside></div>'
 }
 const current=()=>athletes.find(a=>a.id===selected)

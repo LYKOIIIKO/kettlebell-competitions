@@ -88,7 +88,7 @@ const christmas=(()=>{
  }
  function cutEditor(g){
  if(!g.cuts.some(a=>a.length))return ''
- return '<details><summary>Границы категорий</summary><p>Вес на границе относится к следующей категории. При совместном зачёте по категориям границы меняются для всех гирь сразу.</p>'+g.cuts.map((a,i)=>'<div class="xr"><b>'+bell(g.weights[i])+'</b>'+a.map((x,j)=>'<label>До, кг<input type="number" min="1" data-x="cut'+i+'_'+j+'" value="'+x+'"></label>').join('')+'</div>').join('')+'</details>'
+ return '<details id="cutEditor"><summary>Границы категорий</summary><p>Вес на границе относится к следующей категории. При совместном зачёте по категориям границы меняются для всех гирь сразу.</p>'+g.cuts.map((a,i)=>'<div class="xr"><b>'+bell(g.weights[i])+'</b>'+a.map((x,j)=>'<label>До, кг<input type="number" min="1" data-x="cut'+i+'_'+j+'" value="'+x+'"></label>').join('')+'</div>').join('')+'</details>'
  }
  function settings(){
   const g=groups[active],press=active>=4
@@ -143,7 +143,7 @@ function teamPanel(){
  return heading+'<details><summary>Пример команды · 8 участников</summary>'+list+'</details>'
  }
  function mergePanel(){
- return '<section class="card"><h2>Малочисленные категории</h2><div class="columns"><div>'+grid(field('Порог, человек','threshold','number',1)+field('Заявлено в примере','count'))+select('Решение судей в примере','merge',cfg.merge,[['','Ещё не принято'],['keep','Оставить отдельно'],['join','Объединить с соседней категорией']])+'</div><aside id="xmerge"></aside></div></section>'
+ return '<section class="card"><h2>Малочисленные категории</h2><div class="grid">'+field('Порог, человек','threshold','number',1)+'<p>Если участников меньше, судьи могут объединить соседние категории.</p></div><details><summary>Пример решения судей</summary><div class="columns"><div>'+field('Заявлено в примере','count')+select('Решение судей в примере','merge',cfg.merge,[['','Ещё не принято'],['keep','Оставить отдельно'],['join','Объединить с соседней категорией']])+'</div><aside id="xmerge"></aside></div></details></section>'
  }
  function mergeResult(){
  if(!valid(cfg.count)||!valid(cfg.threshold)||!cfg.threshold)return warn('Проверьте число участников и порог.')
@@ -154,7 +154,7 @@ function teamPanel(){
  const g=groups[active]
  document.querySelectorAll('[data-cut]').forEach(el=>el.textContent=g.pool==='all'?'Общий зачёт':labels(g.cuts[el.dataset.cut]))
  $('#xcalc').innerHTML=awards(g).length?calculation():warn('Проверьте границы категорий.')
- const editor=$('#settings .columns details')
+ const editor=$('#cutEditor')
  if(editor)editor.hidden=g.pool==='all'
  $('#awards').innerHTML=preview(g)
  $('#summary').innerHTML=summary()
@@ -204,4 +204,3 @@ function teamPanel(){
  }
  return {start}
 })()
-

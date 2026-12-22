@@ -86,10 +86,6 @@ const christmas=(()=>{
  function apparatus(g){
  return ({bell:'Гиря',dumbbell:'Гантель',either:'Гиря или гантель'}[g.equipment]||'Уточнить снаряд')+(g.load>0?' · '+num(g.load)+' кг':'')
  }
- function cutEditor(g){
- if(!g.cuts.some(a=>a.length))return ''
- return '<details id="cutEditor"><summary>Границы категорий</summary><p>Вес на границе относится к следующей категории. При совместном зачёте по категориям границы меняются для всех гирь сразу.</p>'+g.cuts.map((a,i)=>'<div class="xr"><b>'+bell(g.weights[i])+'</b>'+a.map((x,j)=>'<label>До, кг<input type="number" min="1" data-x="cut'+i+'_'+j+'" value="'+x+'"></label>').join('')+'</div>').join('')+'</details>'
- }
  function settings(){
   const g=groups[active],press=active>=4
   const rows=g.weights.map((w,i)=>'<div class="xr"><b>'+(press?'Жим':bell(w))+'</b><small data-cut="'+i+'"></small><label>Подъёмы<input type="number" min="0" step="1" data-x="rep'+i+'" value="'+g.reps[i]+'"></label></div>').join('')
@@ -98,7 +94,7 @@ const christmas=(()=>{
    field('Время, мин',press?'pressMin':'minutes','number',1)+'</div><p>Время общее для всех групп упражнения.</p>'+
    (press?'<p>Сравниваем по числу подъёмов отдельно у мужчин и женщин.</p>'+equipment(g):
     radios('Как определить победителя?','mode',g.mode,[['reps','По количеству подъёмов'],['kg','По тоннажу']]))+
-   '<div id="distribution">'+distribution(g)+'</div>'+cutEditor(g)+'</div><aside id="awards" aria-live="polite"></aside></div>'+
+   distribution(g)+'</div><aside id="awards" aria-live="polite"></aside></div>'+
    '<details class="line"><summary>Пример расчёта</summary><div class="columns"><div>'+rows+'</div><aside id="xcalc"></aside></div></details>'
  }
  // Sample athletes in bell order. Compare only within one personal standing.
@@ -154,8 +150,6 @@ function teamPanel(){
  const g=groups[active]
  document.querySelectorAll('[data-cut]').forEach(el=>el.textContent=g.pool==='all'?'Общий зачёт':labels(g.cuts[el.dataset.cut]))
  $('#xcalc').innerHTML=awards(g).length?calculation():warn('Проверьте границы категорий.')
- const editor=$('#cutEditor')
- if(editor)editor.hidden=g.pool==='all'
  $('#awards').innerHTML=preview(g)
  $('#summary').innerHTML=summary()
  $('#questions').hidden=$('#jump').hidden=!issues().length
@@ -186,17 +180,7 @@ function teamPanel(){
  const k=e.target.dataset.x
  if(!k)return
  const x=e.target.type==='number'&&e.target.value!==''?Number(e.target.value):e.target.value
- if(k.startsWith('cut')){
- const [i,n]=k.slice(3).split('_').map(Number)
- const g=groups[active]
- if(g.pool==='joint'){
-  g.cuts.forEach((cuts,j)=>{
-   cuts[n]=x
-   if(j!==i)$('[data-x="cut'+j+'_'+n+'"]').value=x
-  })
- }else g.cuts[i][n]=x
- $('#distribution').innerHTML=distribution(g)
- }else if(k.startsWith('rep'))groups[active].reps[+k.slice(3)]=x
+ if(k.startsWith('rep'))groups[active].reps[+k.slice(3)]=x
  else if(['pool','mode','load','equipment','division'].includes(k))groups[active][k]=x
  else cfg[k]=x
  update()

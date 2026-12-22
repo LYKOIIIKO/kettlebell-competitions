@@ -48,6 +48,16 @@ class Posters(unittest.TestCase):
         for name in ("generate.py", "content.json", "poster.png", "poster.pdf"):
             self.assertIn(name, errors)
 
+    def test_broken_sources(self):
+        source = self.folder / "poster-source"
+        source.mkdir()
+        (source / "generate.py").write_text("if")
+        (source / "content.json").write_text('{"logo":"a.svg","logos":"b.png"}')
+        (source / "a.svg").write_text("<svg>")
+        errors = self.scan()
+        for name in ("generate.py", "a.svg", "b.png"):
+            self.assertIn(f"poster-source/{name} [", errors)
+
     def test_approved_then_stale_png(self):
         self.prepare()
         self.assertEqual(self.scan(), "")

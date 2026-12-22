@@ -66,6 +66,7 @@ def check_generator(generator):
         raise ValueError("empty generator")
     compile(code, str(generator), "exec")
 
+
 def read_content(content):
     data = json.loads(content.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict) or not data:
@@ -93,7 +94,8 @@ def check(folder, archive, diffs):
         try:
             return action()
         except Exception as error:
-            errors.append(f"{key}/{path.name} [{area}] {error}")
+            location = path.relative_to(archive) if path.is_relative_to(archive) else path
+            errors.append(f"{location.as_posix()} [{area}] {error}")
 
     source = folder / "poster-source"
     generator = source / "generate.py"
@@ -101,9 +103,12 @@ def check(folder, archive, diffs):
 
     attempt(generator, "poster-source", lambda: check_generator(generator))
     data = attempt(content, "poster-source", lambda: read_content(content)) or {}
+    christmas = key.as_posix() == CHRISTMAS
     for field in ("logo", "logos"):
-        if field in data or key.as_posix() == CHRISTMAS:
-            attempt(content, field, lambda: check_asset(source, data[field]))
+        if isinstance(data.get(field), str):
+            attempt(source / data[field], field, lambda: check_asset(source, data[field]))
+        elif field in data or christmas:
+            errors.append(f"{key}/poster-source/content.json [{field}] expected resource path")
 
     path = folder / "poster.pdf"
     png = folder / "poster.png"
@@ -112,11 +117,11 @@ def check(folder, archive, diffs):
     if result is None:
         return errors
     words, rendered = result
-    if ("phone" in data or key.as_posix() == CHRISTMAS) and data.get("phone") not in words:
+    if ("phone" in data or christmas) and data.get("phone") not in words:
         errors.append(f"{key}/poster.pdf [contact] phone differs from content.json")
 
     approved = False
-    if key.as_posix() == CHRISTMAS:
+    if christmas:
         baseline = attempt(REFERENCE, "reference", lambda: read_pdf(REFERENCE))
         if baseline:
             original, pixels = baseline

@@ -72,6 +72,7 @@ td:first-child,th:first-child{text-align:center}
 <label>Помостов на турнире<select id="count"></select></label>
 <label><input type="checkbox" id="time" checked> Время старта</label>
 <label><input type="checkbox" id="club"> Клуб или команда</label>
+<p id="fields"></p>
 <hr>
 <p id="info"></p>
 <button id="swap"></button>
@@ -90,7 +91,11 @@ td:first-child,th:first-child{text-align:center}
 <script>
 const $ = id => document.getElementById(id)
 const url = new URL(location.href)
-const layouts = {A:'Один поток', B:'Два потока', C:'Для стенда'}
+const layouts = {
+  A:{name:'Один поток',size:1,draw:([single])=>flow(single,false)},
+  B:{name:'Два потока',size:2,draw:group=>group.map(item=>flow(item,false)).join('')},
+  C:{name:'Для стенда',size:1,draw:([single])=>flow(single,true)}
+}
 let layout = Object.hasOwn(layouts,url.searchParams.get('variant')) ? url.searchParams.get('variant') : 'A'
 let doc = 'start', moved = false, enlarged = false
 const surnames = 'Андреев Белов Власов Громов Демидов Ершов Жуков Захаров Ильин Карпов Лапин Миронов Новиков Орлов Петров Романов Соколов Титов Фомин Чернов'.split(' ')
@@ -138,7 +143,7 @@ function schedule(){
   if(moved) [flows[0].slots[0],flows[1].slots[0]]=[flows[1].slots[0],flows[0].slots[0]]
   return moved && $('only').checked ? flows.slice(0,2) : flows
 }
-function flow({num,slots}){
+function flow({num,slots},poster){
   const judge=$('copy').value==='judge', club=$('club').checked
   const minutes=660+15*(num-1)
   const clock=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0')
@@ -150,12 +155,12 @@ function flow({num,slots}){
   const body=slots.map((a,i)=>{
     const style=changed && i===0?'changed':''
     const person=a?'<b>'+a.name+'</b>'+(club?'<span>'+a.club+'</span>':''):'<span class="dim">Свободно</span>'
-    if(layout==='C') return `<div class="tile ${style}"><strong>${i+1}</strong><div>${person}${judge&&a?'<span>'+a.year+' г. р. · вес '+a.kg+' кг</span>':''}</div><div>${a?a.exercise+'<br><b>'+a.bell+' кг</b>':''}</div></div>`
+    if(poster) return `<div class="tile ${style}"><strong>${i+1}</strong><div>${person}${judge&&a?'<span>'+a.year+' г. р. · вес '+a.kg+' кг</span>':''}</div><div>${a?a.exercise+'<br><b>'+a.bell+' кг</b>':''}</div></div>`
     return `<tr class="${style}"><td>${i+1}</td><td>${person}</td>`+
       (a?'<td>'+a.exercise+'</td><td>'+a.bell+'</td>'+(judge?'<td>'+a.year+'</td><td>'+a.kg+'</td>':''):
         '<td colspan="'+(columns.length-2)+'"></td>')+'</tr>'
   }).join('')
-  return head+(layout==='C'?'<div>№ помоста · Спортсмен · Упражнение и вес гири</div>'+body:table(columns,body,'start'))+note
+  return head+(poster?'<div>№ помоста · Спортсмен · Упражнение и вес гири</div>'+body:table(columns,body,'start'))+note
 }
 function stamp(){
   const now=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Minsk'})
@@ -166,12 +171,18 @@ function render(){
   const buttons=[...document.querySelectorAll('[data-doc]')]
   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.doc===doc))
   $('settings').hidden=document.querySelector('nav').hidden=!start
-  $('variant').textContent=layout+' · '+layouts[layout]
+  const variant=layouts[layout]
+  $('variant').textContent=layout+' · '+variant.name
+  $('fields').textContent={
+    judge:'Год рождения и вес нужны для сверки категории. Команда помогает различить однофамильцев.',
+    host:'Команда пригодится для объявления. Год рождения и собственный вес скрыты.',
+    public:'Для поиска своего помоста достаточно ФИО. Можно добавить команду для однофамильцев.'
+  }[$('copy').value]
   $('filter').hidden=!moved
   $('info').textContent=moved?'Версия 2 · В потоках 1 и 2 поменялись спортсмены на первом помосте.':'Пробная перестановка на первом помосте между потоками 1 и 2.'
   $('swap').textContent=moved?'Вернуть исходный пример':'Поменять спортсменов местами'
   const flows=start?schedule():[]
-  const groups=start?chunk(flows,layout==='B'?2:1):chunk(sorted,14)
+  const groups=start?chunk(flows,variant.size):chunk(sorted,14)
   const title=buttons.find(b=>b.dataset.doc===doc).textContent
   const audience=start?$('copy').selectedOptions[0].textContent:'Служебный экземпляр'
   $('summary').textContent=(start?'Потоков — '+flows.length:'100 спортсменов')+' · Листов А4 — '+groups.length
@@ -180,14 +191,15 @@ function render(){
   $('pages').innerHTML=groups.map((g,i)=>`<article class="${start?layout:'forms'} ${$('count').value==='8'?'eight':''}">
     <div class="line"><strong>Открытый турнир по гиревому спорту</strong>Солигорск · 17.10.2026</div>
     <h2>${title}</h2>${audience} · Учебный пример
-    ${start?g.map(flow).join(''):sheet(g)}
+    ${start?variant.draw(g):sheet(g)}
     <footer><b>Версия ${start&&moved?2:1}</b><span>Печать <time></time></span>Лист ${i+1} из ${groups.length}</footer>
   </article>`).join('')
   stamp()
   fit()
 }
 function fit(){
-  $('pages').style.zoom=enlarged?1:Math.min(1,($('viewport').clientWidth-4)/794)
+  const scale=Math.min(1,($('viewport').clientWidth-4)/794)
+  $('pages').style.zoom=enlarged?Math.max(1,scale*1.35):scale
 }
 function cycle(delta){
   const keys=Object.keys(layouts)

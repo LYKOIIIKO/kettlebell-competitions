@@ -62,7 +62,7 @@ footer{position:absolute;bottom:10mm;left:12mm;right:12mm;border-top:1px solid;p
 <label>Название объединённой категории
 <input id="category" type="text" value="До 90 кг" maxlength="28"></label>
 <label><input id="original" type="checkbox" checked> Показывать исходную категорию</label>
-<label><input id="podium" type="checkbox"> Только призёры</label>
+<label><input id="podium" type="checkbox"> Только призёры общей категории</label>
 </div>
 <p id="hint"></p>
 <hr>
@@ -95,6 +95,9 @@ const tonnage=(...args)=>{
   const row=lift(...args)
   return {...row,score:row.bell*row.reps}
 }
+function mergedEntry(name,team,kg,original,...attempts){
+  return {...lift(name,team,24,Math.max(...attempts),kg),original,attempts}
+}
 const ushakov=[
   group('Двоеборье · Мужчины · До 75 кг',[
     biathlon('Орлов Максим',north,80,140),biathlon('Волков Илья',south,75,140),
@@ -111,9 +114,9 @@ const christmas=[
     tonnage('Орлов Максим',north,24,100,81,1),tonnage('Волков Илья',south,20,110,82,2),
     tonnage('Руднев Олег',north,16,130,78.5,3),tonnage('Лапин Антон',south,16,130,78.5,5)]),
   group('Мужчины · 24 кг',[
-    lift('Громов Артём',south,24,154,85),lift('Климов Иван',north,24,148,79),
-    lift('Белов Егор',north,24,148,83),lift('Соколов Павел',south,24,140,77),
-    lift('Мороз Кирилл',south,24,138,88)]),
+    mergedEntry('Громов Артём',south,85,'до 90',142,154),mergedEntry('Климов Иван',north,79,'до 80',148),
+    mergedEntry('Белов Егор',north,83,'до 90',148),mergedEntry('Соколов Павел',south,77,'до 80',140),
+    mergedEntry('Мороз Кирилл',south,88,'до 90',138)]),
   group('Мужчины · 16 кг · До 90 кг',[
     lift('Гусев Игорь',south,16,190,84),lift('Зайцев Марк',north,16,185,87)]),
   group('Женщины · До 60 кг',[
@@ -133,21 +136,25 @@ function personalUshakov(){
       rows.map((r,j)=>[j+1,r.name,r.team,r.bell||24,r.jerk??'—',r.snatch??r.reps,fmt(r.score)]))).join('')+
     note('Пример расчёта · Соколов Павел — 65 + 123 / 2 = 126,5 очка.')
 }
+for(const {rows} of christmas){
+  rows.sort((a,b)=>b.score-a.score||a.kg-b.kg||a.lot-b.lot)
+}
 const categoryName=()=>xmlText($('category').value.trim()||'До 90 кг')
 function personalChristmas(){
   const show=$('original').checked
   const podium=$('podium').checked
   const widths=show?[8,23,13,10,12,10,12,12]:[8,28,14,12,12,12,14]
-  return note('Армейский рывок · 12 минут. Тоннаж = вес гири в кг × засчитанные подъёмы.')+
+  return note('Армейский рывок · 12 минут.'+(podium?'':' Тоннаж = вес гири × подъёмы. 24 кг × 100 = 2 400 кг > 16 кг × 130 = 2 080 кг.'))+
     christmas.map(({title,rows},i)=>{
+      if(podium&&i!==1) return ''
       const tons=i===0||i===3
       const visible=podium?rows.slice(0,3):rows
       const extra=i===0?'При 2 080 кг и весе 78,5 кг выше Руднев по жребию (№ 3 перед № 5).':
         i===1?'Объединены категории до 80 и до 90 кг. Один комплект наград. При 148 подъёмах выше Климов по весу.'+
-          (podium?'':' У Громова учтён лучший результат из двух — 154 подъёма. Второй результат (142) без места.'):''
+          (podium?'':' У Громова из двух результатов ('+rows[0].attempts.join(' и ')+') учтён лучший — '+rows[0].score+'.'):''
       return heading(title+(i===1?' · '+categoryName():''))+
         table(widths,['Место','Спортсмен','Команда','Вес, кг',...(show?['Исх. кат., кг']:[]),'Гиря, кг','Подъёмы',tons?'Тоннаж, кг':'Итог, раз'],
-          visible.map((r,j)=>[j+1,r.name,r.team,fmt(r.kg),...(show?[i===1?(r.kg<80?'до 80':'до 90'):'—']:[]),r.bell,r.reps,fmt(r.score)]))+
+          visible.map((r,j)=>[j+1,r.name,r.team,fmt(r.kg),...(show?[r.original||'—']:[]),r.bell,r.reps,fmt(r.score)]))+
         (extra?note(extra):'')
     }).join('')
 }

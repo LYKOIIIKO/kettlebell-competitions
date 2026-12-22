@@ -9,7 +9,7 @@ Write agent-facing files in English. Write project glossaries in Russian.
 
 ## Tournament archive and posters
 
-Before archiving tournament documents or creating, updating, or reviewing a poster, read the [poster guide](docs/agents/poster.md).
+Before archiving tournament documents, read the [archive rules](docs/agents/poster.md#archive). To create, revise, export or review a tournament poster, use the [poster skill](.agents/skills/poster/SKILL.md).
 
 ## Implementation
 

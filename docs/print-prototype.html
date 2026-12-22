@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<!-- Прототип №34. Сравнение списков A, B и C через ?variant= без сохранения данных. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Печатные формы · Гиревой спорт</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162e2b;background:#eff4f2;font:15px/1.4 "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #d6e2de}
+header div,main{max-width:1180px;margin:auto;padding:16px}
+header div,footer,.line,nav,.flow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header strong{color:#066049;font-size:18px}
+main{display:grid;grid-template-columns:282px minmax(0,1fr);gap:24px;padding-bottom:100px}
+aside{background:white;padding:20px;border:1px solid #d6e2de;border-radius:14px;align-self:start;position:sticky;top:10px}
+h1,h2,p{margin:0 0 12px}h1{font-size:22px}
+small,p{font-size:13px;color:#516962}
+button,select{cursor:pointer;background:white;font:inherit;color:#065741;border-radius:8px;border:1px solid #c7d9d3;padding:9px}
+button:hover,button[aria-pressed=true]{background:#e2f4ed;border-color:#067650}
+button[aria-pressed=true]{font-weight:bold}
+aside button,select{display:block;width:100%;margin:5px 0;text-align:left}
+label{display:block;margin:12px 0 6px;font-size:14px}
+input{accent-color:#066049}
+hr{border:none;border-top:1px solid #dce5e1;margin:16px 0}
+#print{background:#066049;color:white;text-align:center;font-weight:600;margin-top:16px}
+nav{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#132924;color:white;border-radius:40px;padding:5px 10px;box-shadow:0 4px 18px #0003;white-space:nowrap;font-size:14px}
+nav button{background:transparent;color:white;font-size:21px;border:none;padding:6px 12px}
+nav button:hover{background:#29524a}
+[hidden]{display:none!important}
+#pages{margin:12px auto;width:fit-content}
+article{width:210mm;height:296.8mm;padding:12mm;background:white;color:#101916;font:10pt/1.22 Arial,sans-serif;position:relative;box-shadow:0 2px 14px #14372914;margin-bottom:16px}
+article .line{font-size:10pt;border-bottom:1.5pt solid;padding-bottom:3mm}
+article h2{font-size:19pt;margin:4mm 0 2mm}
+footer{position:absolute;bottom:10mm;left:12mm;right:12mm;border-top:1px solid;padding-top:2mm;font-size:9pt}
+.flow{margin:5mm 0 2mm;font-size:12pt}
+.flow b{font-size:17pt}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+td,th{border:1px solid #87938f;padding:1.4mm;overflow-wrap:anywhere}
+th{background:#e9efec;font-size:9pt}
+td:first-child,th:first-child{text-align:center}
+.sheet td{height:13mm}
+.sign{display:flex;justify-content:space-between;margin-top:7mm}
+.start td{height:12mm}
+.start td:first-child{font-size:15pt;font-weight:bold}
+.A td{height:25mm;font-size:12pt}
+.A td:first-child{font-size:23pt}
+.dim{color:#59645f;font-style:italic}
+.changed{outline:2px solid;outline-offset:-2px;background:#fff2c7}
+.tile{display:grid;grid-template-columns:14mm 1fr 40mm;align-items:center;gap:3mm;border-top:1pt solid;min-height:26mm;font-size:13pt;padding:2mm 0}
+.tile>strong{font-size:28pt;text-align:center}
+.tile span{display:block;font-size:10pt;margin-top:1mm}
+.tile>div:last-child{text-align:right}
+.start span{display:block;font-size:9pt}
+.B td{height:11mm;padding:1mm;font-size:9pt}
+.B.eight td{height:9.8mm;padding:.7mm}
+.B.compact .flow{margin:2.5mm 0 1mm;font-size:10pt}
+.B.compact .flow b{font-size:13pt}
+.B.compact td,.B.compact th{padding:.5mm 1mm;font-size:9pt}
+.B.compact td{height:var(--height)}
+.B.compact td:first-child{font-size:11pt}
+.B.compact .note{font-size:9pt;margin-top:1mm}
+.B.compact span:not(footer span){font-size:8pt}
+.B.single td{height:24mm;font-size:11pt}
+.B.single td:first-child{font-size:20pt}
+.B .start{break-inside:avoid}
+.downloads{display:flex;gap:6px}
+.downloads button{text-align:center;font-size:14px;padding:8px 3px}
+#status{color:#8f3011}
+.A.eight td,.C.eight .tile{height:23mm;min-height:23mm}
+.note{font-size:10pt;margin-top:3mm}
+@media(max-width:900px){main{display:block}aside{position:static;margin-bottom:16px}aside>button[data-doc]{display:inline-block;width:auto}header small{max-width:47%}}
+@page{size:A4 portrait;margin:0}
+@media print{body,main,#pages,section{display:block;margin:0;padding:0;background:white;max-width:none;width:auto}header,aside,nav,section>.line{display:none}#pages{zoom:1!important}article{box-shadow:none;margin:0;break-after:page}article:last-child{break-after:auto}}
+</style>
+<header><div><strong>Гиревой спорт</strong><small>Прототип №34 · Вымышленные данные</small></div></header>
+<main>
+<aside>
+<h1>Печатные формы</h1>
+<button data-doc="start">Стартовый список</button>
+<button data-doc="registration">Ведомость регистрации</button>
+<button data-doc="weight">Протокол взвешивания</button>
+<hr>
+<div id="settings">
+<label>Экземпляр<select id="copy"><option value="public">Для участников</option><option value="judge">Для судей</option><option value="host">Для ведущего</option></select></label>
+<label>Помостов на турнире<select id="count"></select></label>
+<label id="packing">Потоков на листе<select id="density"><option value="0">Автоматически</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<p id="limit"></p>
+<label><input type="checkbox" id="time" checked> Время старта</label>
+<label><input type="checkbox" id="club"> Клуб или команда</label>
+<p id="fields"></p>
+<hr>
+<p id="info"></p>
+<button id="swap"></button>
+<label id="filter" hidden><input type="checkbox" id="only"> Только изменённые потоки</label>
+</div>
+<p id="explain"></p>
+<button id="print">Печать</button>
+<div class="downloads"><button id="pdf">Скачать PDF</button><button id="excel">Скачать Excel</button></div>
+<p id="status" role="status"></p>
+<small>А4 · Книжная ориентация<br>Изменения до перезагрузки</small>
+</aside>
+<section>
+<div class="line"><strong id="summary"></strong><button id="zoom">Увеличить</button></div>
+<div style="overflow-x:auto" id="viewport"><div id="pages"></div></div>
+</section>
+</main>
+<nav><button aria-label="Предыдущий вариант" id="prev">←</button><b id="variant"></b><button aria-label="Следующий вариант" id="next">→</button></nav>
+<script src="print-jszip.min.js"></script>
+<script src="print-pdf-lib.min.js"></script>
+<script src="print-export.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const url = new URL(location.href)
+const layouts = {
+  A:{name:'Один поток',size:1,draw:([single])=>flow(single,false)},
+  B:{name:'По потокам',draw:group=>group.map(item=>flow(item,false)).join('')},
+  C:{name:'Для стенда',size:1,draw:([single])=>flow(single,true)}
+}
+let layout = Object.hasOwn(layouts,url.searchParams.get('variant')) ? url.searchParams.get('variant') : 'B'
+let doc = 'start', moved = false, enlarged = false
+const surnames = 'Андреев Белов Власов Громов Демидов Ершов Жуков Захаров Ильин Карпов Лапин Миронов Новиков Орлов Петров Романов Соколов Титов Фомин Чернов'.split(' ')
+const names = ['Анна Игоревна','Ольга Сергеевна','Максим Олегович','Илья Андреевич','Михаил Петрович']
+const clubs = ['Солигорск','Клуб гиревого спорта «Северное сияние»','Минск','Атлант','Витязь','Брест']
+const athletes = Array.from({length:100},(_,i)=>{
+  const female = i<40
+  const kg = (female?52:67)+i%30+(i%5)/10
+  const limit = female?60:90
+  return {
+    id:i+1,name:i===0?'Александрова-Константиновская Александра Вячеславовна':
+      surnames[i%20]+(female?'а ':' ')+names[Math.floor(i/20)],
+    sex:female?'Ж':'М',year:1987+i%20,club:clubs[(i+1)%clubs.length],
+    kg:kg.toFixed(1).replace('.',','),category:(kg<limit?'до ':'свыше ')+limit,
+    exercise:i%3===0?'Толчок':'Рывок',bell:(female?8:16)+4*(i%3),lot:1+(i*37)%100
+  }
+})
+const sorted = [...athletes].sort((a,b)=>a.name.localeCompare(b.name,'ru'))
+$('count').innerHTML = Array.from({length:7},(_,i)=>'<option>'+ (i+2) +'</option>').join('')
+$('count').value=6
+const chunk=(rows,n)=>Array.from({length:Math.ceil(rows.length/n)},(_,i)=>rows.slice(i*n,(i+1)*n))
+const table=(cols,body,cls)=>`<table class="${cls}"><colgroup>${cols.map(([size])=>`<col style="width:${size}%">`).join('')}</colgroup><thead><tr>${cols.map(([,label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table>`
+const row = cells => '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
+function sheet(group){
+  const reg=doc==='registration'
+  const columns=reg?[[5,'№'],[27,'ФИО'],[10,'Пол, год р.'],[18,'Команда'],[16,'Упражнение'],[12,'Расписка'],[12,'Явка']]:
+    [[5,'№'],[27,'ФИО'],[10,'Пол, год р.'],[16,'Упражнение'],[11,'Вес, кг'],[13,'Категория, кг'],[9,'Жребий'],[9,'Допуск']]
+  const body=group.map(a=>{
+    const base=[a.id,a.name,a.sex+' · '+a.year]
+    const entry=a.exercise+'<br>'+a.bell+' кг'
+    return row(reg?[...base,a.club,entry,'','']:[...base,entry,a.kg,a.category,a.lot,'Да'])
+  }).join('')
+  return table(columns,body,'sheet')+
+    (reg?'<div class="sign">Секретарь ____________________</div>':'<div class="sign">Судья ____________________ <span>Секретарь ____________________</span></div>')
+}
+function schedule(){
+  const n=Number($('count').value)
+  const queue=athletes.slice()
+  const flows=[]
+  while(queue.length){
+    const slots=queue.splice(0,n-(flows.length===0?1:0))
+    while(slots.length<n) slots.push(null)
+    flows.push({num:flows.length+1,slots})
+  }
+  if(moved) [flows[0].slots[0],flows[1].slots[0]]=[flows[1].slots[0],flows[0].slots[0]]
+  return moved && $('only').checked ? flows.slice(0,2) : flows
+}
+function flow({num,slots},poster){
+  const judge=$('copy').value==='judge', club=$('club').checked
+  const minutes=660+15*(num-1)
+  const clock=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0')
+  const head=`<div class="flow"><b>Поток ${num}</b>${$('time').checked?'Старт ≈ '+clock:''}</div>`
+  const changed=moved && num<=2
+  const note=changed?`<div class="note"><b>Замена на помосте 1.</b> Перенос из потока ${3-num}, помост 1 → поток ${num}, помост 1.</div>`:''
+  const columns=[[10,'Помост'],[100-10-19-11-(judge?22:0),'ФИО'+(club?' / команда':'')],[19,'Упражнение'],[11,'Гиря, кг']]
+  if(judge) columns.push([10,'Год р.'],[12,'Вес, кг'])
+  const body=slots.map((a,i)=>{
+    const style=changed && i===0?'changed':''
+    const person=a?'<b>'+a.name+'</b>'+(club?'<span>'+a.club+'</span>':''):'<span class="dim">Свободно</span>'
+    if(poster) return `<div class="tile ${style}"><strong>${i+1}</strong><div>${person}${judge&&a?'<span>'+a.year+' г. р. · вес '+a.kg+' кг</span>':''}</div><div>${a?a.exercise+'<br><b>'+a.bell+' кг</b>':''}</div></div>`
+    return `<tr class="${style}"><td>${i+1}</td><td>${person}</td>`+
+      (a?'<td>'+a.exercise+'</td><td>'+a.bell+'</td>'+(judge?'<td>'+a.year+'</td><td>'+a.kg+'</td>':''):
+        '<td colspan="'+(columns.length-2)+'"></td>')+'</tr>'
+  }).join('')
+  return head+(poster?'<div>№ помоста · Спортсмен · Упражнение и вес гири</div>'+body:table(columns,body,'start'))+note
+}
+function stamp(){
+  const now=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Minsk'})
+  document.querySelectorAll('time').forEach(t=>t.textContent=now+' (Минск)')
+}
+function render(){
+  const start=doc==='start'
+  const buttons=[...document.querySelectorAll('[data-doc]')]
+  buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.doc===doc))
+  $('settings').hidden=document.querySelector('nav').hidden=!start
+  const variant=layouts[layout]
+  $('variant').textContent=layout+' · '+variant.name
+  $('fields').textContent={
+    judge:'Год рождения и вес нужны для сверки категории. Команда помогает различить однофамильцев.',
+    host:'Команда пригодится для объявления. Год рождения и собственный вес скрыты.',
+    public:'Для поиска своего помоста достаточно ФИО. Можно добавить команду для однофамильцев.'
+  }[$('copy').value]
+  $('filter').hidden=!moved
+  $('info').textContent=moved?'Версия 2 · В потоках 1 и 2 поменялись спортсмены на первом помосте.':'Пробная перестановка на первом помосте между потоками 1 и 2.'
+  $('swap').textContent=moved?'Вернуть исходный пример':'Поменять спортсменов местами'
+  const flows=start?schedule():[]
+  const platforms=Number($('count').value)
+  const auto=platforms<=4?4:platforms<=6?3:2
+  $('packing').hidden=layout!=='B'
+  $('density').options[0].textContent='Автоматически · '+auto
+  const requested=variant.size || Number($('density').value) || auto
+  const size=Math.min(requested,Math.floor(19/platforms))
+  const groups=start?chunk(flows,size):chunk(sorted,14)
+  const compact=size>2?'compact':size===1?'single':''
+  const height=Math.min(13,(218/size-15)/platforms)
+  $('pages').style.zoom=1
+  const title=buttons.find(b=>b.dataset.doc===doc).textContent
+  const audience=start?$('copy').selectedOptions[0].textContent:'Служебный экземпляр'
+  $('explain').textContent=start?'В примере 100 спортсменов. Время ориентировочное.':
+    doc==='registration'?'По алфавиту. Секретарь отмечает явку и проверку расписки.':'По алфавиту. Указан фактический вес. Номер спортсмена совпадает с ведомостью регистрации.'
+  $('pages').innerHTML=groups.map((g,i)=>`<article style="--height:${height}mm" class="${start?layout:'forms'} ${platforms===8?'eight':''} ${compact}">
+    <div class="line"><strong>Открытый турнир по гиревому спорту</strong>Солигорск · 17.10.2026</div>
+    <h2>${title}</h2>${audience} · Учебный пример
+    ${start?g.map(item=>'<div class="block">'+variant.draw([item])+'</div>').join(''):sheet(g)}
+    <footer><b>Версия ${start&&moved?2:1}</b><span>Печать <time></time></span>Лист ${i+1} из ${groups.length}</footer>
+  </article>`).join('')
+  if(start && layout==='B') fitBlocks(size)
+  const pages=Array.from($('pages').children)
+  $('summary').textContent=(start?'Потоков — '+flows.length:'100 спортсменов')+' · Листов А4 — '+pages.length
+  pages.forEach((page,i)=>page.querySelector('footer').lastChild.textContent='Лист '+(i+1)+' из '+pages.length)
+  $('limit').textContent=''
+  if(start && layout==='B'){
+    if(requested>size) $('limit').textContent='При таком числе помостов максимум на листе — '+size+'.'
+    if(pages.some((page,i)=>i<pages.length-1 && page.querySelectorAll('.block').length<size))
+      $('limit').textContent+=' Поток перенесён на следующий лист целиком из-за высоты строк.'
+  }
+  stamp()
+  fit()
+}
+function fitBlocks(size){
+  const pages=$('pages')
+  let page=pages.firstElementChild
+  while(page){
+    const footer=page.querySelector('footer')
+    while(page.querySelectorAll('.block').length>1 &&
+      (page.querySelectorAll('.block').length>size ||
+       footer.previousElementSibling.getBoundingClientRect().bottom+6>footer.getBoundingClientRect().top)){
+      if(!page.nextElementSibling){
+        const next=page.cloneNode(true)
+        next.querySelectorAll('.block').forEach(block=>block.remove())
+        pages.append(next)
+      }
+      const next=page.nextElementSibling
+      next.insertBefore(footer.previousElementSibling,next.querySelector('.block,footer'))
+    }
+    page=page.nextElementSibling
+  }
+}
+function fit(){
+  const scale=Math.min(1,($('viewport').clientWidth-4)/794)
+  $('pages').style.zoom=enlarged?Math.max(1,scale*1.35):scale
+}
+function cycle(delta){
+  const keys=Object.keys(layouts)
+  layout=keys[(keys.indexOf(layout)+delta+keys.length)%keys.length]
+  url.searchParams.set('variant',layout)
+  history.replaceState(null,'',url)
+  render()
+}
+document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{doc=b.dataset.doc;render()})
+$('settings').onchange=e=>{
+  if(e.target===$('copy')) $('club').checked=$('copy').value!=='public'
+  render()
+}
+$('zoom').onclick=()=>{enlarged=!enlarged;$('zoom').textContent=enlarged?'По ширине':'Увеличить';fit()}
+$('swap').onclick=()=>{moved=!moved;$('only').checked=moved;render()}
+$('prev').onclick=()=>cycle(-1)
+$('next').onclick=()=>cycle(1)
+document.onkeydown=e=>{
+  if(doc!=='start'||e.target.closest('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
+}
+$('print').onclick=()=>window.print()
+for(const id of ['pdf','excel']) $(id).onclick=async()=>{
+  stamp()
+  $('status').textContent='Подготовка файла…'
+  $(id).disabled=true
+  try{
+    await downloadForms(id,Array.from($('pages').children))
+    $('status').textContent=''
+  }catch(error){
+    console.error(error)
+    $('status').textContent='Не удалось сохранить файл. Попробуйте печать через браузер.'
+  }finally{$(id).disabled=false}
+}
+window.onbeforeprint=stamp
+window.onresize=fit
+render()
+</script>
+</html>

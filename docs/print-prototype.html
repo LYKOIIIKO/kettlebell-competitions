@@ -226,8 +226,12 @@ function render(){
   const pages=Array.from($('pages').children)
   $('summary').textContent=(start?'Потоков — '+flows.length:'100 спортсменов')+' · Листов А4 — '+pages.length
   pages.forEach((page,i)=>page.querySelector('footer').lastChild.textContent='Лист '+(i+1)+' из '+pages.length)
-  $('limit').textContent=start && layout==='B' && pages.some((page,i)=>i<pages.length-1 && page.querySelectorAll('.block').length<requested)
-    ?'Часть потоков перенесена целиком на следующий лист, чтобы строки не обрезались.':''
+  $('limit').textContent=''
+  if(start && layout==='B'){
+    if(requested>size) $('limit').textContent='При таком числе помостов максимум на листе — '+size+'.'
+    if(pages.some((page,i)=>i<pages.length-1 && page.querySelectorAll('.block').length<size))
+      $('limit').textContent+=' Поток перенесён на следующий лист целиком из-за высоты строк.'
+  }
   stamp()
   fit()
 }

@@ -53,6 +53,19 @@ td:first-child,th:first-child{text-align:center}
 .start span{display:block;font-size:9pt}
 .B td{height:11mm;padding:1mm;font-size:9pt}
 .B.eight td{height:9.8mm;padding:.7mm}
+.B.compact .flow{margin:2.5mm 0 1mm;font-size:10pt}
+.B.compact .flow b{font-size:13pt}
+.B.compact td,.B.compact th{padding:.5mm 1mm;font-size:9pt}
+.B.compact td{height:var(--height)}
+.B.compact td:first-child{font-size:11pt}
+.B.compact .note{font-size:9pt;margin-top:1mm}
+.B.compact span:not(footer span){font-size:8pt}
+.B.single td{height:24mm;font-size:11pt}
+.B.single td:first-child{font-size:20pt}
+.B .start{break-inside:avoid}
+.downloads{display:flex;gap:6px}
+.downloads button{text-align:center;font-size:14px;padding:8px 3px}
+#status{color:#8f3011}
 .A.eight td,.C.eight .tile{height:23mm;min-height:23mm}
 .note{font-size:10pt;margin-top:3mm}
 @media(max-width:900px){main{display:block}aside{position:static;margin-bottom:16px}aside>button[data-doc]{display:inline-block;width:auto}header small{max-width:47%}}
@@ -70,6 +83,8 @@ td:first-child,th:first-child{text-align:center}
 <div id="settings">
 <label>Экземпляр<select id="copy"><option value="public">Для участников</option><option value="judge">Для судей</option><option value="host">Для ведущего</option></select></label>
 <label>Помостов на турнире<select id="count"></select></label>
+<label id="packing">Потоков на листе<select id="density"><option value="0">Автоматически</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<p id="limit"></p>
 <label><input type="checkbox" id="time" checked> Время старта</label>
 <label><input type="checkbox" id="club"> Клуб или команда</label>
 <p id="fields"></p>
@@ -79,7 +94,9 @@ td:first-child,th:first-child{text-align:center}
 <label id="filter" hidden><input type="checkbox" id="only"> Только изменённые потоки</label>
 </div>
 <p id="explain"></p>
-<button id="print">Печать / Сохранить PDF</button>
+<button id="print">Печать</button>
+<div class="downloads"><button id="pdf">Скачать PDF</button><button id="excel">Скачать Excel</button></div>
+<p id="status" role="status"></p>
 <small>А4 · Книжная ориентация<br>Изменения до перезагрузки</small>
 </aside>
 <section>
@@ -88,15 +105,18 @@ td:first-child,th:first-child{text-align:center}
 </section>
 </main>
 <nav><button aria-label="Предыдущий вариант" id="prev">←</button><b id="variant"></b><button aria-label="Следующий вариант" id="next">→</button></nav>
+<script src="print-jszip.min.js"></script>
+<script src="print-pdf-lib.min.js"></script>
+<script src="print-export.js"></script>
 <script>
 const $ = id => document.getElementById(id)
 const url = new URL(location.href)
 const layouts = {
   A:{name:'Один поток',size:1,draw:([single])=>flow(single,false)},
-  B:{name:'Два потока',size:2,draw:group=>group.map(item=>flow(item,false)).join('')},
+  B:{name:'По потокам',draw:group=>group.map(item=>flow(item,false)).join('')},
   C:{name:'Для стенда',size:1,draw:([single])=>flow(single,true)}
 }
-let layout = Object.hasOwn(layouts,url.searchParams.get('variant')) ? url.searchParams.get('variant') : 'A'
+let layout = Object.hasOwn(layouts,url.searchParams.get('variant')) ? url.searchParams.get('variant') : 'B'
 let doc = 'start', moved = false, enlarged = false
 const surnames = 'Андреев Белов Власов Громов Демидов Ершов Жуков Захаров Ильин Карпов Лапин Миронов Новиков Орлов Петров Романов Соколов Титов Фомин Чернов'.split(' ')
 const names = ['Анна Игоревна','Ольга Сергеевна','Максим Олегович','Илья Андреевич','Михаил Петрович']
@@ -115,7 +135,7 @@ const athletes = Array.from({length:100},(_,i)=>{
 })
 const sorted = [...athletes].sort((a,b)=>a.name.localeCompare(b.name,'ru'))
 $('count').innerHTML = Array.from({length:7},(_,i)=>'<option>'+ (i+2) +'</option>').join('')
-$('count').value=7
+$('count').value=6
 const chunk=(rows,n)=>Array.from({length:Math.ceil(rows.length/n)},(_,i)=>rows.slice(i*n,(i+1)*n))
 const table=(cols,body,cls)=>`<table class="${cls}"><colgroup>${cols.map(([size])=>`<col style="width:${size}%">`).join('')}</colgroup><thead><tr>${cols.map(([,label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table>`
 const row = cells => '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
@@ -182,20 +202,53 @@ function render(){
   $('info').textContent=moved?'Версия 2 · В потоках 1 и 2 поменялись спортсмены на первом помосте.':'Пробная перестановка на первом помосте между потоками 1 и 2.'
   $('swap').textContent=moved?'Вернуть исходный пример':'Поменять спортсменов местами'
   const flows=start?schedule():[]
-  const groups=start?chunk(flows,variant.size):chunk(sorted,14)
+  const platforms=Number($('count').value)
+  const auto=platforms<=4?4:platforms<=6?3:2
+  $('packing').hidden=layout!=='B'
+  $('density').options[0].textContent='Автоматически · '+auto
+  const requested=variant.size || Number($('density').value) || auto
+  const size=Math.min(requested,Math.floor(19/platforms))
+  const groups=start?chunk(flows,size):chunk(sorted,14)
+  const compact=size>2?'compact':size===1?'single':''
+  const height=Math.min(13,(218/size-15)/platforms)
+  $('pages').style.zoom=1
   const title=buttons.find(b=>b.dataset.doc===doc).textContent
   const audience=start?$('copy').selectedOptions[0].textContent:'Служебный экземпляр'
-  $('summary').textContent=(start?'Потоков — '+flows.length:'100 спортсменов')+' · Листов А4 — '+groups.length
   $('explain').textContent=start?'В примере 100 спортсменов. Время ориентировочное.':
     doc==='registration'?'По алфавиту. Секретарь отмечает явку и проверку расписки.':'По алфавиту. Указан фактический вес. Номер спортсмена совпадает с ведомостью регистрации.'
-  $('pages').innerHTML=groups.map((g,i)=>`<article class="${start?layout:'forms'} ${$('count').value==='8'?'eight':''}">
+  $('pages').innerHTML=groups.map((g,i)=>`<article style="--height:${height}mm" class="${start?layout:'forms'} ${platforms===8?'eight':''} ${compact}">
     <div class="line"><strong>Открытый турнир по гиревому спорту</strong>Солигорск · 17.10.2026</div>
     <h2>${title}</h2>${audience} · Учебный пример
-    ${start?variant.draw(g):sheet(g)}
+    ${start?g.map(item=>'<div class="block">'+variant.draw([item])+'</div>').join(''):sheet(g)}
     <footer><b>Версия ${start&&moved?2:1}</b><span>Печать <time></time></span>Лист ${i+1} из ${groups.length}</footer>
   </article>`).join('')
+  if(start && layout==='B') fitBlocks(size)
+  const pages=Array.from($('pages').children)
+  $('summary').textContent=(start?'Потоков — '+flows.length:'100 спортсменов')+' · Листов А4 — '+pages.length
+  pages.forEach((page,i)=>page.querySelector('footer').lastChild.textContent='Лист '+(i+1)+' из '+pages.length)
+  $('limit').textContent=start && layout==='B' && pages.some((page,i)=>i<pages.length-1 && page.querySelectorAll('.block').length<requested)
+    ?'Часть потоков перенесена целиком на следующий лист, чтобы строки не обрезались.':''
   stamp()
   fit()
+}
+function fitBlocks(size){
+  const pages=$('pages')
+  let page=pages.firstElementChild
+  while(page){
+    const footer=page.querySelector('footer')
+    while(page.querySelectorAll('.block').length>1 &&
+      (page.querySelectorAll('.block').length>size ||
+       footer.previousElementSibling.getBoundingClientRect().bottom+6>footer.getBoundingClientRect().top)){
+      if(!page.nextElementSibling){
+        const next=page.cloneNode(true)
+        next.querySelectorAll('.block').forEach(block=>block.remove())
+        pages.append(next)
+      }
+      const next=page.nextElementSibling
+      next.insertBefore(footer.previousElementSibling,next.querySelector('.block,footer'))
+    }
+    page=page.nextElementSibling
+  }
 }
 function fit(){
   const scale=Math.min(1,($('viewport').clientWidth-4)/794)
@@ -222,6 +275,18 @@ document.onkeydown=e=>{
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
 }
 $('print').onclick=()=>window.print()
+for(const id of ['pdf','excel']) $(id).onclick=async()=>{
+  stamp()
+  $('status').textContent='Подготовка файла…'
+  $(id).disabled=true
+  try{
+    await downloadForms(id,Array.from($('pages').children))
+    $('status').textContent=''
+  }catch(error){
+    console.error(error)
+    $('status').textContent='Не удалось сохранить файл. Попробуйте печать через браузер.'
+  }finally{$(id).disabled=false}
+}
 window.onbeforeprint=stamp
 window.onresize=fit
 render()

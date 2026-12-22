@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- Throwaway #20. Compare guided steps, inline review and a protocol with a settings drawer using ?variant=A/B/C. -->
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Спортивные правила · Прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",sans-serif;color:#162e2b;--green:#066049;--light:#e7f5ee;--line:#d7e3de;--mute:#516861}
+header{border-bottom:1px solid var(--line)}header>div,main{width:min(1060px,92%);margin:auto}
+header>div,.row,.brand,.actions,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}header>div{min-height:64px}.brand{color:var(--green);font-size:19px}.brand svg{width:30px}
+main{padding:27px 0 110px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px}h2{font-size:22px;letter-spacing:-.4px}h3{font-size:17px}
+small,p,a{color:var(--mute);font-size:14px}a{text-decoration:none}a:hover{text-decoration:underline}p{margin:6px 0}button,input,select{font:inherit;color:inherit;background:white;border-radius:9px;padding:10px 13px;border:1px solid var(--line);max-width:100%}
+button{font-weight:600;color:var(--green);cursor:pointer}button:hover{background:#f0f8f4}.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#034536}.link{border:0;padding:7px 0;background:none}.link:hover{text-decoration:underline;background:none}
+button:focus-visible,input:focus,select:focus{outline:2px solid var(--green);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:block;min-width:0}input,select{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400}input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}.check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.full{grid-column:1/-1}.fields{margin:15px 0 22px}.fields button{font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.tabs button{padding:8px 12px;font-size:14px}.on,.tag{background:var(--light);color:var(--green);border-color:#aed9c7}.tag{display:inline-block;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600}
+.card{border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}.hint,.sample{border-radius:10px;background:#f2f8f5;padding:15px;margin-top:12px;overflow-wrap:anywhere}.hint b{color:var(--green)}.error,.danger{color:#9c3818}.error{background:#fff2e9;padding:10px;border-radius:8px}
+.steps{display:flex;gap:6px;margin:26px 0;justify-content:space-between}.steps button{border:0;flex:1;font-size:15px;white-space:nowrap}.steps span{margin-right:7px}body.A main{max-width:1060px}
+.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
+aside{position:sticky;top:15px;background:#f3f8f5;border-radius:15px;padding:22px;overflow-wrap:anywhere}
+aside h2{margin:14px 0 6px}.line{padding:12px 0;border-top:1px solid var(--line);margin-top:10px;overflow-wrap:anywhere}.line p{margin:3px 0}
+.fold{display:block;text-align:left;width:100%;border:none;border-top:1px solid var(--line);border-radius:0;padding:17px 4px;color:inherit;font-size:18px}
+.fold span{float:right;color:var(--green)}.fold small{display:block;font-weight:400;margin-top:4px}.fold.active{color:var(--green)}
+.bottom{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}.summary h2{font-size:19px}.summary .card{padding:18px 20px}.summary p{overflow-wrap:anywhere}
+.cover{background:#eef7f2;border-radius:14px;padding:22px;margin:22px 0;overflow-wrap:anywhere}.cover img,aside img{width:80px;max-height:126px;object-fit:contain;float:right;margin-left:12px}.cover{display:flow-root}
+dialog{border:0;border-radius:16px;padding:24px;color:inherit;width:min(540px,94vw);max-height:92dvh}dialog::backdrop{background:#0b27265c}.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:16px 0 0 16px;width:min(570px,100%);padding-bottom:70px}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#162329;color:white;padding:4px 7px;border-radius:40px;box-shadow:0 6px 20px #132e2933;white-space:nowrap;font-size:14px;flex-wrap:nowrap}
+nav button{background:none;border:none;color:white;font-size:22px;padding:5px 12px;border-radius:24px}nav button:hover{background:#ffffff25}
+@media(max-width:800px){.columns,.summary{grid-template-columns:1fr;gap:14px}aside{position:static}.steps{overflow:auto;justify-content:start;margin:15px 0}.steps button{padding:9px 10px}h1{font-size:25px}.card,dialog,.cover,.summary .card{padding:15px}.brand{font-size:16px;gap:5px}.brand svg{width:23px}header a{font-size:13px}main{padding-top:17px}.actions{gap:7px}button{font-size:14px}.grid{gap:12px}.top{gap:5px}.top .actions{width:100%;justify-content:space-between}.bottom{gap:8px}.bottom button{padding:10px}.grid input,.grid select{padding:9px 6px}.files{grid-template-columns:1fr}nav{gap:3px}.card h2{font-size:19px}}
+
+
+body.A main{max-width:1060px}.steps button{white-space:normal}.steps{margin:20px 0}
+.grid{margin:13px 0}.card{padding:20px}.card h2{margin-bottom:10px}
+h4{margin:14px 0 6px}.result{font-size:30px;color:var(--green);font-weight:700;margin:5px 0}
+.rule{display:flex;align-items:center;gap:8px;margin:9px 0}
+.rule strong{margin-right:auto;font-size:15px}.rule button{padding:6px 12px}
+button:disabled{opacity:.35;cursor:default}
+.score{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.score small{display:block;font-size:13px}.score strong{color:var(--green)}
+.warn{color:#884608;background:#fff2d6;padding:10px;border-radius:8px}
+.B section,.C section{margin-top:20px}.C section{padding:18px;border:1px solid var(--line);border-radius:12px}
+.B .columns{margin-top:12px}.B aside{position:static}.C .report{margin-top:14px}
+.C .desk{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.desk section:last-child{grid-column:1/-1}
+.drawer{padding:20px}summary{cursor:pointer;color:var(--green);font-weight:600;margin:12px 0}
+@media(max-width:800px){.steps{gap:2px}.steps button{padding:8px 5px;font-size:14px}.steps span{display:block;margin:0}.C .desk{display:block}.card{padding:14px}.rule strong{font-size:14px}.row h2{font-size:20px}.rule button{padding:5px 8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body{display:flex;flex-direction:column;height:100dvh}header{flex:none}
+main{overflow:auto;min-height:0;flex:1;margin:0 auto;padding-bottom:24px;scrollbar-gutter:stable}
+nav{position:static;transform:none;align-self:center;flex:none;margin:8px 0}
+@media(max-width:800px){main{scrollbar-gutter:auto}}
+.christmas .plan{margin-top:20px;padding:12px 20px}
+.christmas summary{cursor:pointer;color:var(--green);font-weight:600;margin:4px 0}
+.christmas .xr{display:grid;grid-template-columns:1fr 2fr 95px;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
+.christmas .xr input{padding:7px}.christmas aside{align-self:start}
+.christmas label:has(select){margin:12px 0}.christmas .tabs{gap:7px}
+.christmas .tabs button{padding:9px 11px}.christmas li{margin:8px 0}
+.christmas #questions{background:#fffaef;border-color:#f0dfb8}
+.christmas #jump{color:#7a4812;background:#fffaef;border-color:#efd9aa}
+.christmas #xcalc h3,.christmas #awards h3{margin:12px 0}
+.christmas .plan .grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 4px}
+.christmas fieldset{margin:18px 0;padding:0;border:0;min-width:0}
+.christmas legend{font-weight:600;padding:0;margin-bottom:5px}
+.christmas fieldset label{display:flex;align-items:center;gap:10px;font-weight:400;font-size:16px;padding:7px 0;cursor:pointer}
+.christmas input[type=radio]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--green)}
+.christmas #settings .row input{width:96px}
+.christmas .awardTotal,.christmas .medals{font-weight:700;color:var(--green);margin-top:16px;font-size:18px}
+.christmas .medals{font-size:26px}
+.christmas #summary .score strong,.christmas #awards .score strong{min-width:28px;text-align:center;background:var(--light);border-radius:6px;padding:3px}
+@media(max-width:600px){.christmas .plan .grid{grid-template-columns:1fr}.christmas .columns>*{min-width:0}}
+@media(max-width:600px){.christmas .xr{grid-template-columns:1fr 1.5fr 78px;gap:6px}.christmas .tabs button{font-size:13px;padding:8px}.christmas .plan{padding:9px 14px}.christmas input{min-width:0}}
+</style><body>
+<header><div><b class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</b><a href="competition-creation-prototype.html">← Создание соревнования</a></div></header>
+<main></main><dialog class="drawer"></dialog><nav aria-label="Варианты прототипа"></nav>
+<script src="christmas-rules-prototype.js"></script>
+<script>
+const $=s=>document.querySelector(s),modal=$('dialog')
+const variants={A:'По шагам',B:'Все настройки',C:'От протокола'}
+let v=new URLSearchParams(location.search).get('variant'),step=0
+if(!Object.hasOwn(variants,v))v='A'
+const titles=['Расчёт очков','Равенство','Командный зачёт']
+const btn=(text,action,cls='',disabled=false)=>'<button class="'+cls+'" onclick="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
+const num=x=>String(x).replace('.',',')
+const init=()=>({profile:0,jerk:71,snatch:136,j:1,s:.5,total:1,group:0,method:0,combine:0,order:[0,1,2],shared:false,a:64.7,b:64.7,lotA:8,lotB:3,postA:'',postB:'',team:0,men:3,women:1,repeat:false,partial:0,duplicate:false,pts1:36,pts2:30,pts3:25,pts4:20})
+let m=init()
+function field(key,title,step=1,min=0){
+ return '<label>'+title+'<input type="number" min="'+min+'" step="'+step+'" value="'+m[key]+'" data-key="'+key+'"></label>'
+}
+function select(key,label,options){
+ return '<label>'+label+'<select data-key="'+key+'">'+options.map((x,i)=>'<option value="'+i+'" '+(i===m[key]?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+}
+function check(key,label){return '<label class="check"><input type="checkbox" data-key="'+key+'" '+(m[key]?'checked':'')+'>'+label+'</label>'}
+const grid=content=>'<div class="grid">'+content+'</div>'
+const warn=t=>'<p class="warn">'+t+'</p>'
+const score=(a,b,c='')=>'<div class="score"><div>'+a+'<small>'+c+'</small></div><strong>'+b+'</strong></div>'
+function preset(i){
+ Object.assign(m,{profile:i,jerk:i===1?36:i===2?120:71,snatch:i===1?83:i===2?95:136,j:i===1?2:1,s:i===1?1:.5,total:1,group:0,method:0,combine:0})
+ render()
+}
+function points(){
+ const tabs=['БФГС','МЧС · 32 кг','Рождественский рывок'].map((t,i)=>btn(t,'preset('+i+')',m.profile===i?'on':'')).join('')
+ let fields
+ if(m.profile===2){
+ fields=select('group','Группа',['Мужчины','Женщины','Ветераны'])+grid(select('method','Сравнивать по',['Подъёмам','Тоннажу'])+select('combine','Разные веса гирь',['Раздельно','Вместе']))+'<p>Пример для одной весовой категории. Тоннаж равен весу гири, умноженному на число подъёмов.</p>'+grid(field('jerk','Гиря 16 кг, подъёмы')+field('snatch','Гиря 24 кг, подъёмы'))
+ }else{
+ fields='<h3>Двоеборье</h3>'+grid(field('j','Очков за толчок',.01)+field('s','Очков за рывок',.01))+field('total','Коэффициент итоговой суммы',.01)+'<div class="line"><h3>Проверить на примере</h3>'+grid(field('jerk','Толчок, подъёмы')+field('snatch','Рывок, подъёмы'))+'</div>'
+ }
+ return '<div class="tabs">'+tabs+'</div>'+fields
+}
+function calc(){
+ const {jerk:a,snatch:b,j,s,total:t}=m
+ if([a,b].some(x=>!Number.isInteger(x)||x<0))return warn('Введите целое число подъёмов в оба поля.')
+ if(m.profile===2){
+ const unit=m.method?' кг':' подъёмов',x=a*(m.method?16:1),y=b*(m.method?24:1)
+ return '<h3>'+['Мужчины','Женщины','Ветераны'][m.group]+'</h3>'+score('Гиря 16 кг',x+unit)+score('Гиря 24 кг',y+unit)+'<p>'+(!m.combine?'Два отдельных зачёта.':x===y?'Результаты равны. Примените правила равенства.':'Лидер выступал с гирей '+(x>y?16:24)+' кг.')+'</p>'+(!a||!b?warn('Нулевой результат остаётся без места.'):'')
+ }
+ if([j,s,t].some(x=>x===''||x<0||Math.abs(x*100-Math.round(x*100))>1e-8))return warn('Укажите неотрицательные коэффициенты с точностью до сотых.')
+ if(!m.profile&&(!a||!b))return warn(!a?'Ноль в толчке. Второй выход в двоеборье исключён. Суммы нет.':'Ноль в рывке. Суммы двоеборья нет.')
+ const x=a*Math.round(j*100),y=b*Math.round(s*100),sum=(x+y)*Math.round(t*100)/10000
+ return '<p>Очки двоеборья</p><div class="result">'+num(sum)+'</div>'+score('Толчок',num(x/100),a+' × '+num(j))+score('Рывок',num(y/100),b+' × '+num(s))+'<p>('+num(x/100)+' + '+num(y/100)+') × '+num(t)+' = <b>'+num(sum)+'</b></p><p>Засчитанные подъёмы сохраняются отдельно.</p>'
+}
+const criteria=['Меньший вес до старта','Раньше по жеребьёвке','Меньший вес после выступления']
+function move(i,d){
+ const id=m.order.splice(i,1)[0]
+ if(d)m.order.splice(i+d,0,id)
+ render()
+}
+function ties(){
+ return '<p>Применяем критерии сверху вниз до первого различия.</p>'+m.order.map((id,i)=>'<div class="rule"><strong>'+(i+1)+'. '+criteria[id]+'</strong>'+btn('↑','move('+i+',-1)','',i===0)+btn('↓','move('+i+',1)','',i===m.order.length-1)+btn('×','move('+i+',0)')+'</div>').join('')+criteria.map((name,i)=>m.order.includes(i)?'':btn('＋ '+name,'m.order.push('+i+');render()','link')).join(' ')+check('shared','При полном равенстве разрешить общее место')+'<div class="line"><h3>Два спортсмена набрали по 139 очков</h3>'+grid(field('a','Иван · вес, кг',.01)+field('b','Павел · вес, кг',.01)+field('lotA','Иван · очередь',1,1)+field('lotB','Павел · очередь',1,1)+(m.order.includes(2)?field('postA','Иван · вес после, кг',.01)+field('postB','Павел · вес после, кг',.01):''))+'</div>'
+}
+function places(){
+ let history=''
+ for(const id of m.order){
+ const [x,y]=[[m.a,m.b],[m.lotA,m.lotB],[m.postA,m.postB]][id]
+ if(!x||!y||x<0||y<0||id===1&&(!Number.isInteger(x)||!Number.isInteger(y)))return history+warn('Нужны данные для критерия «'+criteria[id]+'». Места ожидают решения судей.')
+ history+=score(criteria[id],num(x)+' / '+num(y),x===y?'Равенство сохраняется':'Определяет место')
+ if(x!==y)return '<div class="result">1. '+(x<y?'Иван':'Павел')+'</div><h3>2. '+(x<y?'Павел':'Иван')+'</h3>'+history
+ }
+ return history+(m.shared?'<h3>Общее место</h3><p>Пример нумерации — 1, 2, 2, 4.</p>':warn('Требуется решение судей.'))
+}
+const methods=['Сумма очков','Сумма подъёмов','Очки за места','Наименьшая сумма мест']
+function team(){
+ return '<p>Пример турнира Ушакова. В расчёт входят готовые результаты двух дисциплин.</p>'+select('team','Как определить итог',methods)+(m.team===2?grid([1,2,3,4].map(i=>field('pts'+i,i+' место')).join('')):'')+grid(field('men','Мужчины · двоеборье')+field('women','Женщины · рывок'))+check('repeat','Разрешить два результата одного спортсмена')+select('partial','Если не хватает результатов',['Оставить итог предварительным','Учитывать неполную команду','Не присуждать место'])+'<div class="line">'+check('duplicate','Проверить два выступления Ивана')+'<p>При равенстве команд решение принимают судьи, если положение не задаёт иной порядок.</p></div>'
+}
+function selection(){
+ if([m.men,m.women].some(n=>!Number.isInteger(n)||n<0)||!(m.men+m.women))return warn('Укажите целые квоты. Нужен хотя бы один результат.')
+ if(m.team===2&&[1,2,3,4].some(i=>m['pts'+i]===''||m['pts'+i]<0))return warn('Заполните таблицу очков за места.')
+ let sum=0,detail='',missing=0,terms=[]
+ const groups=[
+ [['Иван',150,213,1],[m.duplicate?'Иван':'Павел',140,217,2],['Денис',130,191,3],['Андрей',120,180,4]],
+ [['Анна',90,90,1],['Мария',85,85,2]]]
+ groups.forEach((g,i)=>{
+ let count=0,quota=i?m.women:m.men
+ const seen=new Set()
+ detail+='<h4>'+(i?'Рывок':'Двоеборье')+' · '+quota+'</h4>'
+ g.map(([name,pts,lifts,place])=>({name,value:[pts,lifts,m['pts'+place],place][m.team],place})).sort((a,b)=>m.team===3?a.value-b.value:b.value-a.value).forEach(({name,value,place})=>{
+ const reason=seen.has(name)&&!m.repeat?'Уже учтён':count>=quota?'Квота заполнена':''
+ if(!reason){count++;seen.add(name);sum+=value;terms.push(value)}
+ detail+=score(name,(reason?'':'✓ ')+value,(m.team===2?place+' место · ':'')+(reason||'В зачёте'))
+ })
+ missing+=quota-count
+ })
+ return '<p>'+methods[m.team]+'</p><div class="result">'+sum+'</div><p>'+terms.join(' + ')+'</p>'+(missing?warn('Не хватает результатов — '+missing+'. '+['Итог предварительный.','Команда участвует в распределении мест.','Команда без места.'][m.partial]):'')+detail
+}
+const controls=i=>[points,ties,team][i]()
+const report=i=>[calc,places,selection][i]()
+const panel=i=>'<aside><span class="tag">Пример расчёта</span><div class="report" data-id="'+i+'">'+report(i)+'</div></aside>'
+function go(i){step=i;render();$('main').scrollTop=0}
+function VariantA(){
+ return '<div class="steps">'+titles.map((t,i)=>btn('<span>'+(i+1)+'</span>'+t,'go('+i+')',step===i?'on':'')).join('')+'</div><div class="columns"><section class="card"><h2>'+titles[step]+'</h2>'+controls(step)+'<div class="row bottom">'+(step?btn('Назад','go(step-1)'):'<small>Шаг 1 из 3</small>')+(step===2?btn('Посмотреть сводку','cycle(-1)','primary'):btn('Далее →','go(step+1)','primary'))+'</div></section>'+panel(step)+'</div>'
+}
+function VariantB(){
+ return titles.map((t,i)=>'<section class="card"><h2>'+(i+1)+'. '+t+'</h2><div class="columns"><div>'+controls(i)+'</div>'+panel(i)+'</div></section>').join('')
+}
+function VariantC(){
+ return '<div class="desk">'+titles.map((t,i)=>'<section><div class="row"><h2>'+t+'</h2>'+btn('Изменить','edit('+i+')')+'</div><div class="report" data-id="'+i+'">'+report(i)+'</div></section>').join('')+'</div>'
+}
+function edit(i){
+ step=i
+ modal.innerHTML='<div class="row"><h2>'+titles[i]+'</h2>'+btn('Готово','modal.close()','primary')+'</div>'+controls(i)+panel(i)
+ if(!modal.open)modal.showModal()
+}
+function render(){
+ document.body.className=v
+ $('main').innerHTML='<div class="row"><h1>Спортивные правила</h1>'+btn('Сбросить примеры','m=init();render()','link')+'</div><p>Прототип · Независимые примеры · Изменения до перезагрузки</p>'+({A:VariantA,B:VariantB,C:VariantC}[v]())
+ $('nav').innerHTML=btn('←','cycle(-1)')+v+' · '+variants[v]+btn('→','cycle(1)')
+ if(modal.open)edit(step)
+}
+modal.onclose=()=>modal.innerHTML=''
+function cycle(d){
+ v='ABC'[('ABC'.indexOf(v)+d+3)%3]
+ const url=new URL(location.href);url.searchParams.set('variant',v);history.replaceState(null,'',url)
+ go(step)
+}
+document.addEventListener('keydown',e=>{
+ if(!document.querySelector('nav')||modal.open||e.target.matches('input,select,textarea,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
+})
+document.addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.key
+ if(!k)return
+ m[k]=el.type==='checkbox'?el.checked:el.value===''?'':Number(el.value)
+ if(k==='group'){m.method=m.group?1:0;m.combine=0}
+ if(k==='team'||k==='group')return render()
+ document.querySelectorAll('.report').forEach(n=>n.innerHTML=report(+n.dataset.id))
+})
+if(new URLSearchParams(location.search).has('examples'))render()
+else christmas.start()
+</script></body></html>

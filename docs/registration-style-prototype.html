@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<!-- Прототип №38. Выбран вариант В. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация спортсменов · Гиревой спорт</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e29;--green:#066049;--line:#dce6e2;--muted:#546962;--mint:#e5f5ee;--bg:#f4f7f6}
+body{margin:0;font:15px/1.4 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;min-width:920px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d8d1;border-radius:8px;padding:9px 13px}
+button,select{cursor:pointer}
+button{color:var(--green);font-weight:600;white-space:nowrap}
+button:hover{background:#edf7f3}
+:focus-visible{outline:3px solid #3b92c8;outline-offset:1px}
+svg{width:18px;height:18px;vertical-align:middle;flex:none}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.row,.search,.profile,.filters,.status,.event{display:flex;align-items:center}
+.bar,.row{justify-content:space-between;gap:14px}
+.bar,main{max-width:1536px;margin:auto;padding:0 3vw}
+.bar{height:60px;font-size:14px}
+.brand{font-weight:700;font-size:18px;color:var(--green);gap:9px}
+.brand svg{height:27px;width:27px}
+.event{gap:15px}
+.event span{border-left:1px solid #c5d5ce;padding-left:15px}
+small,.muted{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:27px;letter-spacing:-.7px;line-height:1.2}
+h2{font-size:20px;letter-spacing:-.4px}
+main{height:calc(100dvh - 128px);display:flex;flex-direction:column;min-height:425px}
+.title{padding:21px 0}
+.title p{margin-top:5px}
+.progress{width:240px;font-size:14px}
+.track{height:6px;border-radius:6px;overflow:hidden;background:#d9e7e0;margin-top:8px}
+.track div{height:100%;background:#128263}
+.search{border:1px solid #c8d8d1;padding:0 12px;border-radius:9px;gap:8px;background:white;color:var(--muted);min-width:205px}
+.search:focus-within{box-shadow:0 0 0 2px var(--green)}
+.search input{min-width:0;width:100%;border:none;padding:10px 0;outline:none;color:var(--ink)}
+.search input::placeholder{color:#64766f}
+kbd{font:12px "Segoe UI";color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.filters{gap:3px}
+.filters button{font-weight:500;border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 11px;font-size:14px}
+.filters button:hover{background:#e8efeb}
+.filters button[aria-pressed=true]{color:white;background:var(--green)}
+.filters b{font-size:.92em;padding-left:5px}
+.scroll{overflow:auto;min-height:0;flex:1;scrollbar-color:#b9ccc3 transparent;scrollbar-width:thin}
+.empty{padding:45px 15px;text-align:center}
+.empty p{margin-bottom:16px}
+.status{gap:6px;width:fit-content;font-weight:600;white-space:nowrap;font-size:13px;padding:4px 9px;border-radius:6px}
+.status svg{width:15px;height:15px}
+.s0{background:#edf1f3;color:#4a5d6b}
+.s1{background:#fff0d6;color:#885000}
+.s2{background:#e1f4ec;color:#066049}
+.primary{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover{background:#034936}
+.title h1{margin-right:12px} .title>div:first-child{display:flex;align-items:center;gap:12px}
+.profile{gap:13px}
+.avatar{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:50%;font-weight:600;color:#2a5b51;background:#e4efeb}
+.t1{background:#e9edf8;color:#405884}
+.t2{background:#f6eadf;color:#855430}
+.t3{background:#eee9f6;color:#684e84}
+dialog{border:none;border-radius:18px;box-shadow:0 20px 70px #122e2933;padding:26px;width:430px;color:var(--ink)}
+dialog::backdrop{background:#10292355}
+.close{padding:5px;border:none}
+form .profile{margin:18px 0}
+form .profile small{display:block;margin-top:3px}
+dl{margin:14px 0;border-block:1px solid var(--line);padding:10px 0}
+dl .row{padding:5px 0}
+dt{color:var(--muted);font-size:14px}
+dd{font-weight:600;margin:0;text-align:right}
+.weight{font-weight:600;display:block;margin:10px 0 6px}
+.field{position:relative}
+.field input{width:100%;font-size:24px;padding-right:42px}
+.field span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.category{color:var(--green);font-weight:600;margin:7px 0 16px;font-size:14px}
+form>button{width:100%;padding:12px}
+form>button+button{margin-top:8px}
+form>button svg{margin-right:5px}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;background:white;white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:#edf3f0;color:#415950;font-size:13px;font-weight:600;box-shadow:inset 0 -1px var(--line)}
+th,td{padding:9px 12px}
+td{border-bottom:1px solid #e3ebe7}
+td:first-child,th:first-child{text-align:center;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f1f8f5}
+tr.active{background:#e2f3eb}
+tr.active td:first-child{box-shadow:inset 4px 0 var(--green)}
+.name{border:0;background:none;color:inherit;padding:0;text-align:left;font-size:inherit;white-space:normal}
+.name:hover{color:var(--green);text-decoration:underline;background:none}
+.C .split{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px;min-height:0;flex:1}
+.C .scroll,.C aside{background:white;border:1px solid #d4e1da;border-radius:12px}
+.C .toolbar{margin-bottom:13px}
+.C .search{width:35%}
+.C .filters{margin-left:auto}
+.C aside{align-self:start;max-height:100%;overflow:auto;padding:18px}
+.C td{height:45px}
+.C .status{font-size:12px}
+.C .profile{margin:15px 0}
+.C .profile b{font-size:17px}
+.C .title .muted{font-size:14px}
+.C .field input{font-size:21px}
+.C dl{margin:12px 0}
+.C .label{font-weight:600;font-size:13px;color:var(--muted)}
+.C .toolbar .filters{margin-left:0}
+.C .left{display:flex;flex-direction:column;min-height:0;min-width:0}
+.C .title{padding:17px 0}
+@media(max-width:1210px){
+ .C .split{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+ .C td,.C th{padding:8px 6px}
+ .C .toolbar{display:block}
+ .C .search{width:100%;margin-bottom:8px}
+}
+.primary:disabled,.primary:disabled:hover{cursor:not-allowed;background:#e8eeeb;border-color:#e0e7e4;color:#60736b}
+main{height:calc(100dvh - 110px)}
+#notice{text-align:center;padding:10px;color:var(--green)}
+.entry{border:none;padding:0;font-size:14px}
+.editor{display:grid;gap:14px}
+.editor label{display:grid;gap:5px;font-weight:600}
+.editor input,.editor select{width:100%;min-width:0;font-weight:400}
+.editor .row>*{flex:1}
+.C aside dl{padding:7px 0}
+.profile div,.name{overflow-wrap:anywhere;white-space:normal}
+.C td:nth-child(4){max-width:145px;white-space:normal;overflow-wrap:anywhere}
+</style>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</div>
+<div class="event"><select id="event" aria-label="Пример турнира"><option>Турнир Ушакова · учебный пример</option><option>Рождественский рывок</option></select><span id="date"></span></div>
+<small>Прототип · Данные до перезагрузки</small>
+</div></header>
+<main></main>
+<div id="notice" role="status"></div>
+<dialog aria-label="Карточка спортсмена"></dialog>
+<script>
+const $=s=>document.querySelector(s)
+document.body.className='C'
+const christmas=()=>$('#event').selectedIndex===1
+function program(sex){
+  if(christmas())return {'Армейский рывок':sex==='М'?[16,24,32]:[8,10,12]}
+  return sex==='М'?{'Рывок':[24,32],'Двоеборье':[24,32]}:{'Рывок':[16]}
+}
+const icons={
+  search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+  clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+  scale:'M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2 M7 9q5-4 10 0 M12 12l2-4',
+  check:'M5 12l4 4L19 6',
+  close:'M6 6l12 12M6 18L18 6'
+}
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'
+const sample=[
+  'Александров Иван','Андреева Анна','Белов Андрей','Белов Артём','Бондарь Илья','Васильева Дарья','Волков Павел','Горбунов Никита','Громова Ирина','Денисов Егор','Дрозд Сергей','Егорова Вера','Жуков Максим','Зайцев Кирилл','Иванова Полина','Карпов Олег','Козлов Артур','Кравцова Яна','Лапин Денис','Лисовский Юрий','Макарова Алёна','Мороз Алексей','Никитин Михаил','Новикова Ольга','Орлов Роман','Петров Владислав','Полякова Елена','Романов Игорь','Савин Дмитрий','Сидорова Мария','Соколов Антон','Тихонов Степан','Фомина Ксения','Чернов Ярослав','Шевцов Вадим','Яковлева Инна'
+].map((name,i)=>{
+  const female=[1,5,8,11,14,17,20,23,26,29,32,35].includes(i)
+  const sex=female?'Ж':'М'
+  const state=[1,2,0,2,2,1,0,2,2,0,2,1][i%12]
+  const weight=i===0?78:(female?51:68)+(i*7%22)+(i%4)/10
+  const bell=female?[8,10,12][i%4%3]:[24,16,32,24,16][i%5]
+  return {id:i+1,name,sex,state,weight,actual:state===2?weight:undefined,bell,year:1990+(i*7%18),team:['Атлант','Солигорск','Минск','Витязь','Брест','Гомель','Сила'][i%7]}
+})
+const rosters=[sample.map(a=>({...a,discipline:a.id%2?'Рывок':Object.keys(program(a.sex)).at(-1),
+  bell:a.sex==='Ж'?16:a.bell===32?32:24})),sample.map(a=>({...a,discipline:'Армейский рывок'}))]
+let athletes=rosters[0]
+const states=['Не прибыл','На взвешивании','Зарегистрирован']
+const status=a=>{
+  const label=a.sex==='Ж'?['Не прибыла','На взвешивании','Зарегистрирована'][a.state]:states[a.state]
+  return '<span class="status s'+a.state+'">'+icon(['clock','scale','check'][a.state])+label+'</span>'
+}
+const kg=value=>value.toFixed(2).replace(/(\.\d)0$/,'$1').replace('.',',')
+function category(a,w=a.weight){
+  if(!w)return 'Укажите фактический вес'
+  if(!christmas()&&a.bell===32)return 'Абсолютная'
+  const limit=a.sex==='Ж'?[60]:!christmas()?[75,90]:a.bell===24?[80,90]:[90]
+  const upper=limit.find(n=>w<n)
+  return (upper?'до '+upper:'свыше '+limit.at(-1))+' кг'
+}
+let selected=1,filter=-1,query=''
+const drafts=new Map()
+const draftKey=a=>$('#event').selectedIndex+'-'+a.id
+const inputValue=a=>drafts.get(draftKey(a))??(a.actual?kg(a.actual):'')
+const escapeAttr=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+const search=()=>'<label class="search">'+icon('search')+'<input type="search" aria-label="Поиск" placeholder="Фамилия или команда" value="'+escapeAttr(query)+'"><kbd>/</kbd></label>'
+const rows=()=>athletes.filter(a=>(a.name+' '+a.team).toLowerCase().replaceAll('ё','е').includes(query.trim().toLowerCase().replaceAll('ё','е')))
+function filters(){
+  const found=rows()
+  return '<div class="filters">'+['Все','Не прибыли','Взвешивание','Готово'].map((s,i)=>
+    '<button data-filter="'+(i-1)+'" aria-pressed="'+(filter===i-1)+'">'+s+'<b>'+(i?found.filter(a=>a.state===i-1).length:found.length)+'</b></button>').join('')+'</div>'
+}
+function title(){
+  const done=athletes.filter(a=>a.state===2).length
+  return `<div class="row title"><div><h1>Регистрация спортсменов</h1><button class="primary" data-add>＋ Добавить спортсмена</button></div>
+  <div class="progress"><div class="row"><span>Зарегистрировано</span><strong>${done} из ${athletes.length}</strong></div><div class="track"><div style="width:${100*done/athletes.length}%"></div></div></div></div>`
+}
+function profile(a){
+  return `<div class="profile"><span class="avatar t${a.id%4}">${a.name.split(' ').map(w=>w[0]).join('')}</span><div><b>${escapeAttr(a.name)}</b><small>${escapeAttr(a.team)} · ${a.year} г. р. · ${a.sex}</small></div></div>`
+}
+
+const empty='<div class="empty"><p>По этим условиям никого нет</p><button data-reset>Сбросить фильтры</button></div>'
+const toolbar=()=>'<div class="row toolbar">'+search()+filters()+'</div>'
+function field(a){
+  return `<input name="weight" value="${escapeAttr(inputValue(a))}" aria-label="Фактический вес, кг" required inputmode="decimal" autocomplete="off" maxlength="6" placeholder="0,0">`
+}
+function asNumber(value){
+  const n=Number(value.replace(',','.'))
+  return /^\d{1,3}([.,]\d{1,2})?$/.test(value)&&n>0?n:null
+}
+function details(a){
+  const w=asNumber(inputValue(a))
+  return `<form data-person="${a.id}">
+  <div class="row"><span class="label">Участник № ${a.id}</span>${status(a)}</div>
+  ${profile(a)}
+  <dl><div class="row"><dt>Дисциплина</dt><dd>${a.discipline}</dd></div>
+  <div class="row"><dt>Гиря</dt><dd>${a.bell} кг</dd></div>
+  <div class="row"><dt>Заявленный вес</dt><dd>${a.weight?kg(a.weight)+' кг':'Без заявки'}</dd></div>
+  <div class="row"><button class="entry" type="button" data-entry>Изменить выступление</button></div></dl>
+  ${a.state===0?'<button class="primary">Отметить явку</button>':
+    `<label class="weight">Фактический вес, кг</label><div class="field">${field(a)}<span>кг</span></div>
+    <div class="category">${w?'Категория · '+category(a,w):inputValue(a)?'Проверьте вес':a.weight?'По заявке · '+category(a):'Укажите фактический вес'}</div>
+    <button class="primary" data-weight ${!w||w===a.actual?"disabled":""}>${icon('check')}${a.state===1?'Зарегистрировать':'Изменить вес'}</button>`}
+  </form>`
+}
+function grid(headers,body){
+  return '<div class="scroll">'+(body?'<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>':empty)+'</div>'
+}
+const nameButton=a=>'<button class="name">'+escapeAttr(a.name)+'</button>'
+function registration(list,a){
+  const body=list.map(person=>
+    `<tr data-id="${person.id}" class="${person.id===selected?'active':''}"><td>${person.id}</td><td>${nameButton(person)}</td><td>${person.year}</td><td>${escapeAttr(person.team)}</td><td>${person.bell}</td><td>${person.actual?kg(person.actual):'—'}</td><td>${status(person)}</td></tr>`).join('')
+  return title()+'<div class="split"><div class="left">'+toolbar()+
+    grid(['№','Фамилия и имя','Год','Команда','Гиря, кг','Вес, кг','Статус'],body)+
+    '</div><aside>'+(a?details(a):'<p>Выберите спортсмена из списка</p>')+'</aside></div>'
+}
+const current=()=>athletes.find(a=>a.id===selected)
+function render(keepScroll=true){
+  const scroll=keepScroll?$('.scroll')?.scrollTop||0:0
+  const list=rows().filter(a=>filter===-1||a.state===filter)
+  if(!list.some(a=>a.id===selected)){selected=list[0]?.id}
+  $('#date').textContent=christmas()?'9 января 2027':'17 октября 2026'
+  $('main').innerHTML=registration(list,current())
+  $('.scroll').scrollTop=scroll
+ }
+$('#event').onchange=()=>{
+  athletes=rosters[$('#event').selectedIndex]
+  selected=1
+  query=''
+  filter=-1
+  $('#notice').textContent=''
+  render(false)
+}
+function focusWeight(){
+  const input=$('[name=weight]')
+  if(input){input.focus();input.select()}
+}
+function editEntry(person){
+  const dialog=$('dialog')
+  dialog.innerHTML=`<form class="editor">
+    <div class="row"><h2>${person?'Изменить выступление':'Добавить спортсмена'}</h2>
+    <button type="button" class="close" aria-label="Закрыть" data-close>${icon('close')}</button></div>
+    ${person?profile(person):`
+      <label>Фамилия и имя<input name="fullName" required maxlength="64" pattern=".*\\S+\\s+\\S+.*" title="Введите фамилию и имя"></label>
+      <div class="row"><label>Год рождения<input name="year" type="number" required min="1900" max="${christmas()?2009:2008}"></label>
+      <label>Пол<select name="sex"><option value="М">Мужской</option><option value="Ж">Женский</option></select></label></div>
+      <label>Команда <input name="team" placeholder="Необязательно" maxlength="40"></label>`}
+    <label>Дисциплина<select name="discipline"></select></label>
+    <label>Вес гири, кг<select name="bell"></select></label>
+    <small role="status"></small>
+    <button class="primary">${person?'Сохранить выступление':'Добавить и взвесить'}</button>
+  </form>`
+  const form=dialog.querySelector('form')
+  const fields=form.elements
+  const sex=()=>person?.sex??fields.sex.value
+  function options(select,values,value){
+    select.replaceChildren(...values.map(v=>new Option(v,v,false,v===value)))
+  }
+  function preview(){
+    const bell=Number(fields.bell.value)
+    const weight=person?.actual??person?.weight
+    form.querySelector('[role=status]').textContent=weight?
+      (person.actual?'По фактическому весу':'По заявке')+' · '+category({...person,bell},weight):'Категория определится после взвешивания'
+    form.querySelector('.primary').disabled=person?.discipline===fields.discipline.value&&person.bell===bell
+  }
+  function bells(){
+    options(fields.bell,program(sex())[fields.discipline.value],Number(fields.bell.value)||person?.bell)
+    preview()
+  }
+  function disciplines(){
+    options(fields.discipline,Object.keys(program(sex())),person?.discipline)
+    bells()
+  }
+  if(!person)fields.sex.onchange=disciplines
+  fields.discipline.onchange=bells
+  fields.bell.onchange=preview
+  disciplines()
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const entry={discipline:fields.discipline.value,bell:Number(fields.bell.value)}
+    if(person)Object.assign(person,entry)
+    else{
+      selected=athletes.length+1
+      athletes.push({...entry,id:selected,name:fields.fullName.value.trim().replace(/\s+/g,' '),
+        year:Number(fields.year.value),sex:sex(),team:fields.team.value.trim()||'—',state:1})
+      query=''
+      filter=-1
+    }
+    dialog.close()
+    render()
+    if(!person)$('.scroll').scrollTop=$('.scroll').scrollHeight
+    focusWeight()
+    $('#notice').textContent=current().name+(person?' · Выступление изменено':' · Регистрация без заявки')
+  }
+  dialog.showModal()
+}
+function save(){
+  const a=current()
+  const arrival=a.state===0
+  if(arrival){a.state=1;if(filter===0)filter=1}
+  else{
+    const input=$('[name=weight]')
+    const weight=asNumber(input.value)
+    if(!weight){input.setCustomValidity('Введите положительный вес в кг, например 78,5');input.reportValidity();return}
+    if(weight===a.actual)return
+    a.actual=weight
+    a.state=2
+    drafts.delete(draftKey(a))
+  }
+  render()
+  if(arrival)focusWeight()
+  $('#notice').textContent=a.name+(arrival?' · Явка отмечена':' · '+kg(a.actual)+' кг сохранено')
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button')
+  const d=button?.dataset||{}
+  if('close' in d)return $('dialog').close()
+  if('add' in d)return editEntry()
+  if('entry' in d)return editEntry(current())
+  if('reset' in d){query='';filter=-1;return render(false)}
+  if('filter' in d){filter=Number(d.filter);return render(false)}
+  const row=e.target.closest('[data-id]')
+  if(!row||e.target.matches('input'))return
+  selected=Number(row.dataset.id)
+  render()
+  focusWeight()
+})
+document.addEventListener('input',e=>{
+  const el=e.target
+  if(el.type==='search'){
+    const pos=el.selectionStart
+    query=el.value
+    render(false)
+    const replacement=$('input[type=search]')
+    replacement.focus()
+    replacement.setSelectionRange(pos,pos)
+  }else if(el.name==='weight'){
+    el.setCustomValidity('')
+    drafts.set(draftKey(current()),el.value)
+    const w=asNumber(el.value)
+    $('[data-weight]').disabled=!w||w===current().actual
+    $('.category').textContent=w?'Категория · '+category(current(),w):'Проверьте вес'
+  }
+})
+$('main').addEventListener('submit',e=>{e.preventDefault();save()})
+document.addEventListener('keydown',e=>{
+  if($('dialog').open||e.target.closest('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.key==='/'){e.preventDefault();$('input[type=search]').focus()}
+})
+render()
+</script>
+</html>

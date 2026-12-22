@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоговые протоколы · Гиревой спорт</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f1;color:#162e2b;font:15px/1.45 "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #d5e4dc}
+header div,main{max-width:1180px;padding:16px;margin:auto}
+header div,.line,.flow,.sign,footer,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:18px;color:#066049}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px}
+aside{background:white;padding:20px;border:1px solid #d5e4dc;border-radius:14px;align-self:start;position:sticky;top:10px}
+h1{font-size:21px;margin:0 0 16px}
+h3{margin:18px 0 6px;font-size:14px}
+p,small{font-size:13px;color:#536960}
+button,input{font:inherit;border:1px solid #c9dcd4;background:white;border-radius:8px;padding:9px;color:#065741}
+button{cursor:pointer}
+aside button,input[type=text]{width:100%;margin:3px 0;text-align:left}
+button[aria-pressed=true],button:hover{background:#e2f4ed;border-color:#067650}
+button[aria-pressed=true]{font-weight:600}
+button[aria-pressed=true]:before{content:'✓  '}
+label{display:block;font-size:14px;margin:10px 0}
+input{accent-color:#066049}
+hr{border:none;border-top:1px solid #d5e4dc;margin:18px 0}
+.actions button,#print{text-align:center}
+#print{background:#066049;color:white}
+.actions{font-size:14px}
+#view{overflow:auto;padding-bottom:18px}
+#paper{width:fit-content;margin:14px auto}
+article{width:210mm;height:296.8mm;background:white;padding:12mm;color:#14251f;font:10pt/1.25 Arial,sans-serif;position:relative;box-shadow:0 3px 16px #16352c14}
+article .line{font-size:11pt;border-bottom:1.5pt solid;padding-bottom:3mm}
+h2{font-size:19pt;margin:5mm 0 1mm}
+.flow{font-size:12pt;font-weight:bold;margin:5mm 0 2mm;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+th,td{border:1px solid #85958e;padding:1.3mm .9mm;overflow-wrap:anywhere}
+th{background:#e9efec;font-size:9pt}
+td{height:9mm;font-size:9.5pt}
+td:nth-child(2),th:nth-child(2){text-align:left;padding-left:2mm}
+td:first-child,td:last-child{font-weight:bold}
+td:last-child{background:#f3f7f5}
+.note{font-size:9.5pt;margin:2.5mm 0 0}
+.sign{position:absolute;bottom:25mm;left:12mm;right:12mm}
+footer{position:absolute;bottom:10mm;left:12mm;right:12mm;border-top:1px solid;padding-top:2mm;font-size:9pt}
+@media(max-width:940px){main{display:block}aside{position:static;margin-bottom:16px}header small{max-width:45%}}
+@page{size:A4 portrait;margin:0}
+@media print{body,main,section,#view,#paper{display:block;background:white;padding:0;margin:0;width:auto;overflow:visible;max-width:none}header,aside,section>.line{display:none}#paper{zoom:1!important}article{box-shadow:none}}
+</style>
+<header><div><b>Гиревой спорт</b><small>Прототип №35 · Вымышленные результаты</small></div></header>
+<main>
+<aside>
+<h1>Итоговые протоколы</h1>
+<h3>Турнир</h3>
+<button data-event="ushakov">Турнир Ушакова</button>
+<button data-event="christmas">Рождественский рывок</button>
+<h3>Зачёт</h3>
+<button data-doc="personal">Личный</button>
+<button data-doc="team">Командный</button>
+<div id="merge" hidden>
+<hr>
+<label>Название объединённой категории
+<input id="category" type="text" value="До 90 кг" maxlength="28"></label>
+<label><input id="original" type="checkbox" checked> Показывать исходную категорию</label>
+<label><input id="podium" type="checkbox"> Только призёры</label>
+</div>
+<p id="hint"></p>
+<hr>
+<button id="print">Печать</button>
+<div class="actions"><button id="pdf">Скачать PDF</button><button id="excel">Скачать Excel</button></div>
+<small id="status" role="status">А4 · Изменения до перезагрузки</small>
+</aside>
+<section>
+<div class="line"><strong id="summary"></strong><button id="zoom">Увеличить</button></div>
+<div id="view"><div id="paper"><article></article></div></div>
+</section>
+</main>
+<script src="print-jszip.min.js"></script>
+<script src="print-pdf-lib.min.js"></script>
+<script src="print-export.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const page=document.querySelector('article')
+const url=new URL(location.href)
+let tournament=url.searchParams.get('event')==='christmas'?'christmas':'ushakov'
+let mode=url.searchParams.get('doc')==='team'?'team':'personal'
+let large=false
+const fmt=n=>n.toLocaleString('ru-RU')
+const north='Север',south='Восход'
+const group=(title,rows)=>({title,rows})
+// Illustrative scores, not an official ranking engine.
+const biathlon=(name,team,jerk,snatch)=>({name,team,jerk,snatch,score:jerk+snatch/2})
+const lift=(name,team,bell,reps,kg,lot)=>({name,team,bell,reps,kg,lot,score:reps})
+const tonnage=(...args)=>{
+  const row=lift(...args)
+  return {...row,score:row.bell*row.reps}
+}
+const ushakov=[
+  group('Двоеборье · Мужчины · До 75 кг',[
+    biathlon('Орлов Максим',north,80,140),biathlon('Волков Илья',south,75,140),
+    biathlon('Руднев Олег',north,70,120),biathlon('Лапин Антон',south,64,120)]),
+  group('Двоеборье · Мужчины · До 90 кг',[
+    biathlon('Климов Иван',north,75,130),biathlon('Громов Артём',south,70,136),
+    biathlon('Соколов Павел',south,65,123),biathlon('Белов Егор',north,60,120)]),
+  group('Рывок · Женщины · До 60 кг',[
+    lift('Никитина Анна',north,16,90),lift('Лебедева Вера',south,16,88),
+    lift('Дроздова Инна',north,16,85),lift('Зорина Ольга',south,16,81)])
+]
+const christmas=[
+  group('Ветераны 40–50 лет',[
+    tonnage('Орлов Максим',north,24,100,81,1),tonnage('Волков Илья',south,20,110,82,2),
+    tonnage('Руднев Олег',north,16,130,78.5,3),tonnage('Лапин Антон',south,16,130,78.5,5)]),
+  group('Мужчины · 24 кг',[
+    lift('Громов Артём',south,24,154,85),lift('Климов Иван',north,24,148,79),
+    lift('Белов Егор',north,24,148,83),lift('Соколов Павел',south,24,140,77),
+    lift('Мороз Кирилл',south,24,138,88)]),
+  group('Мужчины · 16 кг · До 90 кг',[
+    lift('Гусев Игорь',south,16,190,84),lift('Зайцев Марк',north,16,185,87)]),
+  group('Женщины · До 60 кг',[
+    tonnage('Лебедева Вера',south,12,120,56),tonnage('Никитина Анна',north,10,140,54)])
+]
+function table(widths,headers,rows){
+  const cells=(tag,values)=>'<tr>'+values.map(value=>'<'+tag+'>'+value+'</'+tag+'>').join('')+'</tr>'
+  return '<table><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+
+    '</colgroup><thead>'+cells('th',headers)+'</thead><tbody>'+rows.map(r=>cells('td',r)).join('')+'</tbody></table>'
+}
+const heading=text=>'<div class="flow">'+text+'</div>'
+const note=text=>'<div class="note">'+text+'</div>'
+function personalUshakov(){
+  return note('Двоеборье, гири 24 кг. Очки = толчок + рывок / 2. В отдельном рывке считаем подъёмы.')+
+    ushakov.map(({title,rows},i)=>heading(title)+table([9,27,15,12,12,12,13],
+      ['Место','Спортсмен','Команда','Гиря, кг','Толчок','Рывок',i===2?'Подъёмы':'Очки'],
+      rows.map((r,j)=>[j+1,r.name,r.team,r.bell||24,r.jerk??'—',r.snatch??r.reps,fmt(r.score)]))).join('')+
+    note('Пример расчёта · Соколов Павел — 65 + 123 / 2 = 126,5 очка.')
+}
+const categoryName=()=>xmlText($('category').value.trim()||'До 90 кг')
+function personalChristmas(){
+  const show=$('original').checked
+  const podium=$('podium').checked
+  const widths=show?[8,23,13,10,12,10,12,12]:[8,28,14,12,12,12,14]
+  return note('Армейский рывок · 12 минут. Тоннаж = вес гири в кг × засчитанные подъёмы.')+
+    christmas.map(({title,rows},i)=>{
+      const tons=i===0||i===3
+      const visible=podium?rows.slice(0,3):rows
+      const extra=i===0?'При 2 080 кг и весе 78,5 кг выше Руднев по жребию (№ 3 перед № 5).':
+        i===1?'Объединены категории до 80 и до 90 кг. Один комплект наград. При 148 подъёмах выше Климов по весу.'+
+          (podium?'':' У Громова учтён лучший результат из двух — 154 подъёма. Второй результат (142) без места.'):''
+      return heading(title+(i===1?' · '+categoryName():''))+
+        table(widths,['Место','Спортсмен','Команда','Вес, кг',...(show?['Исх. кат., кг']:[]),'Гиря, кг','Подъёмы',tons?'Тоннаж, кг':'Итог, раз'],
+          visible.map((r,j)=>[j+1,r.name,r.team,fmt(r.kg),...(show?[i===1?(r.kg<80?'до 80':'до 90'):'—']:[]),r.bell,r.reps,fmt(r.score)]))+
+        (extra?note(extra):'')
+    }).join('')
+}
+function teamResults(isChristmas){
+  const groups=isChristmas?christmas:ushakov
+  const labels=isChristmas?['Ветераны 40–50','Мужчины · '+categoryName(),'Мужчины · До 90 кг','Женщины · До 60 кг']:['Двоеборье · До 75 кг','Двоеборье · До 90 кг','Рывок · До 60 кг']
+  const all=groups.flatMap(({rows},index)=>rows.map((r,j)=>({...r,index,place:j+1,woman:index===groups.length-1})))
+  const teams=[north,south].map(team=>{
+    const candidates=all.filter(r=>r.team===team)
+    const men=candidates.filter(r=>!r.woman)
+    const women=candidates.filter(r=>r.woman)
+    const bestMen=men.filter((r,i)=>men.findIndex(other=>other.index===r.index&&other.bell===r.bell)===i)
+    const selected=isChristmas?
+      [...bestMen.sort((a,b)=>a.place-b.place).slice(0,3),women[0]]:
+      [...men.sort((a,b)=>b.score-a.score).slice(0,3),women[0]]
+    const excluded=candidates.filter(r=>!selected.includes(r))
+    const points=selected.map(r=>isChristmas?r.place:r.score)
+    return {team,selected,excluded,points,total:points.reduce((a,b)=>a+b,0)}
+  }).sort((a,b)=>isChristmas?a.total-b.total:b.total-a.total)
+  return note(isChristmas?'Три мужчины, включая ветеранов, и одна женщина. Выигрывает наименьшая сумма мест.':
+    'Три лучших результата двоеборья и один лучший результат женского рывка. Выигрывает наибольшая сумма очков.')+
+    teams.map(({team,selected,excluded,points,total},i)=>
+      heading((i+1)+' место · '+team+'<span>'+points.map(fmt).join(' + ')+' = '+fmt(total)+'</span>')+
+      table([9,26,30,11,12,12],['Место','Спортсмен','Номинация','Гиря, кг','Итог',isChristmas?'Вклад, место':'Вклад, очки'],
+        selected.map(r=>[r.place,r.name,labels[r.index],r.bell||24,fmt(r.score)+(isChristmas&&(r.index===0||r.woman)?' кг':r.woman||isChristmas?' раз':' оч.'),isChristmas?r.place:fmt(r.score)]))+
+      note((isChristmas?'Вне зачёта':'Вне квоты')+' — '+excluded.map(r=>r.name+' ('+(isChristmas?
+        (selected.some(s=>s.index===r.index&&s.bell===r.bell)?'номинация учтена':'вне квоты'):fmt(r.score))+')').join(', ')+'.')
+    ).join('')+note(isChristmas?'Номинацию определяют группа, вес гири и весовая категория. Каждую номинацию учитываем один раз.':
+      'В примере один подъём в женском рывке даёт одно командное очко.')
+}
+function stamp(){
+  page.querySelector('time').textContent=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Minsk'})+' (Минск)'
+}
+function fit(){
+  const scale=Math.min(1,($('view').clientWidth-4)/794)
+  $('paper').style.zoom=large?Math.max(1,scale*1.35):scale
+}
+function render(){
+  const x=tournament==='christmas',team=mode==='team'
+  document.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.event===tournament))
+  document.querySelectorAll('[data-doc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.doc===mode))
+  $('merge').hidden=!x||team
+  $('hint').textContent=team?'Показаны четыре зачётных результата каждой команды и причины исключения остальных.':
+    x?'В примере показаны четыре группы. У ветеранов и женщин сравниваем тоннаж, у мужчин — подъёмы.':
+    'Пример расчёта по очкам. Формулу перед турниром нужно сверить с положением.'
+  const title=team?'Командный зачёт':x&&$('podium').checked?'Призёры':'Личный зачёт'
+  $('summary').textContent=title+' · 1 лист А4'
+  page.innerHTML='<div class="line"><strong>'+(x?'Рождественский рывок':'Турнир имени Феодора Ушакова')+'</strong>Солигорск · '+(x?'09.01.2027':'17.10.2026')+'</div>'+
+    '<h2>'+title+'</h2>Учебный пример · Выборка результатов'+
+    (team?teamResults(x):x?personalChristmas():personalUshakov())+
+    '<div class="sign">Главный судья _______________<span>Главный секретарь _______________</span></div>'+
+    '<footer>Версия 1<span>Печать <time></time></span>Лист 1 из 1</footer>'
+  stamp()
+  fit()
+  url.searchParams.set('event',tournament)
+  url.searchParams.set('doc',mode)
+  history.replaceState(null,'',url)
+}
+document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>{tournament=b.dataset.event;render()})
+document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{mode=b.dataset.doc;render()})
+$('merge').oninput=render
+$('zoom').onclick=()=>{large=!large;$('zoom').textContent=large?'По ширине':'Увеличить';fit()}
+$('print').onclick=()=>window.print()
+for(const id of ['pdf','excel']) $(id).onclick=async()=>{
+  stamp()
+  $('status').textContent='Подготовка файла…'
+  $(id).disabled=true
+  try{
+    await downloadForms(id,[page])
+    $('status').textContent='Файл подготовлен'
+  }catch(error){
+    console.error(error)
+    $('status').textContent='Не удалось сохранить файл. Попробуйте печать через браузер.'
+  }finally{$(id).disabled=false}
+}
+window.onbeforeprint=stamp
+window.onresize=fit
+render()
+</script>
+</html>

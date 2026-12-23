@@ -116,11 +116,8 @@ a{color:var(--green)}
 .draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .draw-grid label{font-size:13px;color:var(--muted)}
 .draw-grid input{display:block;width:100%;margin-top:3px}
-.draw-fields button{margin-top:8px;padding:5px 9px;font-size:13px}
-.draw-fields button:disabled{color:var(--muted);cursor:default}
 .draw-fields .warning{font-size:13px}
 .draw-fields .warning:not(:empty){margin-top:6px}
-.secondary{width:100%;margin:8px 0}
 .warning{color:#885000}
 .wide{width:min(840px,93vw)}
 dialog{max-height:88dvh}
@@ -209,7 +206,7 @@ function category(event, athlete, entry, weight) {
   return upper ? 'до ' + upper + ' кг' : limits.at(-1) + '+ кг'
 }
 
-const actual = athlete => athlete.measurements.filter(item => item.confirmed).at(-1)
+const actual = athlete => athlete.measurement
 function status(event, athlete) {
   if (!athlete.arrived) return 'expected'
   if (athlete.entries.some(entry => !limitsFor(event, athlete.sex, entry))) return 'review'
@@ -257,7 +254,7 @@ function seed(event) {
   return {
     athletes: samples.map(([name, year, team, declared, weight, bells, arrived = true, sex = 'М'], index) => ({
       id: index + 1, name, year, team, declared, arrived, sex,
-      measurements: weight == null ? [] : [{weight, confirmed: true, corrections: []}],
+      measurement: weight == null ? null : {weight, corrections: []},
       entries: bells.map((bell, position) => makeEntry(discipline, bell, index * 3 + position + 1))
     })),
     merged: null,
@@ -265,17 +262,9 @@ function seed(event) {
   }
 }
 
-function confirmedMeasurements(athlete, weight, operation) {
-  const previous = actual(athlete)
-  if (operation === 'correction') {
-    return athlete.measurements.map(item => item === previous ? {
-      ...item, weight, corrections: [...item.corrections, {from: item.weight, to: weight}]
-    } : item)
-  }
-  if (operation === 'repeat') {
-    return athlete.measurements.map(item => item.confirmed ? item : {...item, confirmed: true})
-  }
-  return [...athlete.measurements, {weight, confirmed: true, corrections: []}]
+function savedMeasurement(previous, weight) {
+  const corrections = previous ? [...previous.corrections, {from: previous.weight, to: weight}] : []
+  return {weight, corrections}
 }
 
 function revisedEntry(entry, discipline, bell, slot, flow) {
@@ -416,7 +405,6 @@ function drawFields(athlete) {
       <input data-draw="${index}" inputmode="numeric" autocomplete="off" maxlength="16"
         aria-describedby="draw-hint" value="${escape(drawDrafts.get(start) ?? start.draw ?? '')}"></label>`).join('')}</div>
     <p id="draw-hint" class="warning" role="status"></p>
-    <button type="button" id="save-draw" disabled>Сохранить жребий</button>
   </fieldset>`
 }
 
@@ -427,7 +415,6 @@ function card() {
     return
   }
   const measurement = actual(athlete)
-  const pending = athlete.measurements.find(item => !item.confirmed)
   const group = data().merged
   $('#card').innerHTML = `
     <div class="row"><span class="label">Участник № ${athlete.id}</span>${badge(athleteStatus(athlete))}</div>
@@ -441,13 +428,10 @@ function card() {
         value="${escape(drafts.get(athlete) ?? (measurement ? kg(measurement.weight) : ''))}" aria-describedby="weight-hint"><span>кг</span></div>
       <p class="category" id="weight-hint"></p>
       ${drawFields(athlete)}
-      <button id="save-weight" class="primary">${measurement ? 'Изменить вес' : 'Подтвердить взвешивание'}</button>
+      <button id="save-registration" class="primary">Сохранить</button>
     </form>
-    ${pending ? `<button class="secondary" data-confirm-repeat>Подтвердить повторное · ${mass(pending.weight)}</button>` :
-      measurement ? '<button class="secondary" data-repeat>Повторное взвешивание</button>' : ''}
-    ${measurement ? `<details><summary>История взвешиваний (${athlete.measurements.length})</summary>
-      <ol>${athlete.measurements.map(item => `<li>${mass(item.weight)} · ${item.confirmed ? item === measurement ? 'действует' : 'предыдущее' : 'ожидает судью'}
-        ${item.corrections.map(change => `<br><small>Исправлено ${mass(change.from)} → ${mass(change.to)}</small>`).join('')}</li>`).join('')}</ol>
+    ${measurement?.corrections.length ? `<details><summary>История исправлений веса</summary>
+      <ol>${measurement.corrections.map(change => `<li>${mass(change.from)} → ${mass(change.to)}</li>`).join('')}</ol>
     </details>` : ''}` : '<button id="arrive" class="primary">Отметить явку</button>'}
     <ul class="entries">${athlete.entries.map((entry, index) => {
       const weight = measurement?.weight ?? athlete.declared
@@ -462,7 +446,7 @@ function card() {
         ${entry.review ? '<small class="warning">Зачёты требуют проверки судей</small>' : ''}</li>`
     }).join('')}</ul>
     <button id="add-entry">＋ Добавить заявку на дисциплину</button>`
-  if (athlete.arrived) updateWeight()
+  if (athlete.arrived) updateRegistration()
   if (!athlete.arrived) $('#arrive').onclick = () => {
     athlete.arrived = true
     if (filter === 'expected') setFilter(athleteStatus(athlete))
@@ -472,16 +456,14 @@ function card() {
   }
 }
 
-function updateWeight() {
+function updateRegistration() {
   const athlete = current()
   const input = $('#weight')
   const weight = readWeight(input.value)
   const draw = pendingDraws(athlete)
-  $('#save-weight').disabled = weight == null || weight === actual(athlete)?.weight || draw.invalid
-  const saveDraw = $('#save-draw')
-  if (saveDraw) {
-    saveDraw.disabled = draw.invalid || !draw.updates.size
-    saveDraw.textContent = draw.warning ? 'Сохранить жребий после сверки' : 'Сохранить жребий'
+  $('#save-registration').disabled = weight == null || draw.invalid ||
+    (weight === actual(athlete)?.weight && !draw.updates.size)
+  if ($('#draw-hint')) {
     $('#draw-hint').textContent = draw.invalid ? 'Введите целый положительный номер жеребьёвки.' : draw.warning
   }
   $('#weight-hint').textContent = weight != null
@@ -513,53 +495,42 @@ function select(id) {
   focusCard()
 }
 
-function previewWeight(athlete, weight, operation, draw = {updates: new Map(), warning: ''}) {
+function previewWeightCorrection(athlete, weight, draw) {
   const previous = actual(athlete)
   const rows = athlete.entries.map(entry => `<tr><td>${entryName(entry)}</td>
-    <td>${cat(athlete, entry, previous?.weight ?? athlete.declared)}</td>
+    <td>${cat(athlete, entry, previous.weight)}</td>
     <td>${cat(athlete, entry, weight)}</td>
-    <td>${entry.starts.map(start => startName({...start, draw: draw.updates.get(start) ?? start.draw})).join('<br>')}</td></tr>`).join('')
-  const titles = {first: 'Подтвердить взвешивание', correction: 'Исправить ошибку ввода', repeat: 'Подтвердить повторное взвешивание'}
-  modal(titles[operation], `<p><strong>${escape(athlete.name)}</strong> · ${previous ? mass(previous.weight) + ' → ' : ''}${mass(weight)}</p>
-    <table><thead><tr><th>Заявка на дисциплину</th><th>${previous ? 'Было' : 'По заявке'}</th><th>Станет</th><th>Затронутые старты</th></tr></thead><tbody>${rows}</tbody></table>
-    <p>${operation === 'correction' ? 'Исправление обновит действующее измерение и сохранит исходный ввод в истории.' : 'Подтвердите показание по записи судьи.'}</p>
-    <p>${draw.updates.size ? 'Новые номера жребия сохранятся вместе с весом. Потоки и помосты сохранятся.' : 'Потоки, помосты и жребий сохранятся.'}
+    <td>${entry.starts.map(start => startName({...start, draw: draw.updates.has(start) ? draw.updates.get(start) : start.draw})).join('<br>')}</td></tr>`).join('')
+  modal('Подтвердить исправление веса', `<p><strong>${escape(athlete.name)}</strong> · ${mass(previous.weight)} → ${mass(weight)}</p>
+    <table><thead><tr><th>Заявка на дисциплину</th><th>Было</th><th>Станет</th><th>Затронутые старты</th></tr></thead><tbody>${rows}</tbody></table>
+    <p>Прежний вес останется в истории исправлений.</p>
+    <p>${draw.updates.size ? 'Изменения жребия сохранятся вместе с весом. Потоки и помосты сохранятся.' : 'Потоки, помосты и жребий сохранятся.'}
       Выполненные выступления останутся в протоколе, а их зачёты потребуют проверки.</p>
     ${draw.warning ? `<p class="warning">${escape(draw.warning)}</p>` : ''}
-    <form>${actions(titles[operation])}</form>`, true)
+    <form>${actions('Подтвердить исправление')}</form>`, true)
   dialogForm(() => {
-    applyDraws(draw.updates)
-    athlete.measurements = confirmedMeasurements(athlete, weight, operation)
-    athlete.entries.forEach(entry => {
-      if (entry.starts.some(start => start.performed)) entry.review = true
-    })
-    drafts.delete(athlete)
-    if (filter === 'arrived') setFilter(athleteStatus(athlete))
     dialog.close()
-    render()
-    focusCard()
-    notify(`${athlete.name} · ${mass(weight)} · ${operation === 'correction' ? 'ввод исправлен' : 'измерение подтверждено'}`)
-    if (groupChoiceNeeded()) groupsPanel()
+    saveRegistration(athlete, weight, draw.updates)
   })
 }
 
-function repeat(athlete) {
-  modal('Записать повторное взвешивание', `<p>Действующий вес · ${mass(actual(athlete).weight)}. Он изменится после подтверждения судьёй.</p>
-    <form class="editor"><label>Новое показание, кг<input name="reading" data-focus required inputmode="decimal" maxlength="6"></label>
-    <p role="alert"></p>${actions('Записать измерение')}</form>`)
-  dialogForm(fields => {
-    const weight = readWeight(fields.reading.value)
-    if (weight == null) {
-      dialog.querySelector('[role=alert]').textContent = 'Введите положительный вес с точностью 0,1 кг.'
-      fields.reading.focus()
-      return
-    }
-    athlete.measurements.push({weight, confirmed: false, corrections: []})
-    dialog.close()
-    render()
-    $('#card [data-confirm-repeat]').focus()
-    notify(`${athlete.name} · новое измерение ожидает подтверждения судьи`)
-  })
+function saveRegistration(athlete, weight, drawUpdates) {
+  const previous = actual(athlete)
+  const weightChanged = weight !== previous?.weight
+  applyDraws(drawUpdates)
+  if (weightChanged) {
+    athlete.measurement = savedMeasurement(previous, weight)
+    athlete.entries.forEach(entry => {
+      if (entry.starts.some(start => start.performed)) entry.review = true
+    })
+  }
+  drafts.delete(athlete)
+  editableStarts(athlete).forEach(({start}) => drawDrafts.delete(start))
+  if (filter === 'arrived') setFilter(athleteStatus(athlete))
+  render()
+  focusCard()
+  notify(`${athlete.name} · данные взвешивания сохранены`)
+  if (weightChanged && groupChoiceNeeded()) groupsPanel()
 }
 
 function athleteFields(athlete) {
@@ -617,9 +588,9 @@ function pendingDraws(athlete) {
   let invalid = false
   for (const {start} of editableStarts(athlete)) {
     const input = drawDrafts.get(start)
-    if (input == null || (input === '' && start.draw == null)) continue
-    const number = Number(input)
-    if (!/^[0-9]+$/.test(input) || !Number.isSafeInteger(number) || number <= 0) {
+    if (input == null) continue
+    const number = input === '' ? null : Number(input)
+    if (number !== null && (!/^[0-9]+$/.test(input) || !Number.isSafeInteger(number) || number <= 0)) {
       invalid = true
     } else if (number !== start.draw) {
       updates.set(start, number)
@@ -628,8 +599,9 @@ function pendingDraws(athlete) {
   let warning = ''
   if (event.value === 'ushakov') {
     for (const [start, number] of updates) {
+      if (number == null) continue
       const duplicate = data().athletes.find(person => person.entries.some(entry =>
-        entry.starts.some(other => other !== start && (updates.get(other) ?? other.draw) === number)))
+        entry.starts.some(other => other !== start && (updates.has(other) ? updates.get(other) : other.draw) === number)))
       if (!duplicate) continue
       warning = `Жребий №${number} повторяется. Сверьте карточки. Совпадение у спортсмена ${duplicate.name}.`
       break
@@ -643,16 +615,6 @@ function applyDraws(updates) {
     start.draw = number
     drawDrafts.delete(start)
   }
-}
-
-function saveDraws() {
-  const athlete = current()
-  const {updates, invalid} = pendingDraws(athlete)
-  if (invalid || !updates.size) return
-  applyDraws(updates)
-  render()
-  $('[data-draw]').focus()
-  notify(`${athlete.name} · жребий сохранён`)
 }
 
 function editEntry(athlete, index) {
@@ -705,7 +667,7 @@ function editEntry(athlete, index) {
       selected = Math.max(...data().athletes.map(person => person.id)) + 1
       data().athletes.push({
         id: selected, ...readAthleteFields(fields),
-        declared: null, arrived: true, measurements: [], entries: [newEntry]
+        declared: null, arrived: true, measurement: null, entries: [newEntry]
       })
       $('#search').value = ''
       setFilter('all')
@@ -892,15 +854,14 @@ $('#guide').onclick = () => {
       <li>Найдите «Белов» и выберите Артёма стрелками и <kbd>Enter</kbd>.</li>
       <li>Сверьте год рождения, команду и номер. Подтвердите явку.</li>
     </ol><button data-scenario="search">Перейти к поиску</button></details>
-    <details><summary>Ошибка ввода и повторное взвешивание</summary><ol>
-      <li>Подтвердите 87 кг у Андрея Белова. Затем введите 78 кг.</li>
+    <details><summary>Исправление веса</summary><ol>
+      <li>Сохраните 87 кг у Андрея Белова. Затем введите 78 кг и нажмите «Сохранить».</li>
       <li>Сверьте обе заявки и старты. Подтвердите исправление и откройте историю.</li>
-      <li>Запишите новое показание. Сверьте действующий вес до и после подтверждения судьёй.</li>
     </ol><button data-scenario="weight">Открыть карточку Андрея</button></details>
     <details><summary>Смена заявки и ввод жребия</summary><ol>
       <li>На примере турнира Ушакова откройте заявку Андрея Белова.</li>
       <li>Измените рывок 24 кг на двоеборье 32 кг.</li>
-      <li>Под фактическим весом внесите жребий для толчка. Проверьте, что рывок сохранил свой номер.</li>
+      <li>Под фактическим весом внесите жребий для толчка. Нажмите «Сохранить» и проверьте номер рывка.</li>
     </ol><button data-scenario="entry">Открыть заявку Андрея</button></details>
     <details><summary>Объединение, поздний допуск и отмена</summary><ol>
       <li>На исходных данных объедините две группы на 24 кг до взвешивания Белова.</li>
@@ -970,7 +931,7 @@ $('#card').oninput = change => {
     const {start} = editableStarts(athlete)[Number(input.dataset.draw)]
     drawDrafts.set(start, input.value)
   } else return
-  updateWeight()
+  updateRegistration()
 }
 $('#card').onfocusin = focus => {
   if (focus.target.hasAttribute('data-draw')) focus.target.select()
@@ -982,10 +943,8 @@ $('#card').onkeydown = key => {
   if (next) {
     next.focus()
     next.select()
-  } else if (!$('#save-weight').disabled) {
-    $('#save-weight').focus()
-  } else if (!$('#save-draw').disabled) {
-    $('#save-draw').focus()
+  } else if (!$('#save-registration').disabled) {
+    $('#save-registration').focus()
   }
 }
 $('#card').onsubmit = submission => {
@@ -993,22 +952,18 @@ $('#card').onsubmit = submission => {
   const athlete = current()
   const weight = readWeight($('#weight').value)
   const draw = pendingDraws(athlete)
-  if (!draw.invalid && weight != null && weight !== actual(athlete)?.weight) {
-    previewWeight(athlete, weight, actual(athlete) ? 'correction' : 'first', draw)
-  }
+  if ($('#save-registration').disabled) return
+  const previous = actual(athlete)
+  if (previous && weight !== previous.weight) previewWeightCorrection(athlete, weight, draw)
+  else saveRegistration(athlete, weight, draw.updates)
 }
 $('#card').addEventListener('click', click => {
   const button = click.target.closest('button')
   if (!button) return
   const athlete = current()
   if (button.id === 'edit-athlete') editAthlete(athlete)
-  if (button.id === 'save-draw') saveDraws()
   if (button.hasAttribute('data-edit')) editEntry(athlete, Number(button.dataset.edit))
   if (button.id === 'add-entry') editEntry(athlete)
-  if (button.hasAttribute('data-repeat')) repeat(athlete)
-  if (button.hasAttribute('data-confirm-repeat')) {
-    previewWeight(athlete, athlete.measurements.find(item => !item.confirmed).weight, 'repeat')
-  }
 })
 document.addEventListener('keydown', key => {
   if (key.key !== '/' || key.ctrlKey || key.altKey || key.metaKey || dialog.open || key.target.closest('input,textarea,select')) return

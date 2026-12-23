@@ -45,7 +45,7 @@ kbd{font:12px "Segoe UI";color:var(--muted);border:1px solid var(--line);border-
 .primary{color:white;background:var(--green);border-color:var(--green)}
 .primary:hover{background:#034936}
 .title h1{margin-right:12px} .title>div:first-child{display:flex;align-items:center;gap:12px}
-.profile{gap:13px}
+.profile{gap:13px;justify-content:space-between}
 dialog{border:none;border-radius:18px;box-shadow:0 20px 70px #122e2933;padding:26px;width:430px;color:var(--ink)}
 dialog::backdrop{background:#10292355}
 .close{padding:5px;border:none}
@@ -155,6 +155,7 @@ dialog tbody tr{cursor:default}
           <button data-filter="expected" aria-pressed="false">Не прибыли</button>
           <button data-filter="arrived" aria-pressed="false">Прибыли</button>
           <button data-filter="ready" aria-pressed="false">Допущены</button>
+          <button data-filter="review" aria-pressed="false">На проверке</button>
         </div>
       </div>
       <div class="scroll">
@@ -188,17 +189,24 @@ function readWeight(value) {
   return Number(match[1]) * 10 + Number(match[2] ?? 0) || null
 }
 
+const limitsFor = (event, sex, entry) => programs[event][sex][entry.discipline]?.[entry.bell]
+
 function category(event, athlete, entry, weight) {
+  const limits = limitsFor(event, athlete.sex, entry)
+  if (!limits) return 'На проверке'
   if (weight == null) return '—'
-  const limits = programs[event][athlete.sex][entry.discipline][entry.bell]
   if (!limits.length) return 'Абсолютная'
   const upper = limits.find(limit => weight < limit * 10)
   return upper ? 'до ' + upper + ' кг' : limits.at(-1) + '+ кг'
 }
 
 const actual = athlete => athlete.measurements.filter(item => item.confirmed).at(-1)
-const status = athlete => actual(athlete) ? 'ready' : athlete.arrived ? 'arrived' : 'expected'
-const labels = {expected: 'Ожидается', arrived: 'На взвешивании', ready: 'Допуск подтверждён'}
+function status(event, athlete) {
+  if (!athlete.arrived) return 'expected'
+  if (athlete.entries.some(entry => !limitsFor(event, athlete.sex, entry))) return 'review'
+  return actual(athlete) ? 'ready' : 'arrived'
+}
+const labels = {expected: 'Ожидается', arrived: 'На взвешивании', ready: 'Допуск подтверждён', review: 'Заявки на проверке'}
 const kg = value => value == null ? '—' : (value / 10).toFixed(1).replace('.', ',')
 const mass = value => value == null ? '—' : kg(value) + ' кг'
 const categoryKey = (sex, discipline, bell, title) => [sex, discipline, bell, title].join('|')
@@ -285,6 +293,7 @@ function categoryCounts(event, athletes) {
   for (const athlete of athletes) {
     const measured = actual(athlete)
     for (const entry of athlete.entries) {
+      if (!limitsFor(event, athlete.sex, entry)) continue
       if (athlete.declared != null) result.get(entryCategoryKey(event, athlete, entry, athlete.declared)).forecast.add(athlete.id)
       const weight = measured?.weight ?? athlete.declared
       if (!athlete.arrived || weight == null) continue
@@ -314,6 +323,7 @@ let filter = 'all'
 let drafts = new Map()
 const data = () => cases[event.value]
 const current = () => data().athletes.find(athlete => athlete.id === selected)
+const athleteStatus = athlete => status(event.value, athlete)
 const entryName = entry => `${entry.discipline} · ${entry.bell} кг`
 const cat = (athlete, entry, weight) => category(event.value, athlete, entry, weight)
 const keyFor = (athlete, entry, weight) => entryCategoryKey(event.value, athlete, entry, weight)
@@ -356,7 +366,7 @@ function visibleAthletes() {
   const words = normalize($('#search').value.trim()).split(/\s+/)
   return data().athletes.filter(athlete => {
     const haystack = normalize(`${athlete.name} ${athlete.team} ${athlete.id}`)
-    return (filter === 'all' || status(athlete) === filter) && words.every(word => haystack.includes(word))
+    return (filter === 'all' || athleteStatus(athlete) === filter) && words.every(word => haystack.includes(word))
   })
 }
 
@@ -364,7 +374,7 @@ function renderRoster() {
   const list = visibleAthletes()
   $('#empty').hidden = list.length > 0
   $('#roster').innerHTML = list.map(athlete => {
-    const state = status(athlete)
+    const state = athleteStatus(athlete)
     return `<tr data-id="${athlete.id}" class="${athlete.id === selected ? 'active' : ''}">
       <td>${athlete.id}</td><td><button class="name" aria-pressed="${athlete.id === selected}"
         aria-label="${escape(`${athlete.name}, ${athlete.year}, ${athlete.team}, №${athlete.id}`)}">${escape(athlete.name)}</button></td>
@@ -374,7 +384,8 @@ function renderRoster() {
 }
 
 function badge(state) {
-  return `<span class="status s${['expected', 'arrived', 'ready'].indexOf(state)}">${labels[state]}</span>`
+  const tone = {expected: 0, arrived: 1, ready: 2, review: 1}
+  return `<span class="status s${tone[state]}">${labels[state]}</span>`
 }
 
 function card() {
@@ -387,9 +398,10 @@ function card() {
   const pending = athlete.measurements.find(item => !item.confirmed)
   const group = data().merged
   $('#card').innerHTML = `
-    <div class="row"><span class="label">Участник № ${athlete.id}</span>${badge(status(athlete))}</div>
+    <div class="row"><span class="label">Участник № ${athlete.id}</span>${badge(athleteStatus(athlete))}</div>
     <div class="profile"><div><h2>${escape(athlete.name)}</h2>
-      <small>${athlete.year} г. р. · ${athlete.sex} · ${escape(athlete.team)}</small></div></div>
+      <small>${athlete.year} г. р. · ${athlete.sex} · ${escape(athlete.team)}</small></div>
+      <button class="entry" id="edit-athlete">Изменить данные</button></div>
     <dl><div class="row"><dt>Заявленный вес</dt><dd>${athlete.declared == null ? 'Без заявки' : mass(athlete.declared)}</dd></div></dl>
     ${athlete.arrived ? `<form id="weigh">
       <label class="weight" for="weight">Фактический вес</label>
@@ -409,7 +421,9 @@ function card() {
       const merged = measurement && group?.keys.includes(keyFor(athlete, entry, weight))
       return `<li><div class="row"><strong>${entryName(entry)}</strong>
         <button class="entry" data-edit="${index}" aria-label="Изменить: ${entryName(entry)}">Изменить</button></div>
-        <small>${measurement ? 'Исходная категория' : 'По заявке'} · ${cat(athlete, entry, weight)}</small>
+        ${limitsFor(event.value, athlete.sex, entry) ?
+          `<small>${measurement ? 'Исходная категория' : 'По заявке'} · ${cat(athlete, entry, weight)}</small>` :
+          '<small class="warning">Дисциплина или гиря недоступны для указанного пола.</small>'}
         ${merged ? `<small>Группа зачёта · ${escape(group.title)}</small>` : ''}
         ${entry.starts.map(start => `<small>${startName(start)}</small>`).join('')}
         ${entry.review ? '<small class="warning">Зачёты требуют проверки судей</small>' : ''}</li>`
@@ -418,7 +432,7 @@ function card() {
   if (athlete.arrived) updateWeight()
   if (!athlete.arrived) $('#arrive').onclick = () => {
     athlete.arrived = true
-    if (filter === 'expected') setFilter('arrived')
+    if (filter === 'expected') setFilter(athleteStatus(athlete))
     render()
     focusCard()
     notify(`${athlete.name} · явка отмечена`)
@@ -477,7 +491,7 @@ function previewWeight(athlete, weight, operation) {
       if (entry.starts.some(start => start.performed)) entry.review = true
     })
     drafts.delete(athlete)
-    if (filter === 'arrived') setFilter('ready')
+    if (filter === 'arrived') setFilter(athleteStatus(athlete))
     dialog.close()
     render()
     focusCard()
@@ -505,6 +519,56 @@ function repeat(athlete) {
   })
 }
 
+function athleteFields(athlete) {
+  const maxYear = event.value === 'christmas' ? 2009 : 2008
+  const team = athlete?.team === '—' ? '' : athlete?.team ?? ''
+  return `<label>${athlete ? 'Фамилия, имя, отчество (если есть)' : 'Фамилия и имя'}
+    <input name="fullName" data-focus required maxlength="64" pattern=".*\\S+\\s+\\S+.*" title="Введите фамилию и имя"
+      value="${escape(athlete?.name ?? '')}"></label>
+    <div class="row"><label>Год рождения<input name="year" type="number" required min="1900" max="${maxYear}"
+      value="${athlete?.year ?? ''}"></label>
+    <label>Пол<select name="sex"><option value="М">Мужской</option>
+      <option value="Ж" ${athlete?.sex === 'Ж' ? 'selected' : ''}>Женский</option></select></label></div>
+    <label>Команда <input name="team" placeholder="Необязательно" maxlength="40" value="${escape(team)}"></label>`
+}
+
+function readAthleteFields(fields) {
+  return {
+    name: fields.fullName.value.trim().replace(/\s+/g, ' '),
+    year: Number(fields.year.value),
+    sex: fields.sex.value,
+    team: fields.team.value.trim() || '—'
+  }
+}
+
+function editAthlete(athlete) {
+  modal('Изменить данные спортсмена', `<form class="editor">${athleteFields(athlete)}
+    <p class="warning" role="status"></p>${actions('Сохранить данные')}</form>`)
+  const form = dialogForm(fields => {
+    const updated = readAthleteFields(fields)
+    if (athlete.sex !== updated.sex) {
+      athlete.entries.forEach(entry => {
+        if (entry.starts.some(start => start.performed)) entry.review = true
+      })
+    }
+    Object.assign(athlete, updated)
+    if (filter !== 'all') setFilter(athleteStatus(athlete))
+    if (!visibleAthletes().includes(athlete)) $('#search').value = ''
+    dialog.close()
+    render()
+    $('#edit-athlete').focus()
+    notify(`${athlete.name} · данные спортсмена сохранены`)
+    if (groupChoiceNeeded()) groupsPanel()
+  })
+  const preview = form.querySelector('[role=status]')
+  form.elements.sex.onchange = () => {
+    const incompatible = athlete.entries.filter(entry => !limitsFor(event.value, form.elements.sex.value, entry))
+    preview.textContent = incompatible.length
+      ? `На проверку будут отправлены заявки: ${incompatible.map(entryName).join(', ')}. Вес и старты сохранятся.`
+      : ''
+  }
+}
+
 function editEntry(athlete, index) {
   const entry = athlete?.entries[index]
   const adding = !athlete
@@ -514,11 +578,7 @@ function editEntry(athlete, index) {
     return
   }
   modal(adding ? 'Регистрация без предварительной заявки' : entry ? 'Изменить заявку на дисциплину' : 'Добавить заявку на дисциплину',
-    `<form class="editor">${adding ? `
-      <label>Фамилия и имя<input name="fullName" data-focus required maxlength="64" pattern=".*\\S+\\s+\\S+.*" title="Введите фамилию и имя"></label>
-      <div class="row"><label>Год рождения<input name="year" type="number" required min="1900" max="${event.value === 'christmas' ? 2009 : 2008}"></label>
-      <label>Пол<select name="sex"><option value="М">Мужской</option><option value="Ж">Женский</option></select></label></div>
-      <label>Команда <input name="team" placeholder="Необязательно" maxlength="40"></label>` : `<p>${escape(athlete.name)}</p>`}
+    `<form class="editor">${adding ? athleteFields() : `<p>${escape(athlete.name)}</p>`}
     <label>Дисциплина<select name="discipline" ${adding ? '' : 'data-focus'}></select></label>
     <label>Вес гири, кг<select name="bell"></select></label>
     ${adding && data().merged?.started ? `<label>Будущий поток<select name="flow">
@@ -557,8 +617,7 @@ function editEntry(athlete, index) {
     if (adding) {
       selected = Math.max(...data().athletes.map(person => person.id)) + 1
       data().athletes.push({
-        id: selected, name: fields.fullName.value.trim().replace(/\s+/g, ' '),
-        year: Number(fields.year.value), team: fields.team.value.trim() || '—', sex: sex(),
+        id: selected, ...readAthleteFields(fields),
         declared: null, arrived: true, measurements: [], entries: [newEntry]
       })
       $('#search').value = ''
@@ -568,6 +627,7 @@ function editEntry(athlete, index) {
     } else {
       athlete.entries.push(newEntry)
     }
+    if (!adding && filter !== 'all') setFilter(athleteStatus(athlete))
     dialog.close()
     render()
     if (adding) $(`[data-id="${selected}"]`).scrollIntoView({block: 'nearest'})
@@ -834,6 +894,7 @@ $('#card').addEventListener('click', click => {
   const button = click.target.closest('button')
   if (!button) return
   const athlete = current()
+  if (button.id === 'edit-athlete') editAthlete(athlete)
   if (button.hasAttribute('data-edit')) editEntry(athlete, Number(button.dataset.edit))
   if (button.id === 'add-entry') editEntry(athlete)
   if (button.hasAttribute('data-repeat')) repeat(athlete)

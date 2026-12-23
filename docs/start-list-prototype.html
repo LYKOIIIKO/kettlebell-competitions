@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стартовые списки · Гиревой спорт</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f1f3ef; color: #202b26; font: 15px/1.45 "Segoe UI", sans-serif }
+header { background: #153e34; color: #fff }
+.bar, main { max-width: 1260px; margin: auto; padding: 18px 30px }
+.bar, .row { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.bar a { color: #fff }
+.bar strong { font-size: 18px }
+a { color: #17604d }
+h1, h2, h3, p { margin: 0 0 8px }
+h1 { font-size: 32px; letter-spacing: -.6px }
+h2 { font-size: 20px }
+h3 { font-size: 16px }
+small, .muted { color: #4e6157 }
+button, input, select { font: inherit; border: 1px solid #a8b8ae; border-radius: 6px; background: #fff; color: inherit; padding: 7px 10px }
+button { cursor: pointer; font-weight: 600 }
+button:hover:not(:disabled) { background: #e3ede5 }
+button:disabled { cursor: default; opacity: .55 }
+button.primary, button[aria-pressed=true] { background: #17604d; border-color: #17604d; color: white }
+button.primary:hover:not(:disabled), button[aria-pressed=true]:hover { background: #114637 }
+:focus-visible { outline: 3px solid #b57714; outline-offset: 2px }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+nav { margin: 16px 0 }
+.panel, .flow-card { background: white; border: 1px solid #d4ded6; border-radius: 10px; padding: 16px }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 16px; align-items: start }
+.stack { display: grid; gap: 12px }
+.flow-card { scroll-margin-top: 12px }
+.flow-card h2, .flow-card p { margin: 0 }
+.flow-card table { margin-top: 12px }
+table { width: 100%; border-collapse: collapse; text-align: left }
+th, td { padding: 6px 8px; border-bottom: 1px solid #e1e8e3; vertical-align: middle }
+th { color: #40554a; font-size: 13px; background: #edf2ed }
+td:last-child button { padding: 4px 9px }
+td small { display: block }
+tr.changed { background: #fff0c9 }
+.badge { color: #21513e; background: #e4eee6; border-radius: 4px; font-size: 13px; padding: 3px 7px }
+.badge.warn { color: #63430c; background: #fff0c9 }
+.status { min-height: 22px; margin: 8px 0; color: #21513e }
+.news li + li { margin-top: 8px }
+.news, ol { padding-left: 22px }
+details summary { cursor: pointer; font-weight: 600 }
+details[open] summary { margin-bottom: 8px }
+dialog { max-width: 530px; width: calc(100% - 32px); color: inherit; border: 1px solid #a8b8ae; border-radius: 12px; padding: 22px }
+dialog::backdrop { background: #172b25a0 }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 }
+.fields label { display: grid; gap: 4px }
+.fields input, .fields select { min-width: 0; width: 100% }
+dialog [role=alert] { color: #8d3022 }
+#paper-view { overflow: auto; padding-bottom: 12px }
+#print-wrap { display: grid; grid-template-columns: 275px minmax(0, 1fr); gap: 16px; align-items: start }
+#pages { width: fit-content; margin: auto }
+.paper { width: 210mm; height: 296.8mm; padding: 11mm; position: relative; background: white; color: #151a17; font: 9pt/1.2 Arial, sans-serif; margin: 0 0 12px }
+.paper .line, .paper footer, .paper .flow { display: flex; justify-content: space-between; gap: 8px }
+.paper .line { border-bottom: 1px solid; padding-bottom: 2mm }
+.paper h2 { font-size: 17pt; margin: 2mm 0 1mm }
+.paper footer { position: absolute; bottom: 9mm; left: 11mm; right: 11mm; border-top: 1px solid; padding-top: 2mm }
+.paper .block { margin-top: 3mm; break-inside: avoid }
+.paper .flow { font-size: 11pt; margin-bottom: 1mm }
+.paper th, .paper td { border: 1px solid #87938f; padding: .6mm 1mm; font-size: 9pt; overflow-wrap: anywhere }
+.paper table { table-layout: fixed }
+.paper th:first-child, .paper td:first-child { text-align: center }
+.paper .note { margin: 1mm 0 0; font-size: 8.5pt }
+[hidden] { display: none !important }
+@page { size: A4 portrait; margin: 0 }
+@media print {
+  body, main, #print-wrap, #paper-view, #pages { display: block; background: white; padding: 0; margin: 0; width: auto; max-width: none; overflow: visible }
+  header, #heading, #schedule, #print-settings, dialog { display: none !important }
+  #pages { zoom: 1 !important }
+  .paper { break-after: page; margin: 0 }
+  .paper:last-child { break-after: auto }
+  .paper .changed { print-color-adjust: exact }
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><strong>Рабочий стол секретаря</strong><a id="home" href="home-prototype.html">← На рабочий стол</a></div></header>
+<main>
+  <div id="heading">
+    <div class="row">
+      <div><h1>Стартовые списки</h1><p class="muted">Прототип №41 · Вымышленные данные · Изменения сбрасываются при перезагрузке</p></div>
+      <label>Учебный турнир <select id="example"><option value="ushakov">Турнир Ушакова</option><option value="christmas">Рождественский рывок</option></select></label>
+    </div>
+    <nav class="actions" aria-label="Разделы стартового списка">
+      <button data-view="schedule" aria-pressed="true">Потоки и помосты</button>
+      <button data-view="print" aria-pressed="false">Печать и экспорт</button>
+    </nav>
+    <div id="status" class="status" role="status"></div>
+  </div>
+  <div id="schedule" class="layout">
+    <section class="stack" aria-label="Потоки">
+      <div class="panel row">
+        <div><strong id="overview"></strong><br><small id="configuration"></small></div>
+        <div class="actions"><button data-action="settings">Настройки</button><button data-action="append">Добавить поток</button></div>
+      </div>
+      <div id="conflicts" class="panel" hidden></div>
+      <div id="flows" class="stack"></div>
+    </section>
+    <aside class="stack">
+      <section class="panel">
+        <h2>Регистрация</h2>
+        <p id="attendance"></p>
+        <p><a id="registration" href="registration-prototype.html">Прототип регистрации</a></p>
+        <button data-action="late">Допустить опоздавшего</button>
+      </section>
+      <section class="panel">
+        <h2>Изменения для объявления</h2>
+        <div id="changes"></div>
+        <button data-view="print" data-scope="pending">Проверить перед печатью</button>
+      </section>
+      <section class="panel">
+        <h2>Проверка прототипа</h2>
+        <p class="muted">Видно ли, как перенос влияет на помосты, расписание и выданные листы?</p>
+        <details><summary>Свободный помост</summary>
+          <ol><li>Откройте пример на 7 помостах.</li><li>На вкладке печати отметьте выдачу списка.</li><li>Перенесите спортсмена с помоста 1 на 7 в первом потоке.</li><li>Сверьте оба помоста на экране и листе.</li></ol>
+          <button data-action="seven">Пример на 7 помостах</button>
+        </details>
+        <details><summary>Поздний допуск</summary>
+          <ol><li>Начните первый поток.</li><li>Допустите опоздавшего по карточке.</li><li>Проверьте новый старт и состав первого потока.</li></ol>
+        </details>
+        <details><summary>Два выхода спортсмена</summary>
+          <ol><li>В примере Ушакова найдите толчок и рывок одного спортсмена.</li><li>Сверьте жребий и время отдыха.</li><li>Попробуйте поставить рывок раньше толчка.</li></ol>
+        </details>
+      </section>
+    </aside>
+  </div>
+  <section id="print-wrap" hidden aria-label="Печатный вид">
+    <div class="panel stack" id="print-settings">
+      <h2>Листы А4</h2>
+      <label for="scope">Потоки</label>
+      <select id="scope"><option value="all">Все потоки</option><option value="pending">Изменённые и новые</option></select>
+      <label for="density">Потоков на листе</label>
+      <select id="density"><option value="0">Автоматически</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <label for="audience">Экземпляр</label>
+      <select id="audience"><option value="judge">Для судей</option><option value="host">Для ведущего</option><option value="public">Для участников</option></select>
+      <label><input id="show-time" type="checkbox" checked> Плановое время старта</label>
+      <label><input id="show-team" type="checkbox" checked> Команда</label>
+      <small id="page-count"></small>
+      <div class="actions">
+        <button class="primary" data-action="print">Печать</button>
+        <button data-action="download" data-format="pdf">PDF</button>
+        <button data-action="download" data-format="xlsx">Excel</button>
+      </div>
+      <button data-action="issue">Отметить выдачу списка</button>
+      <small>После выдачи отметьте её, чтобы сравнивать новые правки с выданным списком.</small>
+    </div>
+    <div id="paper-view"><div id="pages"></div></div>
+  </section>
+</main>
+<dialog aria-labelledby="dialog-title"><form></form></dialog>
+<script src="print-jszip.min.js"></script>
+<script src="print-pdf-lib.min.js"></script>
+<script src="print-export.js"></script>
+<script>
+// Starts carry their original draw numbers. A flow holds one start ID per occupied platform.
+const snatch = 'Рывок'
+const jerk = 'Толчок'
+const army = 'Армейский рывок'
+const groups = ['Дети', 'Женщины', 'Мужчины']
+const tournaments = {
+  ushakov: { name: 'Турнир Ушакова', date: '17.10.2026', day: '2026-10-17' },
+  christmas: { name: 'Рождественский рывок', date: '09.01.2027', day: '2027-01-09' }
+}
+
+function startEntries(athlete, group, category, weight, bell, exercises, draws, year, team, admitted = true) {
+  return exercises.map((exercise, index) => ({
+    id: athlete + '|' + bell + '|' + exercise, athlete, group, category, weight, exercise, bell,
+    draw: draws[index], year, team, admitted, duration: group === 0 || exercise === army ? 5 : 10,
+    second: exercises.length === 2 && index === 1,
+    paired: exercises.length === 2
+  }))
+}
+
+function sample(example) {
+  const christmas = example === 'christmas'
+  const event = tournaments[example]
+  const roster = [
+    ...startEntries('Климова Алиса Олеговна', 0, 45, 41, 8, [christmas ? army : snatch], [4], 2014, 'Заря'),
+    ...startEntries('Власов Марк Юрьевич', 0, 45, 43, 8, [christmas ? army : snatch], [6], 2013, 'Север'),
+    ...startEntries('Жукова Инга Николаевна', 1, 60, 55, christmas ? 10 : 16, [christmas ? army : snatch], [3], 1998, 'Рубеж'),
+    ...startEntries('Голубева Юлия Олеговна', 1, 60, 58, christmas ? 12 : 16, [christmas ? army : snatch], [12], 1996, 'Заря'),
+    ...startEntries('Сомов Илья Аркадьевич', 2, christmas ? 80 : 75, 73, 24, christmas ? [army] : [jerk, snatch], [7, 31], 1994, 'Север'),
+    ...startEntries('Яковлев Глеб Антонович', 2, christmas ? 80 : 75, 70, 24, [christmas ? army : snatch], [9], 1997, 'Маяк')
+  ]
+  const names = ['Буров Ян', 'Волков Степан', 'Ершов Илья', 'Зимин Арсений', 'Котов Роман', 'Лапин Мирон',
+    'Морозов Макар', 'Носов Лев', 'Панов Глеб', 'Рогов Игорь', 'Серов Савелий', 'Титов Матвей',
+    'Уваров Ярослав', 'Фомин Фёдор', 'Хромов Олег', 'Чернов Денис', 'Шаров Семён', 'Юдин Роман']
+  names.forEach((name, index) => {
+    const category = index < 9 ? 90 : 0
+    roster.push(...startEntries(name, 2, category, (category ? 81 : 92) + index % 9,
+      category ? 24 : 32, [christmas ? army : snatch], [40 - index + 10], 1985 + index, 'Маяк'))
+  })
+  if (christmas) roster.push(...startEntries('Сомов Илья Аркадьевич', 2, 90, 73, 16, [army], [32], 1994, 'Север'))
+  roster.push(...startEntries('Платонов Пётр Денисович', 2, 90, 86, 24,
+    christmas ? [army] : [jerk, snatch], [7, 70], 1995, 'Рубеж', false))
+  return { ...event, example, entries: Object.fromEntries(roster.map(entry => [entry.id, entry])),
+    platforms: 6, capacity: 6, start: 660, breakTime: 5, preparation: 2, rest: 30, flows: [], issued: {} }
+}
+
+const categoryOrder = entry => entry.category || Infinity
+const startsIn = (state, flow) => flow.slots.filter(Boolean).map(id => state.entries[id])
+const maxDuration = (state, flow) => Math.max(0, ...startsIn(state, flow).map(entry => entry.duration))
+const newFlow = (state, num) => ({ num, slots: Array(state.platforms).fill(null), fixed: null, manual: null })
+
+function schedule(state) {
+  const ends = new Map()
+  const spans = new Map()
+  let next = state.start
+  return state.flows.map(flow => {
+    const entries = startsIn(state, flow)
+    const minimum = Math.max(next, ...entries.map(entry => {
+      const end = ends.get(entry.athlete)
+      return end == null ? next : end + state.rest
+    }))
+    const time = flow.fixed ?? flow.manual ?? minimum
+    const problems = []
+    const rests = {}
+    if (time < state.start) problems.push('Старт раньше начала соревнования.')
+    entries.forEach(entry => {
+      if (ends.has(entry.athlete)) rests[entry.id] = time - ends.get(entry.athlete)
+      const previous = spans.get(entry.athlete) ?? []
+      const push = previous.find(span => span.entry.paired && !span.entry.second)
+      if (entry.second && (!push || push.time + push.entry.duration > time)) {
+        problems.push(entry.athlete + ' · толчок должен пройти раньше рывка.')
+      } else if (time < (ends.get(entry.athlete) ?? -Infinity) + state.rest) {
+        problems.push(entry.athlete + ' · для отдыха нужно ' + state.rest + ' мин. Выберите более поздний поток.')
+      }
+      previous.push({ entry, time })
+      spans.set(entry.athlete, previous)
+      ends.set(entry.athlete, Math.max(ends.get(entry.athlete) ?? 0, time + entry.duration))
+    })
+    const result = { ...flow, time, end: time + maxDuration(state, flow), problems, rests }
+    if (entries.length) next = Math.max(next, result.end + state.breakTime)
+    return result
+  }).map((flow, index, flows) => {
+    const earlier = flows.slice(0, index)
+    if (earlier.some(other => other.time > flow.time)) flow.problems.push('Время старта нарушает порядок потоков.')
+    flow.slots.forEach((id, platform) => {
+      if (id && earlier.some(other => {
+        const occupying = state.entries[other.slots[platform]]
+        return occupying && other.time + occupying.duration > flow.time && other.time <= flow.time
+      })) {
+        flow.problems.push('Занят помост ' + (platform + 1) + '. Выберите свободный помост или другое время.')
+      }
+    })
+    return flow
+  })
+}
+
+function arrange(state) {
+  const entries = Object.values(state.entries).filter(entry => entry.admitted).sort((a, b) =>
+    Number(a.second) - Number(b.second) || a.group - b.group ||
+    (categoryOrder(a) - categoryOrder(b) || 0) || a.draw - b.draw)
+  const flows = []
+  for (const entry of entries) {
+    const flow = flows.at(-1)
+    if (!flow || flow.slots.filter(Boolean).length >= state.capacity ||
+        startsIn(state, flow).some(other => other.athlete === entry.athlete) ||
+        (entry.second && !startsIn(state, flow).some(other => other.second))) {
+      flows.push(newFlow(state, flows.length + 1))
+    }
+    const slots = flows.at(-1).slots
+    slots[slots.indexOf(null)] = entry.id
+  }
+  return { ...state, flows }
+}
+
+function moveStart(state, from, fromSlot, to, toSlot) {
+  if (from === to && fromSlot === toSlot) return { error: 'Укажите другой поток или помост.' }
+  const flows = state.flows.map(flow => ({ ...flow, slots: [...flow.slots] }))
+  const source = flows[from - 1]
+  const target = flows[to - 1]
+  if (!source || !target || !source.slots[fromSlot] || toSlot < 0 || toSlot >= state.platforms) {
+    return { error: 'Выберите существующий старт и помост.' }
+  }
+  if (source.fixed != null || target.fixed != null) return { error: 'Состав начатого потока уже закреплён.' }
+  const moved = source.slots[fromSlot]
+  source.slots[fromSlot] = target.slots[toSlot]
+  target.slots[toSlot] = moved
+  const proposed = { ...state, flows }
+  const error = schedule(proposed).flatMap(flow => flow.problems)[0]
+  return error ? { error } : { state: proposed }
+}
+
+function findPositions(flows) {
+  return Object.fromEntries(flows.flatMap(flow => flow.slots.flatMap((id, slot) =>
+    id ? [[id, { flow: flow.num, platform: slot + 1 }]] : [])))
+}
+
+const samePosition = (a, b) => a?.flow === b?.flow && a?.platform === b?.platform
+
+function printState(state, flows) {
+  const positions = findPositions(flows)
+  return flows.map(flow => {
+    const previous = state.issued[flow.num]
+    const signature = JSON.stringify([flow.time, flow.slots])
+    const ids = new Set([...flow.slots, ...(previous?.slots ?? [])].filter(Boolean))
+    const changes = [...ids].flatMap(id => {
+      const source = Object.values(state.issued).find(record => record.slots.includes(id))
+      const oldPlace = previous ? previous.positions[id] : source?.positions[id]
+      const newPlace = positions[id]
+      if ((!previous && !oldPlace) || samePosition(oldPlace, newPlace)) return []
+      return [{ entry: state.entries[id], oldPlace, newPlace }]
+    })
+    const rows = flow.slots.map((id, slot) => changes.some(change =>
+      change.entry.id === id || (change.oldPlace?.flow === flow.num && change.oldPlace.platform === slot + 1)))
+    const timeChanged = previous && previous.time !== flow.time
+    return { ...flow, signature, rows, changes, timeChanged, previousTime: previous?.time,
+      pending: !previous || previous.signature !== signature,
+      version: previous ? previous.version + Number(previous.signature !== signature) : 1 }
+  })
+}
+</script>
+<script>
+const $ = id => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+const form = dialog.querySelector('form')
+const safe = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const clock = minutes => String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' +
+  String(minutes % 60).padStart(2, '0') + (minutes >= 1440 ? ' (+1 день)' : '')
+const minutes = text => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5))
+const category = entry => entry.category ? 'до ' + entry.category + ' кг' : 'свыше 90 кг'
+const dateStamp = () => new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Minsk' }) + ' (Минск)'
+const place = position => position ? 'поток ' + position.flow + ', помост ' + position.platform : '—'
+const changeLine = change => change.entry.athlete + ' · ' + change.entry.exercise + ' · ' +
+  (change.oldPlace ? place(change.oldPlace) + ' → ' : 'допуск → ') + place(change.newPlace)
+const params = new URLSearchParams(location.search)
+let view = 'schedule'
+let state = arrange(sample(params.get('example') === 'christmas' ? 'christmas' : 'ushakov'))
+let paperFlows = []
+let downloading = false
+
+function status(message) {
+  $('status').textContent = message
+}
+
+function ask(title, markup, label, submit) {
+  form.innerHTML = '<h2 id="dialog-title">' + title + '</h2>' + markup +
+    '<p role="alert"></p><div class="actions"><button type="button" data-action="cancel">Отмена</button>' +
+    '<button class="primary">' + label + '</button></div>'
+  form.onsubmit = event => {
+    event.preventDefault()
+    const error = submit(new FormData(form))
+    if (error) {
+      form.querySelector('[role=alert]').textContent = error
+      return
+    }
+    dialog.close()
+    render()
+    if (render.focusFlow) {
+      const focus = document.querySelector('#flow-' + render.focusFlow + ' h2')
+      focus?.focus({ preventScroll: true })
+      render.focusFlow = null
+    }
+  }
+  dialog.showModal()
+}
+
+function settings() {
+  const locked = state.flows.some(flow => flow.fixed != null)
+  const number = (name, title, value, min, max, disabled = false) =>
+    '<label>' + title + '<input required type="number" name="' + name + '" min="' + min + '" max="' + max +
+    '" value="' + value + '"' + (disabled ? ' disabled' : '') + '></label>'
+  ask('Настройки потоков', '<div class="fields">' +
+    number('platforms', 'Помостов', state.platforms, 2, 8, locked) +
+    number('capacity', 'Мест при автосборке', state.capacity, 1, 8, locked) +
+    '<label>Начало соревнования<input required type="time" name="start" value="' +
+    clock(state.start) + '"' + (locked ? ' disabled' : '') + '></label>' +
+    number('breakTime', 'Перерыв, мин', state.breakTime, 0, 60) +
+    number('preparation', 'Подготовка внутри перерыва, мин', state.preparation, 0, 60) +
+    number('rest', 'Минимум отдыха спортсмена, мин', state.rest, 0, 180) + '</div>' +
+    (locked ? '<p>Начатые потоки закреплены. Можно изменить интервалы будущих потоков.</p>' :
+      '<p>Изменение числа мест пересоберёт потоки по категориям и жребию. Ручные назначения будут сброшены.</p>'),
+  'Применить', data => {
+    const options = Object.fromEntries([...data].map(([key, value]) => [key, key === 'start' ? minutes(value) : Number(value)]))
+    const proposed = { ...state, ...options }
+    if (proposed.capacity > proposed.platforms) return 'Мест при автосборке должно быть не больше, чем помостов.'
+    if (proposed.preparation > proposed.breakTime) return 'Подготовка должна помещаться в перерыв.'
+    const rebuild = proposed.platforms !== state.platforms || proposed.capacity !== state.capacity
+    const next = rebuild ? arrange(proposed) : proposed
+    if (rebuild) {
+      const lastIssued = Math.max(0, ...Object.keys(state.issued).map(Number))
+      while (next.flows.length < lastIssued) next.flows.push(newFlow(next, next.flows.length + 1))
+    }
+    const error = schedule(next).flatMap(flow => flow.problems)[0]
+    if (error) return error
+    state = next
+    status(rebuild ? 'Потоки пересобраны. Проверьте назначение помостов.' : 'Настройки применены. Время будущих потоков пересчитано.')
+  })
+}
+
+function move(button) {
+  const from = Number(button.dataset.flow)
+  const fromSlot = Number(button.dataset.slot)
+  const entry = state.entries[state.flows[from - 1].slots[fromSlot]]
+  const targets = state.flows.filter(flow => flow.fixed == null)
+  const options = targets.map(flow => '<option value="' + flow.num + '"' +
+    (flow.num === from ? ' selected' : '') + '>Поток ' + flow.num + '</option>').join('')
+  ask('Перенести старт', '<p><b>' + safe(entry.athlete) + '</b> · ' + entry.exercise + ' · ' + entry.bell +
+    ' кг · жребий №' + entry.draw + '</p><p>Сейчас ' + place({ flow: from, platform: fromSlot + 1 }) +
+    '.</p><div class="fields"><label>Куда<select name="flow">' + options +
+    '</select></label><label>Помост<select name="platform"></select></label></div><p id="move-note"></p>',
+  'Применить', data => {
+    const to = Number(data.get('flow'))
+    const toSlot = Number(data.get('platform'))
+    const result = moveStart(state, from, fromSlot, to, toSlot)
+    if (result.error) return result.error
+    state = result.state
+    render.focusFlow = from
+    status(entry.athlete + ' · ' + place({ flow: from, platform: fromSlot + 1 }) +
+      ' → ' + place({ flow: to, platform: toSlot + 1 }) + '.')
+  })
+  const flowInput = form.elements.flow
+  const platformInput = form.elements.platform
+  function showSlots() {
+    const flow = state.flows[Number(flowInput.value) - 1]
+    platformInput.innerHTML = flow.slots.map((id, slot) =>
+      '<option value="' + slot + '"' + (flow.num === from && slot === fromSlot ? ' disabled' : '') + '>' +
+      (slot + 1) + ' · ' + (id ? safe(state.entries[id].athlete) : 'свободно') + '</option>').join('')
+    const empty = flow.slots.indexOf(null)
+    if (empty >= 0) platformInput.value = empty
+    showMoveNote()
+  }
+  function showMoveNote() {
+    const target = state.flows[Number(flowInput.value) - 1]
+    $('move-note').textContent = target.slots[Number(platformInput.value)] ?
+      'Два спортсмена поменяются местами. Номера жребия сохранятся.' :
+      'Прежний помост освободится. Номер жребия сохранится.'
+  }
+  flowInput.onchange = showSlots
+  platformInput.onchange = showMoveNote
+  showSlots()
+}
+
+function changeTime(num) {
+  const flow = schedule(state)[num - 1]
+  ask('Время старта · Поток ' + num, '<p>По плану ' + clock(flow.time) +
+    '.</p><div class="fields"><label>Новое время<input type="time" name="time" value="' +
+    clock(flow.manual ?? flow.time).slice(0, 5) + '"></label></div><p>Очистите поле для расчёта по готовности помостов. ' +
+    'Более ранний старт возможен при свободных помостах и достаточном отдыхе спортсменов.</p>',
+  'Подтвердить время', data => {
+    const value = data.get('time')
+    const proposed = { ...state, flows: state.flows.map(item => item.num === num ?
+      { ...item, manual: value ? minutes(value) : null } : item) }
+    const error = schedule(proposed).flatMap(item => item.problems)[0]
+    if (error) return error
+    state = proposed
+    render.focusFlow = num
+    status('Время будущих потоков пересчитано.')
+  })
+}
+
+function begin(num) {
+  const flow = schedule(state)[num - 1]
+  const first = state.flows.find(item => item.fixed == null && item.slots.some(Boolean))
+  if (flow.num !== first?.num) return
+  ask('Начать поток ' + num + '?', '<p>Старт по плану в ' + clock(flow.time) +
+    '. Состав потока закрепится. Остальные потоки можно редактировать.</p>', 'Начать поток', () => {
+    state = { ...state, flows: state.flows.map(item => item.num === num ? { ...item, fixed: flow.time } : item) }
+    render.focusFlow = num
+    status('Поток ' + num + ' начат. Помосты закреплены.')
+  })
+}
+
+function lateAdmission() {
+  const pending = Object.values(state.entries).filter(entry => !entry.admitted)
+  const athlete = pending[0]
+  if (!athlete) return
+  const fields = pending.map((entry, index) => '<label>Жребий · ' + entry.exercise +
+    '<input name="draw' + index + '" required type="number" min="1" max="999" value="' + entry.draw + '"></label>').join('')
+  ask('Поздний допуск', '<p><b>' + safe(athlete.athlete) + '</b> · ' + athlete.bell + ' кг · ' +
+    'фактический вес ' + athlete.weight + ' кг</p><p>Проверьте номера на карточке. Старты добавятся в конец списка.</p>' +
+    '<div class="fields">' + fields + '</div><label><input type="checkbox" name="verified" required> Взвешивание и допуск подтверждены</label>',
+  'Допустить', data => {
+    const draws = pending.map((_, index) => Number(data.get('draw' + index)))
+    const existing = new Set(Object.values(state.entries).filter(entry => entry.admitted).map(entry => entry.draw))
+    const duplicate = draws.find(draw => existing.has(draw) || draws.indexOf(draw) !== draws.lastIndexOf(draw))
+    if (duplicate) return 'Жребий №' + duplicate + ' уже указан. Сверьте карточки каждого выхода.'
+    const entries = { ...state.entries }
+    const flows = [...state.flows]
+    pending.forEach((entry, index) => {
+      entries[entry.id] = { ...entry, admitted: true, draw: draws[index] }
+      const flow = newFlow(state, flows.length + 1)
+      flow.slots[0] = entry.id
+      flows.push(flow)
+    })
+    state = { ...state, entries, flows }
+    status(athlete.athlete + ' допущен. Добавлены старты: ' + pending.length + '.')
+  })
+}
+
+function eventLinks() {
+  const day = params.get('day') || state.day
+  $('home').href = 'home-prototype.html?' + new URLSearchParams({ day })
+  $('registration').href = 'registration-prototype.html?' + new URLSearchParams({ day, example: state.example })
+  $('example').value = state.example
+}
+
+function renderSchedule(flows) {
+  const entries = Object.values(state.entries)
+  const admitted = entries.filter(entry => entry.admitted)
+  const count = new Set(admitted.map(entry => entry.athlete)).size
+  $('overview').textContent = count + ' спортсменов · ' + admitted.length + ' стартов · ' + flows.length + ' потоков'
+  $('configuration').textContent = state.platforms + ' помостов · ' + state.breakTime + ' мин перерыв · ' +
+    state.rest + ' мин отдых · расписание ориентировочное'
+  const pending = entries.find(entry => !entry.admitted)
+  $('attendance').textContent = 'Основная регистрация завершена.' + (pending ? ' Ожидается ' + pending.athlete + '.' : ' Все спортсмены допущены.')
+  document.querySelector('[data-action=late]').disabled = !pending
+  const problems = flows.flatMap(flow => flow.problems)
+  $('conflicts').hidden = !problems.length
+  $('conflicts').textContent = problems.join(' ')
+  const first = flows.find(flow => flow.fixed == null && flow.slots.some(Boolean))
+  $('flows').innerHTML = flows.map(flow => {
+    const issued = state.issued[flow.num]
+    const label = flow.fixed != null ? 'Начат' : 'По плану'
+    const slots = flow.slots.map((id, slot) => {
+      const entry = state.entries[id]
+      return '<tr class="' + (flow.rows[slot] ? 'changed' : '') + '"><td><b>' + (slot + 1) + '</b></td>' +
+        (entry ? '<td><b>' + safe(entry.athlete) + '</b><small>' + groups[entry.group] + ' · ' + category(entry) +
+          ' · ' + safe(entry.team) + '</small></td><td>' + entry.exercise + (entry.paired ? '<small>Двоеборье</small>' : '') +
+          (flow.rests[id] == null ? '' : '<small>Отдых · ' + flow.rests[id] + ' мин</small>') +
+          '</td><td>' + entry.bell + ' кг</td><td>№' + entry.draw + '</td><td>' +
+          (flow.fixed == null ? '<button data-action="move" data-flow="' + flow.num + '" data-slot="' + slot +
+            '" title="Перенести ' + safe(entry.athlete) + '">Перенести</button>' : '—') + '</td>' :
+          '<td class="muted">Свободно</td><td>—</td><td>—</td><td>—</td><td>—</td>') + '</tr>'
+    }).join('')
+    return '<article class="flow-card" id="flow-' + flow.num + '"><div class="row"><div>' +
+      '<h2 tabindex="-1">Поток ' + flow.num + ' <span class="badge">' + label + '</span></h2>' +
+      '<p class="muted">' + clock(flow.time) + '–' + clock(flow.end) + ' · Подготовка ' +
+      clock(flow.time - state.preparation) + ' · ' + flow.slots.filter(Boolean).length + ' из ' + state.platforms + ' мест</p></div>' +
+      '<div class="actions"><span class="badge' + (issued && flow.pending ? ' warn' : '') + '">' +
+      (issued ? (flow.pending ? 'Изменён · ' : 'Выдан · ') : 'К выдаче · ') + 'версия ' + flow.version + '</span>' +
+      (flow.fixed == null ? '<button data-action="time" data-flow="' + flow.num + '">Время</button>' : '') +
+      (first?.num === flow.num ? '<button data-action="begin" data-flow="' + flow.num +
+        '"' + (problems.length ? ' disabled' : '') + '>Начать поток</button>' : '') + '</div></div>' +
+      '<table aria-label="Помосты потока ' + flow.num + '"><thead><tr><th>Помост</th><th>ФИО</th><th>Упражнение</th>' +
+      '<th>Гиря</th><th>Жребий</th><th>Действие</th></tr></thead><tbody>' + slots + '</tbody></table></article>'
+  }).join('')
+  const news = new Set()
+  flows.filter(flow => flow.pending).forEach(flow => {
+    flow.changes.forEach(change => news.add(changeLine(change)))
+    if (flow.timeChanged) news.add('Поток ' + flow.num + ' · ' + clock(flow.previousTime) + ' → ' + clock(flow.time))
+    if (!state.issued[flow.num] && Object.keys(state.issued).length) news.add('К выдаче · поток ' + flow.num)
+  })
+  $('changes').innerHTML = news.size ? '<ul class="news">' + [...news].map(line => '<li>' + safe(line) + '</li>').join('') +
+    '</ul>' : '<p class="muted">' + (Object.keys(state.issued).length ?
+      'Все потоки соответствуют выданному списку.' : 'Список ещё не выдавали.') + '</p>'
+}
+
+function paperBlock(flow, columns, judge, showTeam) {
+  const rows = flow.slots.map((id, slot) => {
+    const entry = state.entries[id]
+    const values = entry ? [
+      slot + 1, '<b>' + safe(entry.athlete) + '</b>' + (showTeam ? ' · ' + safe(entry.team) : ''),
+      entry.exercise, entry.bell, ...(judge ? [entry.year, entry.weight] : [])
+    ] : [slot + 1, 'Свободно', '', '', ...(judge ? ['', ''] : [])]
+    return '<tr' + (flow.rows[slot] ? ' class="changed"' : '') + '>' +
+      values.map(value => '<td>' + value + '</td>').join('') + '</tr>'
+  }).join('')
+  const notes = flow.pending ? flow.changes.map(changeLine) : []
+  if (flow.timeChanged && $('show-time').checked) notes.push('Время · ' + clock(flow.previousTime) + ' → ' + clock(flow.time))
+  return '<div class="block"><div class="flow"><b>Поток ' + flow.num + ' · версия ' + flow.version +
+    '</b>' + ($('show-time').checked ? '<span>Старт ≈ ' + clock(flow.time) + '</span>' : '') + '</div>' +
+    '<table><colgroup>' + columns.map(([width]) => '<col style="width:' + width + '%">').join('') +
+    '</colgroup><thead><tr>' + columns.map(([, label]) => '<th>' + label + '</th>').join('') +
+    '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    notes.map(note => '<p class="note">' + safe(note) + '</p>').join('') + '</div>'
+}
+
+function renderPaper(flows) {
+  const pages = $('pages')
+  pages.style.zoom = 1
+  pages.innerHTML = ''
+  const auto = state.platforms <= 4 ? 4 : state.platforms <= 6 ? 3 : 2
+  $('density').options[0].textContent = 'Автоматически · ' + auto
+  const density = Number($('density').value) || auto
+  const judge = $('audience').value === 'judge'
+  const showTeam = $('show-team').checked
+  const columns = [[11, 'Помост'], [judge ? 43 : 62, showTeam ? 'ФИО / команда' : 'ФИО'],
+    [17, 'Упражнение'], [10, 'Гиря, кг'], ...(judge ? [[9, 'Год р.'], [10, 'Вес, кг']] : [])]
+  const stamp = dateStamp()
+  paperFlows = flows.filter(flow => $('scope').value === 'all' || flow.pending)
+  let page
+  const addPage = () => {
+    page = document.createElement('article')
+    page.className = 'paper'
+    page.innerHTML = '<div class="line"><strong>' + state.name + '</strong><span>' + state.date +
+      '</span></div><h2>Стартовый список</h2>' + $('audience').selectedOptions[0].textContent +
+      ' · Учебный пример<footer><span>Печать ' + stamp + '</span><span></span></footer>'
+    pages.append(page)
+  }
+  paperFlows.forEach(flow => {
+    if (!page || page.querySelectorAll('.block').length >= density) addPage()
+    const footer = page.querySelector('footer')
+    footer.insertAdjacentHTML('beforebegin', paperBlock(flow, columns, judge, showTeam))
+    const block = footer.previousElementSibling
+    if (page.querySelectorAll('.block').length > 1 && block.getBoundingClientRect().bottom + 6 > footer.getBoundingClientRect().top) {
+      addPage()
+      page.insertBefore(block, page.querySelector('footer'))
+    }
+  })
+  const total = pages.children.length
+  Array.from(pages.children).forEach((item, index) => {
+    item.querySelector('footer').lastElementChild.textContent = 'Лист ' + (index + 1) + ' из ' + total
+  })
+  $('page-count').textContent = total ? 'Потоков · ' + paperFlows.length + ' / Листов · ' + total : 'Все выбранные потоки уже выданы.'
+  document.querySelectorAll('#print-settings button').forEach(button => {
+    button.disabled = !total || downloading
+  })
+  fitPaper()
+}
+
+function fitPaper() {
+  if (view === 'print') $('pages').style.zoom = Math.min(1, Math.max(.35, ($('paper-view').clientWidth - 4) / 794))
+}
+
+function render() {
+  eventLinks()
+  const print = view === 'print'
+  $('schedule').hidden = print
+  $('print-wrap').hidden = !print
+  document.querySelectorAll('nav [data-view]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.view === view))
+  const flows = printState(state, schedule(state))
+  if (print) renderPaper(flows)
+  else renderSchedule(flows)
+}
+
+function issueList() {
+  const flows = paperFlows
+  ask('Отметить выдачу списка?', '<p>Потоки: ' + flows.map(flow => flow.num).join(', ') +
+    '. Изменения этих потоков будут сравниваться с выданными версиями.</p>', 'Отметить выдачу', () => {
+    const positions = findPositions(state.flows)
+    const issued = { ...state.issued }
+    flows.forEach(flow => {
+      issued[flow.num] = { signature: flow.signature, version: flow.version, time: flow.time, slots: flow.slots, positions }
+    })
+    state = { ...state, issued }
+    status('Выдача отмечена. Потоки: ' + flows.map(flow => flow.num).join(', ') + '.')
+  })
+}
+
+function openExample(example, seven = false) {
+  if (state.flows.some(flow => flow.fixed != null) || Object.keys(state.issued).length ||
+      JSON.stringify(state.flows) !== JSON.stringify(arrange(sample(state.example)).flows)) {
+    ask('Открыть учебный пример заново?', '<p>Правки текущего примера сбросятся.</p>', 'Открыть пример', () => reset())
+  } else {
+    reset()
+    render()
+  }
+  function reset() {
+    const next = sample(example)
+    state = arrange(seven ? { ...next, platforms: 7 } : next)
+    $('scope').value = 'all'
+    view = 'schedule'
+    status(seven ? 'В потоке 1 помост 7 свободен.' : 'Учебный пример открыт.')
+  }
+}
+
+async function download(format) {
+  downloading = true
+  render()
+  try {
+    await downloadForms(format, Array.from($('pages').children))
+    status(format === 'pdf' ? 'PDF подготовлен.' : 'Книга Excel подготовлена.')
+  } catch (error) {
+    status('Не удалось подготовить файл. ' + error.message)
+  } finally {
+    downloading = false
+    if (view === 'print') document.querySelectorAll('#print-settings button').forEach(button => {
+      button.disabled = !paperFlows.length
+    })
+  }
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  if (button.dataset.view) {
+    view = button.dataset.view
+    if (button.dataset.scope) $('scope').value = button.dataset.scope
+    render()
+    return
+  }
+  const num = Number(button.dataset.flow)
+  switch (button.dataset.action) {
+    case 'settings': settings(); break
+    case 'move': move(button); break
+    case 'time': changeTime(num); break
+    case 'begin': begin(num); break
+    case 'late': lateAdmission(); break
+    case 'seven': openExample('ushakov', true); break
+    case 'cancel': dialog.close(); break
+    case 'print': render(); window.print(); break
+    case 'download': download(button.dataset.format); break
+    case 'issue': issueList(); break
+    case 'append': {
+      const flow = newFlow(state, state.flows.length + 1)
+      state = { ...state, flows: [...state.flows, flow] }
+      render()
+      $('flow-' + flow.num).scrollIntoView()
+      status('Создан поток ' + flow.num + '. Перенесите в него старты.')
+      break
+    }
+  }
+})
+$('example').onchange = event => {
+  const example = event.target.value
+  event.target.value = state.example
+  openExample(example)
+}
+$('print-settings').onchange = event => {
+  if (event.target.id === 'audience') $('show-team').checked = $('audience').value !== 'public'
+  render()
+}
+window.addEventListener('resize', fitPaper)
+render()
+</script>
+</body>
+</html>

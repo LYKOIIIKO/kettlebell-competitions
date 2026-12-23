@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- Throwaway #38. Which organizer home makes pending work easiest to find? ?variant=A/B/C -->
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет организатора · Прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e2b;font:16px/1.45 "Segoe UI",sans-serif;--g:#066049;--mint:#e5f5ee;--line:#dce6e2;--gray:#546962}
+header{border-bottom:1px solid var(--line)}main,header div{width:min(1060px,92%);margin:auto}
+header div,.row,.brand,.actions,nav,.tabs{display:flex;align-items:center;gap:12px}header div,.row{justify-content:space-between}
+header div{height:68px;color:var(--gray);font-size:14px}.brand{font-size:19px;color:var(--g);gap:9px}svg{width:30px}
+main{padding:36px 0 30px}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:23px;letter-spacing:-.5px}small,p{color:var(--gray);font-size:14px}p{margin:5px 0}
+button,input,select{font:inherit;color:inherit;border-radius:9px;padding:10px 15px;border:1px solid var(--line);background:white}
+button{cursor:pointer;font-weight:600;color:var(--g)}button:hover,.entry:hover{background:#f0f8f4}button:focus-visible,input:focus,select:focus{outline:3px solid #56aa93;outline-offset:2px}
+.primary{background:var(--g);color:white;border-color:transparent}.primary:hover{background:#034536}.plain{border-color:transparent;background:transparent;padding:7px}
+.tabs{gap:4px;flex-wrap:wrap}.tabs button{border:0;color:var(--gray);font-size:15px;padding:9px 13px}.tabs .on,.active{background:var(--mint);color:var(--g)}
+.tools{margin:26px 0 18px;flex-wrap:wrap}.tools input{font-size:15px;width:255px}
+.entry,.head{display:grid;grid-template-columns:2.3fr 1.25fr .85fr 1fr 16px;text-align:left;gap:12px;align-items:center;width:100%;padding:19px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;color:inherit;font-weight:400}
+.head{background:#f5f8f7;color:var(--gray);font-size:14px;padding-block:11px;border-radius:9px 9px 0 0}
+.name{display:flex;gap:17px;align-items:center}.name small,.side small{display:block;margin-top:3px;font-weight:400}.day{font-size:21px;width:48px;flex:none;text-align:center;line-height:1.1;color:var(--g)}.day small{font-size:13px}
+.badge,.pending{font-size:14px;padding:5px 10px;border-radius:7px;display:inline-block;font-weight:600;background:#eff2f2;color:#53605f}
+.open{color:var(--g);background:var(--mint)}.pending{background:#fff2d8;color:#874800}.arrow{font-size:22px;color:var(--gray)}
+.hero{display:flex;gap:36px;align-items:center;background:#f1f8f4;border-radius:16px;padding:26px;margin:24px 0 30px}
+.hero h2{font-size:30px;margin-top:8px}.stats{display:flex;gap:32px;margin:18px 0 22px}.stats b{font-size:24px;display:block}.stats small{display:block}
+.mini{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;color:inherit}.mini small{display:block;font-weight:400}.mini .badge{margin-left:auto}
+.split{display:grid;grid-template-columns:31% 1fr;gap:36px;margin-top:28px}.side{border-right:1px solid var(--line);padding-right:20px}.side button{display:block;width:100%;text-align:left;margin-bottom:7px;color:inherit;border:1px solid transparent;padding:14px}.side .active{border-color:#acd8c5;color:var(--g)}.side span{float:right}
+.queue{margin-top:24px}.item{border-top:1px solid var(--line);padding:15px 0}.item button{font-size:14px}.item small{display:block}
+.empty{text-align:center;padding:32px 10px;background:#f6f9f7;border-radius:9px;margin-top:18px}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#162329;color:white;padding:4px 7px;border-radius:40px;box-shadow:0 6px 20px #132e2933;white-space:nowrap;font-size:14px}
+nav button{background:none;border:none;color:white;font-size:22px;padding:5px 12px;border-radius:24px}nav button:hover{background:#ffffff25}
+dialog{width:min(680px,94vw);border:0;padding:26px;border-radius:16px;color:inherit;max-height:90dvh}dialog::backdrop{background:#0f292872}dialog input,dialog select{display:block;width:100%;margin-top:5px}label{display:block;margin:16px 0}dialog .actions{margin-top:22px;flex-wrap:wrap}
+@media(max-width:850px){.head{display:none}.entry{grid-template-columns:1fr auto;padding:16px 0}.entry .arrow{display:none}.entry>:nth-child(4){text-align:right}.split{gap:18px;grid-template-columns:35% 1fr}.item{flex-wrap:wrap}.hero{gap:20px}.stats{gap:18px}}
+@media(max-width:640px){main{padding-top:22px}header div{height:56px;font-size:12px}.brand{font-size:16px}.brand svg{width:24px}h1{font-size:24px}.top button{font-size:14px;padding:9px}.wide{display:none}.tools input{width:100%}.tabs button{font-size:14px;padding:9px}.entry,.mini{font-size:14px}.name{gap:6px}.day{width:36px}.badge,.pending{font-size:12px;padding:5px 7px}.hero{display:block;padding:16px}.hero h2{font-size:22px}.stats{clear:both;padding-top:10px;justify-content:space-between;gap:6px}.stats small{font-size:12px}.actions{gap:6px;flex-wrap:wrap}.actions button{font-size:14px;padding:10px}.mini{flex-wrap:wrap;gap:6px}.mini>:first-child{width:100%}.mini .badge{margin:0}.split{display:block;margin-top:14px}.side{display:flex;overflow:auto;border:none;padding:0;margin-bottom:16px}.side button{min-width:185px;font-size:14px;padding:10px}.side span{float:none;margin-right:5px}.item{gap:6px}dialog{padding:17px}.queue{margin-top:15px}}
+.athlete{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px 0}
+.athlete+.athlete{border-top:1px dashed var(--line)}
+.athlete small{display:block}.item{padding:10px 0}.item button{padding:7px 12px}.bulk,.notice{margin:16px 0}.bulk button{white-space:nowrap}.notice,.note{background:var(--mint);padding:10px;border-radius:9px;overflow-wrap:anywhere}.split{margin-top:18px}.stats{margin:12px 0}
+@media(max-width:640px){.item .row,.bulk{flex-wrap:wrap;gap:6px}.athlete{font-size:14px}.athlete small{font-size:13px}.bulk button{width:100%}}
+</style>
+<body>
+<header><div><b class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</b>Кабинет организатора</div></header>
+<div class="viewport"><main></main></div><nav aria-label="Варианты прототипа"></nav><dialog></dialog>
+<script>
+const main=document.querySelector('main'), modal=document.querySelector('dialog')
+const names={A:'Список',B:'Ближайший старт',C:'Заявки рядом'}
+let v=new URLSearchParams(location.search).get('variant')
+if(!Object.hasOwn(names,v))v='C'
+let selected=0,filter=0,query='',tab=0
+const events=[
+ ['Турнир имени Фёдора Ушакова','Солигорск','2026-10-17','Приём открыт',42,3],
+ ['Открытый турнир','Марьина Горка','2026-11-28','Приём открыт',19,2],
+ ['Кубок Республики Беларусь','Марьина Горка','2026-12-19','Черновик',0,0],
+ ['Первенство города','Минск','2026-09-05','Завершено',68,0]
+]
+const people=['Анна Лесная','Илья Соснов','Мария Луговая','Павел Берегов','Ольга Речная','Иван Лесной','Дарья Озерова','Артур Липов','Елена Весенняя','Максим Луговой']
+const statuses=['Отправлена','Нужно уточнение','Принята']
+function records(n,p,id){
+ let rows=[]
+ for(let i=0;i<n;i++){
+ const group=i===1&&p>1
+ rows.push({count:group?4:1,status:i<p?0:i===p&&p?1:2})
+ if(group)n-=3
+ }
+ return rows
+}
+const lists=events.map((e,i)=>records(e[4],e[5],i))
+const pending=i=>lists[i].filter(r=>r.status===0).length
+const total=i=>lists[i].reduce((n,r)=>n+r.count,0)
+const date=i=>new Date(events[i][2]+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const badge=i=>'<span class="badge '+(events[i][3]==='Приём открыт'?'open':'')+'">'+events[i][3]+'</span>'
+const mark=i=>pending(i)?'<span class="pending">'+pending(i)+' на проверку</span>':''
+const stats=i=>'<div class="stats"><div><b>'+total(i)+'</b><small>Спортсменов</small></div><div><b>'+lists[i].length+'</b><small>Заявок</small></div><div><b>'+pending(i)+'</b><small>На проверку</small></div></div>'
+const mini=i=>'<button class="row mini" onclick="choose('+i+')"><span>'+events[i][0]+'<small>'+date(i)+' · '+events[i][1]+'</small></span>'+badge(i)+mark(i)+'<span class="arrow">›</span></button>'
+function VariantA(){
+ return '<div class="row tools"><div class="tabs">'+['Все','На проверку','Черновики','Архив'].map((t,j)=>'<button class="'+(filter===j?'on':'')+'" onclick="filter='+j+';render()">'+t+'</button>').join('')+'</div><input aria-label="Поиск соревнований" placeholder="Название или город" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="query=this.value;drawList()"></div><section id="table"></section>'
+}
+function drawList(){
+ const rows=events.map(([name,city,d,state],i)=>{
+ if(![true,pending(i),state==='Черновик',state==='Завершено'][filter]||!(name+' '+city).toLowerCase().includes(query.trim().toLowerCase()))return ''
+ return '<button class="entry" onclick="choose('+i+')"><span class="name"><b class="day">'+Number(d.slice(-2))+'<small>'+date(i).split(' ')[1].slice(0,3)+'</small></b><span><b>'+name+'</b><small>'+city+' · '+d.slice(0,4)+'</small></span></span><span>'+badge(i)+'</span><span>'+total(i)+'<small style="display:inline" class="mobile"> спортсм.</small></span><span>'+(mark(i)||'—')+'</span><span class="arrow">›</span></button>'
+ }).join('')
+ document.querySelector('#table').innerHTML=rows?'<div class="head"><span>Соревнование</span><span>Статус</span><span>Спортсмены</span><span>Заявки</span></div>'+rows:'<p class="empty">Нет совпадений</p>'
+}
+function info(i){
+ return badge(i)+'<h2>'+events[i][0]+'</h2><p>'+date(i)+' · '+events[i][1]+'</p>'+stats(i)
+}
+function VariantB(){
+ const i=selected,e=events[i]
+ return '<div class="hero">'+'<div>'+info(i)+(e[3]==='Черновик'?'<button class="primary" onclick="draft(selected)">Изменить черновик</button>':'<div class="actions">'+(pending(i)?'<button class="primary" onclick="show(0)">Проверить заявки · '+pending(i)+'</button>':'')+'<button onclick="show(3)">Все заявки</button></div>')+'</div></div><h2>Другие соревнования</h2>'+events.map((_,j)=>i===j?'':mini(j)).join('')
+}
+function VariantC(){
+ return '<div class="split"><aside class="side">'+events.map((e,i)=>'<button class="'+(selected===i?'active':'')+'" onclick="choose('+i+')">'+mark(i)+e[0]+'<small>'+date(i)+' · '+e[1]+'</small></button>').join('')+'</aside><section>'+info(selected)+(events[selected][3]==='Черновик'?'<button class="primary" onclick="draft(selected)">Изменить черновик</button>':queue())+'</section></div>'
+}
+let batch=null
+const examples=[
+ ['Ж',1999,'57,8','Двоеборье','24','до 60 кг'],
+ ['М',1994,'73,5','Двоеборье','24','до 75 кг'],
+ ['Ж',2002,'63,2','Двоеборье','24','свыше 60 кг'],
+ ['М',1981,'81,6','Рывок','16','ветераны 40–49'],
+ ['Ж',1993,'58,9','Двоеборье','24','до 60 кг'],
+ ['М',1996,'88,2','Двоеборье','32','абсолютная'],
+ ['Ж',2001,'62,3','Двоеборье','24','свыше 60 кг'],
+ ['М',1997,'85,7','Двоеборье','24','до 90 кг'],
+ ['Ж',1971,'59,2','Рывок','16','ветераны 50+'],
+ ['М',1998,'92,6','Двоеборье','24','свыше 90 кг']
+]
+function athlete(k){
+ const [sex,year,kg,d,w,category]=examples[k%10]
+ return '<div class="athlete"><div><b>'+people[k%10]+'</b><small>'+sex+' · '+year+' г. р. · '+kg+' кг</small></div><div>'+d+' · '+w+' кг<small>'+(d==='Двоеборье'?'Толчок и рывок · ':'')+category+'</small></div></div>'
+}
+function review(r,j,detailsOnly=false){
+ const start=j+(j>1&&lists[selected][1]?.count===4?3:0)+selected*3
+ const label=(r.count>1?'Группа «Старт» · 4 спортсмена':'Личная заявка')+' · №'+(j+1)
+ const controls=events[selected][3]==='Завершено'?'':'<div class="actions">'+(r.status!==1?'<button onclick="clarify('+j+')">Уточнить данные</button>':'')+(r.status!==2?'<button class="primary" onclick="change('+j+',2)">Принять</button>':'')+'</div>'
+ const members=Array.from({length:r.count},(_,n)=>athlete(start+n)).join('')
+ if(detailsOnly)return members
+ return '<article class="item"><div class="row"><small>'+label+(tab===3?' · '+statuses[r.status]:'')+'</small>'+controls+'</div>' +members+(r.status===1?'<p class="note">'+esc(r.note||'Проверить вес гирь')+' · demo'+(j+1)+'@example.org</p>':'')+'</article>'
+}
+function clarify(j){
+ popup('<h2>Что нужно уточнить?</h2>'+review(lists[selected][j],j,true)+'<p>Свяжитесь с заявителем самостоятельно по адресу demo'+(j+1)+'@example.org. Система только отметит заявку и исключит её из массового приёма.</p><label>Заметка для организатора<input maxlength="150" placeholder="Например, проверить вес гирь"></label><button class="primary" id="flag">Отметить для уточнения</button>')
+ modal.querySelector('#flag').onclick=()=>{
+ lists[selected][j].note=modal.querySelector('input').value.trim()||'Нужно уточнение'
+ modal.close();change(j,1)
+ }
+}
+function approveAll(){
+ const rows=lists[selected].filter(r=>r.status===0)
+ batch={selected,rows}
+ rows.forEach(r=>r.status=2)
+ show(0)
+}
+function undoBatch(){batch.rows.forEach(r=>r.status=0);batch=null;show(0)}
+function queue(){
+ const items=lists[selected].map((r,j)=>tab!==3&&r.status!==tab?'':review(r,j)).join('')
+ const bulk=tab===0&&pending(selected)?'<button class="primary" onclick="approveAll()">Принять все · '+pending(selected)+'</button>':''
+ const notice=batch?.selected===selected?'<div class="row notice" role="status">Принято заявок — '+batch.rows.length+'<button onclick="undoBatch()">Отменить</button></div>':''
+ return '<div class="tabs">'+['На проверку','Уточнение','Принятые','Все'].map((t,k)=>'<button class="'+(tab===k?'on':'')+'" onclick="show('+k+')">'+t+' · '+lists[selected].filter(r=>k===3||r.status===k).length+'</button>').join('')+'</div>'+notice+(items?'<div class="row bulk"><small>Категории до взвешивания предварительные</small>'+bulk+'</div>'+items:'<p class="empty">В этом разделе заявок нет</p>')
+}
+function change(j,s){
+ const row=lists[selected][j]
+ if(batch?.selected===selected){
+   batch.rows=batch.rows.filter(item=>item!==row)
+   if(!batch.rows.length)batch=null
+ }
+ row.status=s
+ show(tab)
+}
+function choose(i){
+ selected=i;tab=pending(i)?0:3
+ if(v==='A')return events[i][3]==='Черновик'?draft(i):show(tab)
+ render();document.querySelector('.viewport').scrollTop=0
+}
+function popup(html){
+ modal.innerHTML='<div class="row"><small>Прототип · Демо-данные</small><button class="plain" onclick="modal.close()">Закрыть ×</button></div>'+html
+ if(!modal.open)modal.showModal()
+}
+function show(k){tab=k;render();if(v!=='C')popup(info(selected)+queue())}
+function draft(i){
+ let e=events[i]||['','','']
+ popup('<h2>'+(e[0]?'Черновик':'Новое соревнование')+'</h2><form><label>Название<input name="title" required maxlength="90"></label><label>Город<input name="city" required maxlength="50"></label><label>Дата<input name="day" type="date" required></label><button class="primary">Сохранить черновик</button></form>')
+ const f=modal.querySelector('form')
+ ;[...f.querySelectorAll('input')].forEach((el,k)=>el.value=e[k].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'))
+ f.onsubmit=ev=>{
+ ev.preventDefault()
+ const [title,city,d]=[...new FormData(f).values()].map(x=>x.trim())
+ if(!title||!city)return
+ events[i]=[esc(title),esc(city),d,'Черновик',0,0];lists[i]=[];filter=0;query='';selected=i;modal.close();render()
+ }
+}
+function render(){
+ main.innerHTML='<div class="row top"><h1>Соревнования</h1><button class="primary" onclick="window.open(&quot;competition-creation-prototype.html&quot;,&quot;_blank&quot;,&quot;noopener&quot;)">＋ Создать<span class="wide"> соревнование</span></button></div>'+({A:VariantA,B:VariantB,C:VariantC}[v]())+'<p style="margin-top:24px">Прототип · Демо-данные сбросятся при перезагрузке</p>'
+ if(v==='A')drawList()
+ document.querySelector('nav').innerHTML='<button aria-label="Назад" onclick="cycle(-1)">←</button>'+v+' · '+names[v]+'<button aria-label="Далее" onclick="cycle(1)">→</button>'
+}
+function cycle(n){
+ v='ABC'[('ABC'.indexOf(v)+n+3)%3]
+ const url=new URL(location.href);url.searchParams.set('variant',v)
+ history.replaceState(null,'',url);render();document.querySelector('.viewport').scrollTop=0
+}
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.target.matches('input,textarea,select,[contenteditable]')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
+})
+render()
+</script>
+<style>.viewport{height:calc(100dvh - 145px);overflow:auto}@media(max-width:640px){.viewport{height:calc(100dvh - 133px)}}@media(min-width:851px){.entry .mobile{display:none!important}}.entry,.side,.mini,h2{overflow-wrap:anywhere}</style>
+</body></html>

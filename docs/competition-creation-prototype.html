@@ -1,0 +1,330 @@
+<!doctype html>
+<!-- Throwaway #20/#38. Compare a wizard, inline sections with preview and a summary with side editor via ?variant=A/B/C. -->
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Создание соревнования · Прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",sans-serif;color:#162e2b;--green:#066049;--light:#e7f5ee;--line:#d7e3de;--mute:#516861}
+header{border-bottom:1px solid var(--line)}header>div,main{width:min(1060px,92%);margin:auto}
+header>div,.row,.brand,.actions,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}header>div{min-height:64px}.brand{color:var(--green);font-size:19px}.brand svg{width:30px}
+main{padding:27px 0 110px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px}h2{font-size:22px;letter-spacing:-.4px}h3{font-size:17px}
+small,p,a{color:var(--mute);font-size:14px}a{text-decoration:none}a:hover{text-decoration:underline}p{margin:6px 0}button,input,select{font:inherit;color:inherit;background:white;border-radius:9px;padding:10px 13px;border:1px solid var(--line);max-width:100%}
+button{font-weight:600;color:var(--green);cursor:pointer}button:hover{background:#f0f8f4}.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#034536}.link{border:0;padding:7px 0;background:none}.link:hover{text-decoration:underline;background:none}
+button:focus-visible,input:focus,select:focus{outline:2px solid var(--green);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:block;min-width:0}input,select{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400}input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}.check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.full{grid-column:1/-1}.fields{margin:15px 0 22px}.fields button{font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.tabs button{padding:8px 12px;font-size:14px}.on,.tag{background:var(--light);color:var(--green);border-color:#aed9c7}.tag{display:inline-block;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600}
+.card{border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}.hint,.sample{border-radius:10px;background:#f2f8f5;padding:15px;margin-top:12px;overflow-wrap:anywhere}.hint b{color:var(--green)}.error,.danger{color:#9c3818}.error{background:#fff2e9;padding:10px;border-radius:8px}
+.steps{display:flex;gap:6px;margin:26px 0;justify-content:space-between}.steps button{border:0;flex:1;font-size:15px;white-space:nowrap}.steps span{margin-right:7px}body.A main{max-width:1060px}
+.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
+aside{position:sticky;top:15px;background:#f3f8f5;border-radius:15px;padding:22px;overflow-wrap:anywhere}
+aside h2{margin:14px 0 6px}.line{padding:12px 0;border-top:1px solid var(--line);margin-top:10px;overflow-wrap:anywhere}.line p{margin:3px 0}
+.fold{display:block;text-align:left;width:100%;border:none;border-top:1px solid var(--line);border-radius:0;padding:17px 4px;color:inherit;font-size:18px}
+.fold span{float:right;color:var(--green)}.fold small{display:block;font-weight:400;margin-top:4px}.fold.active{color:var(--green)}
+.bottom{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}.summary h2{font-size:19px}.summary .card{padding:18px 20px}.summary p{overflow-wrap:anywhere}
+.cover{background:#eef7f2;border-radius:14px;padding:22px;margin:22px 0;overflow-wrap:anywhere}.cover img,aside img{width:80px;max-height:126px;object-fit:contain;float:right;margin-left:12px}.cover{display:flow-root}
+dialog{border:0;border-radius:16px;padding:24px;color:inherit;width:min(540px,94vw);max-height:92dvh}dialog::backdrop{background:#0b27265c}.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:16px 0 0 16px;width:min(570px,100%);padding-bottom:70px}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#162329;color:white;padding:4px 7px;border-radius:40px;box-shadow:0 6px 20px #132e2933;white-space:nowrap;font-size:14px;flex-wrap:nowrap}
+nav button{background:none;border:none;color:white;font-size:22px;padding:5px 12px;border-radius:24px}nav button:hover{background:#ffffff25}
+@media(max-width:800px){.columns,.summary{grid-template-columns:1fr;gap:14px}aside{position:static}.steps{overflow:auto;justify-content:start;margin:15px 0}.steps button{padding:9px 10px}h1{font-size:25px}.card,dialog,.cover,.summary .card{padding:15px}.brand{font-size:16px;gap:5px}.brand svg{width:23px}header a{font-size:13px}main{padding-top:17px}.actions{gap:7px}button{font-size:14px}.grid{gap:12px}.top{gap:5px}.top .actions{width:100%;justify-content:space-between}.bottom{gap:8px}.bottom button{padding:10px}.grid input,.grid select{padding:9px 6px}.files{grid-template-columns:1fr}nav{gap:3px}.card h2{font-size:19px}}
+
+summary{cursor:pointer;color:var(--green);font-size:15px;font-weight:600;padding:9px 0}
+.bell{width:112px}.bell select{padding:7px 10px}
+#groups{display:grid;gap:5px;margin:8px 0 13px;max-height:220px;overflow:auto}
+.group{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:10px;flex-wrap:wrap;color:inherit}
+.group.on{border-color:var(--green);color:var(--green)}.group small{font-weight:400}
+.limits button{min-width:52px}.limits{margin:2px 0 12px}#custom{width:126px;margin:0;padding:8px}
+#result{color:var(--green);font-weight:600}.chosen .on{border:1px solid #72b49c}.fields h3{font-size:16px}
+.A .steps{margin:18px 0}.A .columns{margin-top:0}.A nav{display:none}.A .card{padding:20px}
+@media(max-width:800px){.A .card{padding:14px}.bell{width:100%}.row .tabs{margin:7px 0}.A .steps{display:grid;grid-template-columns:1fr 1fr}.steps button{text-align:left}.group small{width:100%}.limits button{min-width:44px}#custom{width:115px}}
+.compact h4{font-size:14px;margin:10px 0 3px;color:var(--green)}
+.brief{font-size:14px;color:var(--mute);margin:0 -7px;padding:4px 7px;border-radius:6px}.brief b{color:#162e2b;font-weight:600}.brief.focus{background:#d6eee3;box-shadow:inset 3px 0 var(--green)}
+@media(min-width:801px){.A aside{max-height:calc(100dvh - 30px);overflow:auto}}
+</style>
+<body>
+<header><div><b class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</b><a href="organizer-prototype.html?variant=C">← К соревнованиям</a></div></header>
+<main></main><dialog></dialog><nav aria-label="Варианты прототипа"></nav>
+<script>
+const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog')
+const names={A:'По шагам',B:'С предпросмотром',C:'Из сводки'}
+let v=new URLSearchParams(location.search).get('variant')
+if(!Object.hasOwn(names,v))v='A'
+const titles=['Основное','Программа','Категории','Приём заявок']
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const rule=(group,weight,limit,min=18,max='',sex='Мужчины')=>({group,weight,limit,min,max,sex})
+const sport=(name,minutes,second,rules)=>({name,minutes,second,rules})
+const blank=()=>({name:'',city:'',address:'',day:'',regStart:'',regEnd:'',time:'',deadline:'',individual:true,group:true,team:false,coach:false,sports:[]})
+function example(n){
+ const m=blank()
+ if(!n)return m
+ if(n===1)return {...m,name:'Турнир имени Фёдора Ушакова',city:'Солигорск',address:'ФОК, ул. К. Заслонова, 56',day:'2026-10-17',regStart:'09:30',regEnd:'10:30',time:'10:40',deadline:defaultDeadline('2026-10-17'),sports:[
+ sport('Двоеборье',5,10,[rule('Мужчины',24,'75 90'),rule('Мужчины',32,''),rule('Женщины',24,'60',18,'','Женщины')]),
+ sport('Рывок',10,10,[40,50].flatMap(age=>[16,20,24].map(w=>rule('Ветераны',w,'',age,age===40?49:'','Все'))))]}
+}
+let m=example(1),step=0,si=0,ri=0,saved,poster='',documentName='',editing=false
+const current=()=>m.sports[si]
+const row=()=>current()?.rules[ri]
+const btn=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>'
+const path=(key)=>key.startsWith('s.')?current():key.startsWith('r.')?row():m
+function input(label,key,type='text',cls='',attrs=''){
+ const val=path(key)[key.split('.').pop()]
+ return '<label class="'+cls+'">'+label+'<input type="'+type+'" data-key="'+key+'" value="'+esc(val)+'" '+attrs+'></label>'
+}
+function check(label,key){
+ return '<label class="check"><input type="checkbox" data-key="'+key+'" '+(path(key)[key.split('.').pop()]?'checked':'')+'>'+label+'</label>'
+}
+const bellWeights=Array.from({length:15},(_,i)=>4+i*2)
+function select(label,key,options,cls=''){
+ return '<label class="'+cls+'">'+label+'<select data-key="'+key+'">'+options.map(x=>'<option '+(path(key)[key.split('.').pop()]===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+}
+function basic(){
+ return '<div class="grid">'+input('Название соревнования','name','text','full')+input('Дата','day','date')+input('Начало соревнований','time','time')+input('Город','city')+input('Место проведения','address')+'</div><h3>Регистрация и взвешивание на месте</h3><div class="grid">'+input('Начало регистрации','regStart','time')+input('Окончание регистрации','regEnd','time')+'</div><p id="timing" class="danger">'+timing()+'</p><details><summary>Афиша и положение · необязательно</summary><div class="grid files"><label>Афиша<input type="file" accept="image/*" id="poster"></label><label>Положение<input type="file" accept=".pdf,.docx" id="rulesFile"></label></div><p id="files">'+esc(documentName)+'</p></details>'
+}
+function switchSport(i){si=i;ri=0;paint()}
+function sportTabs(){
+ return '<div class="tabs">'+m.sports.map((s,i)=>btn(esc(s.name),'switchSport('+i+')',si===i?'on':'')).join('')+'</div>'
+}
+const disciplines=['Двоеборье','Толчок','Рывок','Длинный цикл','Армейский рывок']
+function addSport(i){
+ const name=disciplines[i]
+ m.sports.push(sport(name,i===4?12:10,10,[rule('Основная',24,'',18,'','Все')]))
+ switchSport(m.sports.length-1)
+}
+function program(){
+ const s=current()
+ const available=disciplines.map((d,i)=>m.sports.some(item=>item.name===d)?'':btn('＋ '+d,'addSport('+i+')')).join('')
+ return '<h3>Выбрано · '+m.sports.length+'</h3><div class="tabs chosen">'+(m.sports.map((item,i)=>btn('✓ '+item.name,'switchSport('+i+')',i===si?'primary':'on')).join('')||'<small>Добавьте дисциплину из списка ниже</small>')+'</div>'+(available?'<h3>Можно добавить</h3><div class="tabs">'+available+'</div>':'')+(!s?'':'<div class="row line"><h3>'+s.name+'</h3>'+btn('Убрать дисциплину','removeSport()','link danger')+'</div><div class="grid">'+input((s.name==='Двоеборье'?'Толчок':s.name)+', мин','s.minutes','number','','min="1"')+(s.name==='Двоеборье'?input('Рывок, мин','s.second','number','','min="1"'):'')+'</div><div id="weights">'+weights()+'</div>')
+}
+function removeSport(){m.sports.splice(si,1);switchSport(0)}
+function weights(){return '<p>Вес гирь по группам — '+[...new Set(current().rules.map(r=>Number(r.weight)))].sort((a,b)=>a-b).join(', ')+' кг</p>'}
+function limits(r){
+ const raw=r.limit.trim()
+ if(!raw)return []
+ return raw.split(/\s+/).map(s=>Number(s.replace(',','.')))
+}
+function invalid(r){
+ const b=limits(r)
+ if(b.some((x,i)=>!Number.isFinite(x)||x<=0||i&&x<=b[i-1]))return 'Укажите границы по возрастанию без повторов. Например, 75 90.'
+ if(!r.group.trim()||!bellWeights.includes(r.weight)||r.min===''||+r.min<0||r.max!==''&&+r.max<+r.min)return 'Проверьте название группы, вес гири и диапазон возраста.'
+ return ''
+}
+function cats(r){
+ const b=limits(r)
+ if(!b.length)return ['Абсолютная']
+ const labels=b.map(x=>'До '+x+' кг')
+ if(!r.capped)labels.push('Свыше '+b.at(-1)+' кг')
+ return labels
+}
+function ruleName(r){return esc(r.group)+' · '+r.min+(r.max!==''?'–'+r.max:'+')+' · '+r.weight+' кг'}
+function changeRule(i){ri=i;paint();const list=$('#groups');if(list)list.scrollTop=list.children[i].offsetTop-list.children[0].offsetTop}
+
+const popular=[60,65,70,75,80,85,90,95,100]
+function shortCats(r){
+ const b=limits(r)
+ if(!b.length)return 'Абсолютная'
+ const labels=cats(r).map(label=>label.slice(0,-3).toLowerCase())
+ return new Intl.ListFormat('ru').format(labels)+' кг'
+}
+function setLimits(arr){
+ row().limit=[...new Set(arr)].sort((a,b)=>a-b).join(' ')
+ paint()
+}
+function toggleLimit(x){
+ const a=limits(row())
+ setLimits(a.includes(x)?a.filter(n=>n!==x):[...a,x])
+}
+function customLimit(){
+ const el=$('#custom'),n=Number(el.value.replace(',','.'))
+ if(!(n>0&&Number.isFinite(n))||limits(row()).includes(n)){
+ el.setCustomValidity('Введите новую границу больше нуля.');el.reportValidity();return
+ }
+ setLimits([...limits(row()),n])
+}
+function newGroup(){
+ const r=rule('Мужчины',24,'',18,'','Мужчины')
+ current().rules.push(r)
+ changeRule(current().rules.length-1)
+}
+function setSex(i){
+ const r=row(),sex=['Мужчины','Женщины','Все'][i]
+ if(['Мужчины','Женщины','Все','Основная','Новая группа'].includes(r.group))r.group=sex
+ if(r.sex===sex)return
+ r.bySex??={}
+ r.bySex[r.sex]={limit:r.limit,capped:!!r.capped}
+ const defaults=sex==='Женщины'?{limit:r.max!==''&&+r.max<=18?'50 60':'60 70',capped:false}:{limit:'',capped:false}
+ Object.assign(r,r.bySex[sex]??(r.sex==='Женщины'||sex==='Женщины'?defaults:{}))
+ r.sex=sex;paint()
+}
+function groupList(){
+ return current().rules.map((r,i)=>'<button class="group '+(ri===i?'on':'')+'" onclick="changeRule('+i+')"><b>'+ruleName(r)+'</b><small>'+shortCats(r)+'</small></button>').join('')
+}
+function applyPreset(values){
+ Object.assign(row(),{capped:false})
+ setLimits(values)
+}
+function categories(){
+ const r=row()
+ if(!r)return btn('Сначала добавьте дисциплину','go(1)')
+ const a=limits(r)
+ const female=r.sex==='Женщины'
+ const presets=female?btn('Женщины · 60 / 70','applyPreset([60,70])','link')+btn('Девушки · 50 / 60','applyPreset([50,60])','link'):btn('Набор 80 / 90 / 100','applyPreset([80,90,100])','link')
+ const buttons=[...new Set([...(female?[50,60,70]:popular),...a])].sort((a,b)=>a-b).map(x=>btn((a.includes(x)?'✓ ':'')+x,'toggleLimit('+x+')',a.includes(x)?'primary':'')).join('')
+ return sportTabs()+'<div class="row"><h3>Группы</h3>'+btn('＋ Добавить группу','newGroup()','link')+'</div><div id="groups">'+groupList()+'</div><div class="row"><div class="tabs">'+['Мужчины','Женщины','Все'].map((x,i)=>btn(x,'setSex('+i+')',r.sex===x?'on':'')).join('')+'</div>'+select('Вес гирь, кг','r.weight',bellWeights,'bell')+'</div><details><summary>Название группы и возраст</summary><div class="grid">'+input('Название группы','r.group','text','full')+input('Возраст от, лет','r.min','number')+input('До включительно','r.max','number','','placeholder="Без ограничения"')+'</div></details><div class="row line"><h3>Весовые категории, кг</h3>'+btn('Абсолютная','setLimits([])',!a.length?'on':'link')+'</div><div class="tabs limits">'+buttons+'</div><div class="actions"><input id="custom" aria-label="Другая граница" placeholder="Другой вес" inputmode="decimal" oninput="this.setCustomValidity(\'\')" onkeydown="if(event.key===\'Enter\')customLimit()">'+btn('Добавить','customLimit()')+presets+'</div><div class="hint" id="result">'+shortCats(r)+'</div>'+(a.length?btn((r.capped?'＋ Добавить':'Убрать')+' категорию «свыше '+a.at(-1)+' кг»','row().capped=!row().capped;paint()','link'):'')+(current().rules.length>1?btn('Удалить группу','current().rules.splice(ri,1);changeRule(0)','link danger'):'')
+}
+function defaultDeadline(day){
+ if(!day)return ''
+ const date=new Date(day+'T00:00:00Z')
+ date.setUTCDate(date.getUTCDate()-1)
+ return date.toISOString().slice(0,10)+'T20:00'
+}
+function latestDeadline(){return m.day+'T'+(m.time||'23:59')}
+function deadlineError(){
+ if(!m.day)return 'Сначала выберите дату соревнований на первом шаге.'
+ if(!m.deadline)return 'Укажите срок приёма заявок.'
+ if(m.deadline>latestDeadline())return 'Приём заявок должен закончиться не позднее начала соревнований.'
+ return ''
+}
+function deadlineNote(){return deadlineError()||'По умолчанию — накануне соревнований в 20:00 по Минску.'}
+function intake(){
+ return '<div class="fields">'+input('Принимать и изменять заявки до (Минск)','deadline','datetime-local','','aria-describedby="deadlineNote" '+(m.day?'max="'+latestDeadline()+'"':'disabled'))+'<p id="deadlineNote" aria-live="polite" class="'+(deadlineError()?'danger':'')+'">'+deadlineNote()+'</p></div><h3>Кто может подать заявку без входа</h3>'+check('Спортсмен за себя','individual')+check('Представитель за группу, в том числе через Excel','group')+'<h3>Обязательные данные</h3><p>Фамилия и имя, пол, год рождения, собственный вес, дисциплина, вес гирь и контакт заявителя.</p>'+check('Требовать название команды','team')+check('Требовать имя тренера','coach')
+}
+function timing(){
+ if(m.regStart&&m.regEnd&&m.regStart>=m.regEnd)return 'Регистрация должна закончиться позже, чем началась.'
+ if(m.time&&(m.regStart>=m.time||m.regEnd>m.time))return 'Завершите регистрацию до начала соревнований.'
+ return ''
+}
+function problem(i){
+ if(i===0&&(timing()||!!m.regStart!==!!m.regEnd))return timing()||'Укажите оба времени регистрации или оставьте оба поля пустыми.'
+ if(i===0&&(!m.name.trim()||!m.day||!m.city.trim()||!m.time||!m.address.trim()))return 'Укажите название, дату, время, город и место проведения.'
+ if(i===1&&(!m.sports.length||m.sports.some(s=>!(+s.minutes>0)||s.name==='Двоеборье'&&!(+s.second>0))))return 'Добавьте дисциплину и укажите длительность упражнений.'
+ if(i===2)for(const s of m.sports){
+ const seen=new Set()
+ for(const r of s.rules){
+ const key=[r.group.trim().toLowerCase(),r.sex,r.min,r.max,r.weight].join('|')
+ const msg=invalid(r)||(seen.has(key)?'Группа с таким весом гирь уже есть.':'')
+ if(msg)return s.name+' · '+r.group+' — '+msg
+ seen.add(key)
+ }}
+ if(i===3&& !m.individual&&!m.group)return 'Выберите способ подачи заявки.'
+ if(i===3)return deadlineError()
+ return ''
+}
+function summary(i){
+ if(i===0)return [m.city,m.address,m.day.split('-').reverse().join('.'),m.regStart?'Регистрация и взвешивание '+m.regStart+'–'+m.regEnd:'',m.time?'Начало соревнований '+m.time:''].filter(Boolean).map(esc).join(' · ')||'Дата и место'
+ if(i===1)return m.sports.map(s=>s.name+' · '+(s.name==='Двоеборье'?'толчок '+s.minutes+' мин, рывок '+s.second:s.minutes)+' мин').join('<br>')||'Выберите дисциплины'
+ if(i===2)return m.sports.map(s=>s.name+' · '+[...new Set(s.rules.map(r=>r.weight))].join(', ')+' кг').join('<br>')||'Группы и вес гирь'
+ return [m.individual?'Личные':'',m.group?'Групповые':'',m.deadline?'до '+m.deadline.slice(0,10).split('-').reverse().join('.')+' в '+m.deadline.slice(11):''].filter(Boolean).join(' · ')||'Укажите сроки'
+}
+function overview(full=false){
+ return (poster?'<img alt="Афиша" src="'+poster+'">':'')+'<span class="tag">Предпросмотр</span><h2>'+esc(m.name||'Новое соревнование')+'</h2><p>'+summary(0)+'</p>'+m.sports.map(s=>'<div class="line"><b>'+s.name+'</b>'+s.rules.map(r=>'<p>'+ruleName(r)+(full?' · '+r.sex:'')+'<br>'+(invalid(r)?'<span class="danger">Проверьте границы</span>':cats(r).join(' / ') )+'</p>').join('')+'</div>').join('')+'<div class="line"><b>Приём заявок</b><p>'+summary(3)+'</p></div>'
+}
+const fields=()=>'<div class="fields">'+[basic,program,categories,intake][step]()+'</div>'
+function footer(){
+ return '<div class="row bottom">'+btn('Сохранить черновик','save()')+btn('Проверить и опубликовать','review()','primary')+'</div>'
+}
+function categorySummary(){
+ if(!m.sports.length)return ''
+ return '<div class="line compact"><b>Весовые категории</b>'+m.sports.map(s=>{
+ const groups=new Map()
+ for(const r of s.rules){
+ const label=esc(r.group)+(r.group===r.sex||r.sex==='Все'?'':' · '+r.sex)+' · '+r.min+(r.max!==''?'–'+r.max:'+')
+ const text=invalid(r)||shortCats(r)
+ const key=JSON.stringify([label,text])
+ if(!groups.has(key))groups.set(key,{label,text,weights:new Set(),active:false})
+ const g=groups.get(key)
+ g.weights.add(r.weight)
+ if(step===2&&r===row())g.active=true
+ }
+ return '<h4>'+s.name+'</h4>'+[...groups.values()].map(g=>'<div class="brief '+(g.active?'focus':'')+'"><b>'+g.label+' · '+[...g.weights].sort((a,b)=>a-b).join(' / ')+' кг</b><br>'+g.text+'</div>').join('')
+ }).join('')+'</div>'
+}
+function preview(){
+ const head=(poster?'<img alt="Афиша" src="'+poster+'">':'')+'<span class="tag">Предпросмотр</span><h2>'+esc(m.name||'Новое соревнование')+'</h2><p>'+summary(0)+'</p>'
+ return head+'<div class="line"><b>Программа</b><p>'+summary(1)+'</p></div>'+categorySummary()+'<div class="line"><b>Приём заявок онлайн</b><p>'+summary(3)+'</p></div>'
+}
+function VariantA(){
+ return '<div class="steps">'+titles.map((t,i)=>btn('<span>'+(i+1)+'</span>'+t,'go('+i+')',step===i?'on':'')).join('')+'</div><div class="columns"><section class="card"><h2>'+titles[step]+'</h2>'+fields()+'<div class="row bottom">'+(step?btn('Назад','go(step-1)'):btn('Сохранить черновик','save()','link'))+(step===3?btn('Проверить и опубликовать','review()','primary'):btn('Далее →','go(step+1)','primary'))+'</div>'+(step?btn('Сохранить черновик','save()','link'):'')+'</section><aside>'+preview()+'</aside></div>'
+}
+function VariantB(){
+ return '<div class="columns"><section>'+titles.map((t,i)=>'<button class="fold '+(step===i?'active':'')+'" onclick="go('+i+')"><span>'+(step===i?'':'+')+'</span>'+t+(step===i?'':'<small>'+summary(i)+'</small>')+'</button>'+(step===i?fields():'')).join('')+footer()+'</section><aside>'+overview()+'</aside></div>'
+}
+function VariantC(){
+ return '<section class="cover"><div class="row"><div><h2>'+esc(m.name||'Новое соревнование')+'</h2><p>'+summary(0)+'</p></div>'+btn('Изменить','go(0)')+'</div></section><section class="summary">'+[1,3].map(i=>'<div class="card"><div class="row"><h2>'+titles[i]+'</h2>'+btn('Настроить','go('+i+')','link')+'</div><p>'+summary(i)+'</p></div>').join('')+'</section><div class="row"><h2>Категории</h2>'+btn('＋ Добавить группу',current()?'addRuleC()':'go(1)')+'</div>'+m.sports.map((s,i)=>'<div class="line"><h3>'+s.name+'</h3>'+s.rules.map((r,j)=>'<div class="row"><div><b>'+ruleName(r)+'</b><p>'+(invalid(r)?'<span class="danger">Проверьте границы</span>':cats(r).join(' · '))+'</p></div>'+btn('Изменить','si='+i+';ri='+j+';go(2)','link')+'</div>').join('')+'</div>').join('')+footer()
+}
+function addRuleC(){step=2;editing=true;newGroup()}
+function popup(html,drawer=false){
+ modal.className=drawer?'drawer':''
+ modal.innerHTML='<div class="row"><small>Прототип · Данные до перезагрузки</small>'+btn('Закрыть ×','modal.close()','link')+'</div>'+html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+modal.onclose=()=>{if(!modal.open){editing=false;render()}}
+function paint(){
+ if(v==='C'&&editing){popup('<h2>'+titles[step]+'</h2>'+fields()+btn('Готово','modal.close()','primary'),true);return}
+ render()
+ const list=$('#groups')
+ if(list&&list.children[ri])list.scrollTop=list.children[ri].offsetTop-list.children[0].offsetTop
+}
+function go(i){
+ step=i;editing=v==='C'
+ if(modal.open&&!editing)modal.close()
+ paint()
+ if(v==='A')scrollTo(0,0)
+ if(v==='B')$('.fold.active').scrollIntoView({block:'nearest'})
+}
+function templates(){
+ popup('<h2>С чего начать?</h2><p>Выбор заменит текущие настройки. Заявки и контакты не копируются. Турнир 2027 года откроется в отдельной вкладке с программой и правилами.</p>'+['С чистого листа','Турнир имени Фёдора Ушакова','Рождественский рывок · 2027 ↗'].map((t,i)=>btn(t,'resetForm('+i+')','fold')).join('')+(saved?btn('Вернуть сохранённый черновик','resetForm(3)','fold'):''))
+}
+function resetForm(i){
+ if(i===2){modal.close();window.open('sports-rules-prototype.html?variant=B','_blank','noopener');return}
+ m=i===3?structuredClone(saved.m):example(i)
+ poster=i===3?saved.poster:'';documentName=i===3?saved.documentName:''
+ if(i===1){m.day='';m.deadline=''}
+ si=ri=step=0;modal.close();render()
+ if(v==='C')go(0)
+}
+function save(){
+ saved={m:structuredClone(m),poster,documentName}
+ popup('<h2>Черновик сохранён</h2><p>Вернуть его можно через «Взять за основу» до перезагрузки страницы.</p>'+btn('Продолжить','modal.close()','primary'))
+}
+function review(){
+ const errors=titles.map((t,i)=>problem(i)?'<div class="line">'+btn(t+' →','go('+i+')','link')+'<p class="danger">'+esc(problem(i))+'</p></div>':'').join('')
+ if(errors)return popup('<h2>Проверьте настройки</h2>'+errors)
+ popup('<h2>Публикация соревнования</h2><p>Демонстрация. В интернете ничего не появится.</p>'+overview(true)+'<p>'+summary(1)+'</p><p>'+[m.team?'Команда обязательна':'',m.coach?'Тренер обязателен':'',esc(documentName)].filter(Boolean).join(' · ')+'</p>'+btn('Опубликовать в деморежиме','publish()','primary'))
+}
+function publish(){
+ popup('<h2>Приём заявок открыт в деморежиме</h2><p>'+esc(m.name)+'</p><p>После настоящей публикации здесь появятся ссылка и QR-код для спортсменов.</p>'+btn('Вернуться к настройкам','modal.close()','primary'))
+}
+function render(){
+ document.body.className=v
+ main.innerHTML='<div class="row top"><h1>Создание соревнования</h1><div class="actions">'+btn('Взять за основу ▾','templates()')+'</div></div><p>Прототип · Условные данные · Изменения до перезагрузки</p>'+({A:VariantA,B:VariantB,C:VariantC}[v]())
+ $('nav').innerHTML=btn('←','cycle(-1)')+v+' · '+names[v]+btn('→','cycle(1)')
+}
+document.addEventListener('input',e=>{
+ const el=e.target,key=el.dataset.key
+ if(key)path(key)[key.split('.').pop()]=key==='r.weight'?Number(el.value):el.type==='checkbox'?el.checked:el.value
+ if(key==='day'&&!m.manualDeadline)m.deadline=defaultDeadline(m.day)
+ if(key==='deadline'){
+  m.manualDeadline=m.deadline!==defaultDeadline(m.day)
+  el.setCustomValidity(deadlineError())
+  $('#deadlineNote').textContent=deadlineNote()
+  $('#deadlineNote').classList.toggle('danger',!!deadlineError())
+ }
+ if(el.id==='poster'&&el.files[0])poster=URL.createObjectURL(el.files[0])
+ if(el.id==='rulesFile'&&el.files[0])documentName=el.files[0].name
+ if($('#files'))$('#files').textContent=[poster?'Афиша выбрана':'',documentName].filter(Boolean).join(' · ')
+ if($('#groups'))$('#groups').innerHTML=groupList()
+ if($('#timing'))$('#timing').textContent=timing()
+ if($('aside'))$('aside').innerHTML=v==='A'?preview():overview()
+})
+function cycle(n){
+ v='ABC'[('ABC'.indexOf(v)+n+3)%3]
+ const u=new URL(location.href);u.searchParams.set('variant',v);history.replaceState(null,'',u)
+ render();scrollTo(0,0)
+}
+document.addEventListener('keydown',e=>{
+ if(v==='A'||modal.open||e.target.matches('input,select,textarea,[contenteditable]')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}
+})
+render()
+</script></body></html>

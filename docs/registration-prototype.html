@@ -402,7 +402,7 @@ function drawFields(athlete) {
   return `<fieldset class="draw-fields">
     <legend>Жребий</legend>
     <div class="draw-grid">${starts.map(({entry, start}, index) => `<label>${start.exercise} · ${entry.bell} кг
-      <input data-draw="${index}" inputmode="numeric" autocomplete="off" maxlength="16"
+      <input data-draw="${index}" inputmode="numeric" autocomplete="off" maxlength="16" required
         aria-describedby="draw-hint" value="${escape(drawDrafts.get(start) ?? start.draw ?? '')}"></label>`).join('')}</div>
     <p id="draw-hint" class="warning" role="status"></p>
   </fieldset>`
@@ -424,7 +424,7 @@ function card() {
     <dl><div class="row"><dt>Заявленный вес</dt><dd>${athlete.declared == null ? 'Без заявки' : mass(athlete.declared)}</dd></div></dl>
     ${athlete.arrived ? `<form id="weigh">
       <label class="weight" for="weight">Фактический вес</label>
-      <div class="field"><input id="weight" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="0,0"
+      <div class="field"><input id="weight" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="0,0" required
         value="${escape(drafts.get(athlete) ?? (measurement ? kg(measurement.weight) : ''))}" aria-describedby="weight-hint"><span>кг</span></div>
       <p class="category" id="weight-hint"></p>
       ${drawFields(athlete)}
@@ -461,10 +461,11 @@ function updateRegistration() {
   const input = $('#weight')
   const weight = readWeight(input.value)
   const draw = pendingDraws(athlete)
-  $('#save-registration').disabled = weight == null || draw.invalid ||
+  $('#save-registration').disabled = weight == null || draw.missing || draw.invalid ||
     (weight === actual(athlete)?.weight && !draw.updates.size)
   if ($('#draw-hint')) {
-    $('#draw-hint').textContent = draw.invalid ? 'Введите целый положительный номер жеребьёвки.' : draw.warning
+    $('#draw-hint').textContent = draw.invalid ? 'Введите целый положительный номер жеребьёвки.' :
+      draw.missing ? 'Заполните жребий для каждого выхода.' : draw.warning
   }
   $('#weight-hint').textContent = weight != null
     ? athlete.entries.map(entry => `${entry.bell} кг · ${cat(athlete, entry, weight)}`).join(' / ')
@@ -585,12 +586,16 @@ function editAthlete(athlete) {
 
 function pendingDraws(athlete) {
   const updates = new Map()
+  let missing = false
   let invalid = false
   for (const {start} of editableStarts(athlete)) {
-    const input = drawDrafts.get(start)
-    if (input == null) continue
-    const number = input === '' ? null : Number(input)
-    if (number !== null && (!/^[0-9]+$/.test(input) || !Number.isSafeInteger(number) || number <= 0)) {
+    const input = drawDrafts.get(start) ?? String(start.draw ?? '')
+    if (input === '') {
+      missing = true
+      continue
+    }
+    const number = Number(input)
+    if (!/^[0-9]+$/.test(input) || !Number.isSafeInteger(number) || number <= 0) {
       invalid = true
     } else if (number !== start.draw) {
       updates.set(start, number)
@@ -599,15 +604,14 @@ function pendingDraws(athlete) {
   let warning = ''
   if (event.value === 'ushakov') {
     for (const [start, number] of updates) {
-      if (number == null) continue
       const duplicate = data().athletes.find(person => person.entries.some(entry =>
-        entry.starts.some(other => other !== start && (updates.has(other) ? updates.get(other) : other.draw) === number)))
+        entry.starts.some(other => other !== start && (updates.get(other) ?? other.draw) === number)))
       if (!duplicate) continue
       warning = `Жребий №${number} повторяется. Сверьте карточки. Совпадение у спортсмена ${duplicate.name}.`
       break
     }
   }
-  return {updates, invalid, warning}
+  return {updates, missing, invalid, warning}
 }
 
 function applyDraws(updates) {
@@ -865,7 +869,7 @@ $('#guide').onclick = () => {
     </ol><button data-scenario="entry">Открыть заявку Андрея</button></details>
     <details><summary>Объединение, поздний допуск и отмена</summary><ol>
       <li>На исходных данных объедините две группы на 24 кг до взвешивания Белова.</li>
-      <li>Добавьте мужчину 1990 года рождения без заявки на 24 кг. Подтвердите 76 кг.</li>
+      <li>Добавьте мужчину 1990 года рождения без заявки на 24 кг. Введите 76 кг и жребий №51. Нажмите «Сохранить».</li>
       <li>Проверьте решение судей. До первого выступления отдельно проверьте отмену с причиной.</li>
       <li>Перезагрузите страницу и повторите сценарий с первым выступлением до позднего допуска.</li>
     </ol><button data-scenario="groups">Открыть категории</button></details>`, true)

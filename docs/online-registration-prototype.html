@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- Throwaway prototype #38. Compare guided steps, a single sheet and expandable sections and a compact form via ?variant=A/B/C/D. -->
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Онлайн-заявка · Турнир Ушакова · Прототип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e2b;background:#f3f6f3;font:16px/1.45 "Segoe UI",sans-serif;--a:#00644e;--t:#e4f4ec;--r:12px;padding-bottom:110px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;font-weight:600;padding:10px 15px;border-radius:var(--r);color:var(--a)}button:hover{filter:brightness(.93);background-color:var(--t)}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:2px}header,.row,.spread,.brand,.tabs,.steps,.dock,.line{display:flex;align-items:center;gap:12px}.spread,header{justify-content:space-between}header{background:white;border-bottom:1px solid #dfe5e3;padding:16px max(4%,(100% - 1130px)/2)}.brand{font-size:21px;font-weight:800;letter-spacing:-.7px;gap:8px}.brand svg{color:var(--a);width:32px}small,.muted,p{color:#576866}small,.muted{font-size:14px}p{margin:6px 0 20px}h1,h2,h3{line-height:1.13;letter-spacing:-.035em;margin:0}h1{font-size:36px}h2{font-size:26px}h3{font-size:19px}main{width:min(1130px,92%);margin:38px auto}.panel,aside,details{border-radius:20px;background:white;border:1px solid #dce4df;padding:32px;min-width:0}.layout{display:grid;grid-template-columns:34% 1fr;gap:26px;align-items:start}.poster{background:#073e35;color:white;border:0;overflow:hidden;padding:0}.poster section{padding:32px 30px 0}.poster svg{width:100%;display:block}.tag{font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}.poster .tag{color:#ffdc91}.poster h1{margin:14px 0 24px;font-size:clamp(28px,3vw,40px)}.poster button{color:white;border:1px solid #ffffff66;margin-top:8px}.poster button:hover{background:#165548}.info{margin:10px 0;display:flex;gap:10px;align-items:center}.info svg{width:19px;color:#ffdc91}.steps{margin:26px 0 30px;gap:6px}.steps button{padding:0;display:flex;align-items:center;gap:7px;font-size:14px;color:#62726f}.steps i,.num{font-style:normal;border-radius:50%;background:#eef1f0;width:28px;height:28px;display:inline-grid;place-items:center;flex:none}.steps .active{color:var(--a)}.active i{background:var(--a);color:white}.steps span{flex:1;background:#dde6e1;height:1px}.tabs{gap:4px;padding:4px;background:#eef2f1;border-radius:var(--r);margin:20px 0}.tabs button{flex:1;color:#586b67;padding:10px 4px}.tabs .chosen{background:white;color:var(--a);box-shadow:0 1px 5px #102f2220}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide{grid-column:1/-1}label{display:block;font-weight:600;font-size:14px}input,select,textarea{display:block;width:100%;border:1px solid #bdcbc6;background:white;border-radius:var(--r);padding:11px 12px;font-weight:400;font-size:16px;min-width:0;margin-top:6px}input::placeholder{color:#82908e}.foot{border-top:1px solid #e4e9e7;margin-top:24px;padding-top:20px}.primary,.primary:hover{color:white;background:var(--a);padding:13px 22px}.soft,.badge{background:var(--t);color:var(--a)}.badge{font-size:13px;display:inline-block;font-weight:600;border-radius:24px;padding:5px 12px}.line{padding:12px 0;border-bottom:1px solid #e3e7e5;flex-wrap:wrap}.line>*{flex:1;min-width:115px}.line button{flex:0;min-width:34px;padding:6px}.line select{margin:0}.check{display:flex;gap:10px;margin:18px 0;font-weight:400}.check input{width:19px;height:19px;margin:1px 0;accent-color:var(--a);flex:none}.error{color:#a12727;background:#fff0ee;padding:10px;margin:12px 0;border-radius:8px}.error:empty{display:none}.box{padding:16px;background:var(--t);border-radius:var(--r);margin:16px 0;overflow-wrap:anywhere}.dock{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#142422;color:white;border:1px solid #ffffff40;border-radius:40px;padding:5px;box-shadow:0 6px 24px #10211640;z-index:5;white-space:nowrap}.dock button{color:white;font-size:21px;border-radius:50%;padding:5px 11px}.dock button:hover{background:#ffffff24}.dock b{font-size:14px;text-align:center;min-width:160px}.dock small{color:#bbc9c6;display:block;font-size:11px;font-weight:400}
+.B{--a:#234fc6;--t:#edf3ff;--r:6px;background:#f4f6fb;color:#142744}.B main{width:min(1240px,94%);margin:24px auto}.B .layout{grid-template-columns:1fr 320px;gap:18px}.B .panel,.B aside{border-radius:9px;padding:22px}.B .grid{grid-template-columns:repeat(3,1fr);gap:12px}.B input,.B select{padding:8px}.B aside{position:sticky;top:15px;border-top:4px solid var(--a)}.B .tabs{max-width:420px;margin:12px 0}.B h2{font-size:21px}.B h1{font-size:30px}.B .part{margin:22px 0 0;padding-top:20px;border-top:1px solid #dfe4ee}.B .primary{width:100%}.B .box{font-size:14px}.C{--a:#993726;--t:#faece5;--r:9px;background:#f8f4ec;color:#372825}.C main{max-width:760px}.C h1,.C h2{font-family:Georgia,serif}.C h1{font-size:44px}.ticket{text-align:center;border-block:1px solid #bba899;padding:20px 0;margin-bottom:26px}.ticket .tag{color:var(--a)}.ticket h1{margin:12px 0}.section{width:100%;display:flex;align-items:center;gap:15px;text-align:left;background:white;padding:18px;margin-top:10px;border:1px solid #e1dacf}.section span:last-child{margin-left:auto}.section small{font-weight:400;display:block}.C .panel{border-radius:0 0 10px 10px;border-top:0;padding:24px}.C .active{background:#713025;color:white;border-radius:10px 10px 0 0}.C .active .num{color:var(--a)}dialog{width:min(500px,92%);color:inherit;border:0;border-radius:16px;padding:28px}dialog::backdrop{background:#10232077}.wrap{flex-wrap:wrap}.mini{padding:6px;font-size:14px}.person{border-top:1px solid #d8dedb;margin-top:14px;padding-top:16px}.stack{overflow-wrap:anywhere}.stack div{margin:6px 0}
+@media(max-width:930px){.layout,.B .layout{grid-template-columns:1fr}.B aside{position:static}.poster{position:relative}.poster section{padding:22px;position:relative;z-index:1}.poster>svg{position:absolute;width:37%;right:0;bottom:0}.poster h1{margin:8px 0 12px}.poster .info{font-size:14px;margin:5px 0}.layout{gap:14px}main{margin:16px auto}}
+@media(max-width:620px){.panel,.C .panel,.B .panel{padding:17px}.poster>svg{width:120px}.poster section{padding:16px}.poster h1,.C h1,h1,.B h1{font-size:26px}.poster .tag{font-size:10px}.poster .info{max-width:72%;font-size:13px}.poster button{font-size:13px;padding:6px 9px}.brand{font-size:17px}header{padding:10px 4%}header small{font-size:11px;max-width:128px;text-align:right}h2{font-size:22px}.grid,.B .grid{grid-template-columns:1fr 1fr;gap:12px}.grid label{min-width:0}.grid label:nth-child(5){grid-column:1/-1}.steps{margin:18px 0}.steps button:not(.active){font-size:0;gap:0}.spread{flex-wrap:wrap;gap:8px}.primary{flex:auto}.tabs button{font-size:14px}.line{gap:6px}.line label{min-width:90px}.line select{padding:10px 5px;font-size:15px}.dock{bottom:8px}.badge{font-size:12px}.row{flex-wrap:wrap}.mini{font-size:13px}}
+.steps i{font-size:14px}body{padding-bottom:0}.viewport{height:calc(100dvh - 76px);overflow:auto;scrollbar-gutter:stable}.dock{bottom:10px}main{margin-bottom:26px}@media(max-width:620px){.viewport{scrollbar-gutter:auto}.poster>svg{width:29%}.steps button.active{font-size:13px}}.D{background:#fff;--r:9px;--a:#066049}
+.D header{padding:10px max(4%,(100% - 950px)/2)}
+.D main{max-width:950px;margin:26px auto}
+.simple{display:grid;grid-template-columns:34% 1fr;gap:7%;align-items:start}
+.flyer{padding:0;display:block;width:100%;overflow:hidden;cursor:zoom-in;background:#073e35;border-radius:14px}
+.flyer img,.flyer svg{width:100%;display:block}
+.D dialog:has(.large){padding:8px;width:fit-content;text-align:center}
+.large{max-height:78dvh;max-width:86vw;display:block}
+.simple .compact{display:grid;gap:15px;min-width:0}
+.simple .compact>div,.simple .compact label{min-width:0}
+.simple .fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:12px}
+.simple input{padding:10px 12px}
+.choice{display:flex;gap:5px;margin-top:6px}
+.choice button{padding:10px 12px;flex:1;color:#374d47;border:1px solid #bdcbc6}
+.choice [aria-pressed=true]{background:var(--t);color:var(--a);border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.simple .entry{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}
+.simple .caption{font-size:14px;font-weight:600}
+.simple details{border:0;padding:0}
+.simple summary{cursor:pointer;color:var(--a);font-weight:600;font-size:15px}
+.simple details label{margin-top:12px}
+.simple .thin{font-size:14px;padding:6px 0}
+.simple .more{padding:14px 0;border-top:1px solid #dce5df}
+.simple h1{font-size:26px;margin:16px 0 8px}
+.simple .side{text-align:left}
+.simple .side button.mini{padding-left:0}
+.simple .primary{width:100%}
+@media(max-width:900px){.simple{gap:4%}.simple .choice button{padding:10px 6px}}
+@media(max-width:760px){.D main{max-width:510px;margin-top:12px}.simple{display:block}.simple .side{display:grid;grid-template-columns:72px 1fr;gap:15px;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #e4e9e7}.simple h1{font-size:19px;margin:0 0 5px}.simple .side small{font-size:13px}.simple .side button.mini{padding:2px 0}.simple .fields{gap:8px;grid-template-columns:1fr 1.15fr 1fr}.simple .entry{grid-template-columns:1fr;gap:10px}.simple .compact{gap:12px}.simple input{padding:10px 8px}.simple .fields label{font-size:13px}.simple h2{font-size:21px}}
+@media(max-width:760px){.simple .side{grid-template-columns:52px 1fr;padding-bottom:8px;margin-bottom:10px}.simple .compact{gap:9px}.simple .entry,.simple .fields{margin-top:8px}.simple .entry{gap:6px}.simple .choice button{padding:8px 4px}.simple .choice,.simple input{margin-top:3px}.simple .primary{padding:11px}}
+.dock{display:none}.viewport{height:100dvh}.simple .tabs{margin:0;background:#e8efeb;gap:0;padding:3px}.simple .tabs button{color:#155542;font-size:15px}.simple .tabs .chosen{background:var(--a);color:white}.member{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dae3df;text-align:left;gap:12px;padding:9px 0;font-size:14px}.member span{overflow-wrap:anywhere;color:#163830;font-size:16px}.member small{display:block;font-weight:400}.download{display:block;color:var(--a);margin-bottom:18px;font-weight:600}.preview{max-height:30vh;overflow:auto;overflow-wrap:anywhere;margin-bottom:14px}#report{margin:12px 0}.simple .more{padding:8px 0}.simple .tabs button:focus-visible{outline-offset:-2px}
+</style>
+<body><div class="viewport"><header><div class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path fill-rule="evenodd" d="M8 15C1 -3 35 -3 28 15Q37 25 27 34H9Q-1 25 8 15M13 13Q18 11 23 13C28 3 8 3 13 13"/><path stroke="white" stroke-width="3" d="m12 26 6-7 6 7"/></svg>Гиревой спорт</div><small>Прототип · Данные до перезагрузки</small></header><main></main></div><nav class="dock" aria-label="Варианты прототипа"></nav><dialog></dialog>
+<script src="registration-jszip.min.js"></script>
+<script>
+const art=`<svg viewBox="0 0 400 255" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe4a0"/><stop offset="1" stop-color="#ea8756"/></linearGradient><path id="pine" d="M0 0l-7 23h3l-9 20h5l-9 18H17L8 43h5L4 23h3Z"/></defs>
+<circle cx="238" cy="142" r="115" fill="url(#sun)"/>
+<path fill="#73ab90" d="M0 110L93 75 182 151 308 86 354 112 400 78V255H0"/>
+<path fill="#388373" d="M0 138L108 103 215 167 330 122 400 146V255H0"/>
+<path fill="#165c50" d="M0 146L170 201 400 125V255H0"/>
+<g fill="#092f2b">${Array.from({length:29},(_,i)=>`<use href="#pine" transform="translate(${i*15} ${115+60*Math.sin(i/9)+18*Math.cos(i*13)}) scale(${1.7+.5*Math.cos(i*13)})"/>`).join('')}
+<path d="M0 224L99 211 231 218 400 188V255H0Z"/>
+<path fill-rule="evenodd" stroke="#fdd895" stroke-width="3" d="M183 125C134 14 338 14 291 125Q334 172 288 221H185Q140 178 183 125M207 110Q235 99 266 110C293 50 180 50 207 110"/>
+<path d="M156 229L188 215H285L310 229"/></g>
+<text x="237" y="181" font-family="Georgia" font-size="54" text-anchor="middle" fill="#fbe1aa">X</text></svg>`
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
+const blank=()=>({last:'',first:'',sex:'',year:'',kg:'',team:'',entries:[{d:'Двоеборье',w:'24'}]})
+let single=[blank()],group=[blank()],g=false,step=0,mode='edit',contact='',method='Телефон',ok=false,saved=null
+const names={A:'По шагам',B:'Один экран',C:'По разделам',D:'Простая форма'},titles=['Спортсмен','Программа','Связь','Проверка'],people=()=>g?group:single
+let variant='D'
+
+const b=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
+
+
+const eventName='Турнир имени Фёдора Ушакова',date='17 октября 2026',city='Солигорск',due='До 15 октября, 20:00 · Минск',rules=b('Условия турнира ↗','rulesOpen()','mini')
+function modal(html){$('dialog').innerHTML=html+b('Закрыть','this.closest(\'dialog\').close()');$('dialog').showModal()}
+function rulesOpen(){modal(`<h2>Программа турнира</h2><p>${date} · ${city}, ул. К. Заслонова, 56</p><b>09:30–10:30</b> · Регистрация и взвешивание<br><b>10:40</b> · Открытие и начало соревнований<p></p>Двоеборье — толчок 5 минут и рывок 10 минут. Гири 24 или 32 кг.<p>Ветераны от 40 лет — рывок с гирей 16, 20 или 24 кг.</p><div class="box">Для примера взяли часть программы афиши. Срок подачи и изменения условный — 15 октября 2026, 20:00 по Минску. Заявка не заменяет взвешивание и допуск.</div>`)}
+const opts=(arr,v)=>arr.map(a=>`<option ${v===a?'selected':''} value="${esc(a)}">${esc(a)||'Выберите'}</option>`).join('')
+const full=p=>esc([p.last,p.first].join(' ').trim()||'Новый спортсмен')
+function category(p,e){let k=Number(p.kg.replace(',','.'));if(!k)return 'Вес не указан';if(e.d==='Рывок')return +p.year<=1986?'Ветераны '+(+p.year<=1986&&+p.year>0&&2026-p.year>=50?'50+':'40–49'):'От 40 лет';if(p.sex==='Ж')return k<60?'До 60 кг':'Свыше 60 кг';return e.w==='32'?'Абсолютная':k<75?'До 75 кг':k<90?'До 90 кг':'Свыше 90 кг'}
+function summary(){let ps=people();return `<div class="stack"><b>Спортсменов — ${ps.length} · Заявок на дисциплины — ${ps.reduce((a,p)=>a+p.entries.length,0)}</b>${ps.map(p=>`<div class="person"><strong>${full(p)}</strong><div>${[p.sex,p.year,p.kg&&p.kg+' кг',p.team||'Личное участие'].filter(Boolean).map(esc).join(' · ')}</div>${p.entries.map(e=>`<div>${esc(e.d)} · ${esc(e.w)} кг<br><small>${category(p,e)} · предварительно</small></div>`).join('')}</div>`).join('')}<div class="person">${esc(contact)||'Контакт не указан'}</div></div>`}
+function refresh(){if($('#summary')){$('#summary').innerHTML=summary();$('.part').innerHTML=program()}if($('.error'))$('.error').textContent='';ok=false}
+function person(p,i){return `<div class="${g?'person':''}">${g?`<div class="spread"><h3>Спортсмен ${i+1}</h3>${group.length>1?b('Убрать',`group.splice(${i},1);render(false)`,'mini'):''}</div>`:''}<div class="grid">${[['last','Фамилия','Иванов'],['first','Имя','Алексей'],['sex','Пол'],['year','Год рождения','1992'],['kg','Свой вес, кг','74,5'],['team','Команда','Личное участие']].map(([k,l,h])=>`<label>${l}${k==='sex'?`<select onchange="people()[${i}].sex=this.value;refresh()">${opts(['','М','Ж'],p.sex)}</select>`:`<input value="${esc(p[k])}" placeholder="${h}" ${k==='year'||k==='kg'?'inputmode="decimal"':''} oninput="people()[${i}].${k}=this.value;refresh()">`}</label>`).join('')}</div></div>`}
+function athletes(){return `<div class="tabs">${b('За себя','g=false;render(false)',!g?'chosen':'')}${b('За группу','g=true;render(false)',g?'chosen':'')}</div><div class="spread"><h3>${g?'Состав группы':'Данные спортсмена'}</h3>${b('Заполнить пример','demo()','mini soft')}</div><p class="muted">Укажите вес до взвешивания. Команду можно пропустить.</p>${g?b('Вставить из Excel','pasteOpen()','soft'):''}${people().map(person).join('')}${g?b('＋ Добавить спортсмена','group.push(blank());render(false)'):''}`}
+function demo(){let a={...blank(),last:'Ковалёв',first:'Иван',sex:'М',year:'1982',kg:'74,5',team:'Восход'};if(g)group=[a,{...blank(),last:'Савицкий',first:'Павел',year:'1996',kg:'85',sex:'М',team:'Восход'}];else single=[a];method='Telegram';contact='@demo_sport';render(false)}
+function pasteOpen(){modal(`<h2>Вставка из Excel</h2><p>Вставьте строки из шаблона без заголовков или шесть столбцов для ручного выбора программы.</p>Фамилия · Имя · Пол (М/Ж) · Год · Вес · Команда<textarea rows="6" id="paste"></textarea><div id="warn"></div>${b('Прочитать строки','pasteRows()','primary')}`)}
+function pasteRows(){let rows=$('#paste').value.trim().split(/\r?\n/).map(s=>s.split('\t').map(t=>t.trim()));if(rows.every(r=>r.length===7||r.length===8)){previewRows(rows.map((r,i)=>({n:i+1,r:[...r,'']})),$('#warn'));return}let bad=rows.findIndex(r=>r.length<5||r.length>6||!['М','Ж'].includes(r[2]));if(bad>=0){$('#warn').textContent='Строка '+(bad+1)+' — проверьте столбцы и пол.';return}if(group.length===1&&!group[0].last&&!group[0].first&&!group[0].kg&&!group[0].year&&!group[0].sex&&!group[0].team)group=[];for(let [last,first,sex,year,kg,team=''] of rows)group.push({...blank(),last,first,sex,year,kg,team});$('dialog').close();render(false)}
+function program(){return '<h3>Дисциплины и вес гирь</h3><p class="muted">Для второго веса добавьте ещё одну строку. Категории предварительные.</p>'+people().map((p,i)=>`<div class="person"><b>${full(p)}</b>${p.entries.map((e,j)=>`<div class="line"><label>Дисциплина<select onchange="Object.assign(people()[${i}].entries[${j}],{d:this.value,w:'24'});render(false)">${opts(['Двоеборье','Рывок'],e.d)}</select></label><label>Гири, кг<select onchange="people()[${i}].entries[${j}].w=this.value;render(false)">${opts(e.d==='Рывок'?['16','20','24']:['24','32'],e.w)}</select></label><small>${category(p,e)}</small>${p.entries.length>1?b('×',`people()[${i}].entries.splice(${j},1);render(false)`):''}</div>`).join('')}${b('＋ Добавить строку',`people()[${i}].entries.push({d:'Рывок',w:'16'});render(false)`,'mini')}</div>`).join('')}
+function connection(){return `<h3>Контакт ${g?'представителя':'спортсмена'}</h3><p class="muted">Организатор свяжется с вами, если понадобится уточнить заявку.</p><div class="grid"><label>Способ связи<select onchange="method=this.value;contact='';render(false)">${opts(['Телефон','Email','Telegram'],method)}</select></label><label>${method}<input placeholder="${{'Телефон':'+375 29 000 00 00',Email:'name@example.org',Telegram:'@username'}[method]}" value="${esc(contact)}" oninput="contact=this.value;refresh()"></label></div>`}
+const error='<div class="error" role="alert"></div>'
+function review(){return `<h3>Проверьте заявку</h3><div class="box">${summary()}</div><label class="check"><input type="checkbox" onchange="ok=this.checked" ${ok?'checked':''}>Подтверждаю правильность данных${g?' и право подать заявку за группу':''}. Данные нужны организатору для регистрации и связи.</label><small>Демо. Отправка и уведомления имитируются.</small>`}
+function result(){return `<div class="box"><h2>Заявка № 1042</h2><p>${mode==='cancel'?'Отменена':'Отправлена · Ожидает проверки организатором'}</p></div>${mode==='cancel'?b('Новая заявка','resetForm()','primary'):`<h3>Сохраните секретную ссылку</h3><p>Любой, у кого есть ссылка, сможет изменить или отменить заявку до 15 октября, 20:00 по Минску.</p><div class="box">Демо-ссылка · № 1042 ${b('Открыть заявку','manage()','mini')}</div>${summary()}<div class="row wrap foot">${b('Изменить','manage()','primary')}${b('Отменить заявку','cancelOpen()')}</div>`}`}
+function manage(){step=0;mode='edit';ok=false;render()}
+function cancelOpen(){modal('<h2>Отменить всю заявку?</h2><p>Все строки получат статус «Отменена».</p>'+b('Да, отменить','cancelAll()','primary'))}
+function cancelAll(){$('dialog').close();mode='cancel';render()}
+function resetForm(){editing=0;single=[blank()];group=[blank()];g=false;contact='';method='Телефон';saved=null;manage()}
+function go(n){if(mode==='review'&&['B','D'].includes(variant)&&n===2)n=0;mode='edit';step=n;render()}
+function next(n){
+let msg='',bad=0
+for(let [i,p] of people().entries()){
+let why=!p.last.trim()||!p.first.trim()||!p.sex?'Укажите фамилию, имя и пол.':!/^\d{4}$/.test(p.year)||+p.year<1900||+p.year>2008?'Для этого примера нужен год рождения с 1900 по 2008.':!/^\d+([.,]\d+)?$/.test(p.kg)||!(+p.kg.replace(',','.')>0)?'Укажите вес в кг, например 74,5.':''
+if(why){if(g){editing=i;render(false)}msg='Спортсмен '+(i+1)+'. '+why;break}}
+if(!msg&&n>1){bad=1;for(let p of people()){if(p.entries.some(e=>e.d==='Рывок')&&+p.year>1986)msg=p.last+' — отдельный рывок в примере доступен с 40 лет.';if(new Set(p.entries.map(e=>e.d+e.w)).size<p.entries.length)msg=p.last+' — уберите повтор дисциплины с тем же весом.';if(msg){if(g){editing=group.indexOf(p);render(false)}break}}}
+if(!msg&&n>2){bad=2;if(!(method==='Email'?/^[^\s@]+@[^\s@]+\.\S+$/.test(contact):method==='Telegram'?/^@?\w{5,32}$/.test(contact):/^\+?\d{7,15}$/.test(contact.replace(/[ ()-]/g,''))))msg='Проверьте контакт для связи.'}
+if(!msg&&n===4&&!ok){bad=3;msg='Подтвердите данные перед отправкой.'}
+if(msg){if(bad!==step)go(bad);$('.error').textContent=msg;$('.error').scrollIntoView({block:'center'});return}
+if(n===4){mode='sent';saved=structuredClone({single,group,g,contact,method})}else{step=n;mode=n===3?'review':'edit'}render()}
+function rollback(){({single,group,g,contact,method}=structuredClone(saved));mode='sent';render()}
+function footer(){return error+`<div class="spread foot">${step?b('← Назад',`go(${step-1})`):'<small>Без входа в аккаунт</small>'}${b(step===3?('Подтвердить отправку'):'Далее →',`next(${step+1})`,'primary')}</div>`}
+const done=()=>['sent','cancel'].includes(mode),head=()=>`<div class="spread"><h2>Онлайн-заявка</h2>${saved?b('Вернуться без изменений','rollback()','mini'):'<span class="badge">Черновик</span>'}</div>`
+const parts=[athletes,program,connection,review]
+function steps(){return titles.map((t,i)=>b(`<i>${i+1}</i>${i===0&&g?'Группа':t}`,i<step?`go(${i})`:`next(${i})`,i===step?'active':'')).join('<span></span>')}
+function splitName(i,value){
+ const p=people()[i]
+ const [last,...rest]=value.trim().split(/\s+/)
+ p.last=last
+ p.first=rest.join(' ')
+ refresh()
+}
+function identify(value){
+ contact=value.trim()
+ method=contact.indexOf('@')>0?'Email':/^[+\d ()-]+$/.test(contact)?'Телефон':'Telegram'
+ refresh()
+}
+function choice(title,values,current,action){
+ return `<div role="group" aria-label="${title}"><div class="caption">${title}</div><div class="choice">${values.map(v=>`<button aria-pressed="${v===current}" onclick="${action(v)};refresh();render(false)">${v}</button>`).join('')}</div></div>`
+}
+function simplePerson(p,i){
+ const ref='people()['+i+']'
+ const entries=p.entries.map((e,j)=>{
+ const row=ref+'.entries['+j+']'
+ return `<div class="entry">
+ ${choice('Дисциплина',['Двоеборье','Рывок'],e.d,v=>`Object.assign(${row},{d:'${v}',w:'24'})`)}
+ ${choice('Вес гири, кг',e.d==='Рывок'?['16','20','24']:['24','32'],e.w,v=>`${row}.w='${v}'`)}
+ </div>${p.entries.length>1?b('Убрать выступление',`${ref}.entries.splice(${j},1);render(false)`,'thin'):''}`
+ }).join('')
+ return `<div class="${g?'more':''}">
+ ${g?`<div class="spread"><b>Спортсмен ${i+1}</b>${group.length>1?b('Убрать',`group.splice(${i},1);editing=-1;render(false)`,'mini'):''}</div>`:''}
+ <label>Фамилия и имя<input autocomplete="off" placeholder="Ковалёв Иван" value="${esc((p.last+' '+p.first).trim())}" oninput="splitName(${i},this.value)"></label>
+ <div class="fields">
+ ${choice('Пол',['М','Ж'],p.sex,v=>`${ref}.sex='${v}'`)}
+ <label>Год рождения<input inputmode="numeric" maxlength="4" placeholder="1982" value="${esc(p.year)}" oninput="${ref}.year=this.value;refresh()"></label>
+ <label>Свой вес, кг<input inputmode="decimal" placeholder="74,5" value="${esc(p.kg)}" oninput="${ref}.kg=this.value;refresh()"></label>
+ </div>${entries}
+ ${b('＋ Ещё одно выступление',`${ref}.entries.push({d:'Рывок',w:'16'});render(false)`,'thin')}
+ </div>`
+}
+let editing=0,pending=null
+function roster(){
+ return group.map((p,i)=>i===editing?simplePerson(p,i):
+ `<button class="member" onclick="editing=${i};render(false)"><span>${full(p)}<small>${p.entries.map(e=>esc(e.d)+' '+esc(e.w)+' кг').join(', ')}</small></span>Изменить</button>`).join('')
+}
+function excelOpen(){
+ modal(`<h2>Состав из Excel</h2><p>Заполните лист «Заявка» с 7-й строки. На втором листе есть примеры.</p>
+ <a class="download" download="Заявка Ушакова.xlsx" href="registration-template.xlsx">Скачать шаблон с примерами (.xlsx)</a>
+ <input type="file" accept=".xlsx" id="workbook" hidden style="display:none" onchange="readBook(this.files[0])">
+ ${b('Загрузить заполненный файл',"document.getElementById('workbook').click()",'primary')}
+ <div id="report" role="status"></div>
+ ${b('Вставить из буфера','pasteOpen()','mini')}`)
+}
+async function readBook(file){
+ if(!file)return
+ const report=$('#report')
+ $('#workbook').value=''
+ pending=null
+ report.textContent='Читаем файл…'
+ try{
+ if(file.size>5000000)throw Error()
+ const zip=await JSZip.loadAsync(file)
+ const xml=async path=>{
+ const data=await zip.file(path).async('string')
+ if(data.length>10000000||data.includes('<!DOCTYPE'))throw Error()
+ const doc=new DOMParser().parseFromString(data,'application/xml')
+ if(doc.querySelector('parsererror'))throw Error()
+ return doc}
+ const all=(doc,name)=>Array.from(doc.getElementsByTagNameNS('*',name))
+ const book=await xml('xl/workbook.xml')
+ const sheet=all(book,'sheet').find(x=>x.getAttribute('name')==='Заявка')
+ const id=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')
+ const rel=all(await xml('xl/_rels/workbook.xml.rels'),'Relationship').find(x=>x.getAttribute('Id')===id)
+ const data=await xml('xl/'+rel.getAttribute('Target').replace(/^\/?xl\//,''))
+ const strings=zip.file('xl/sharedStrings.xml')?all(await xml('xl/sharedStrings.xml'),'si').map(x=>x.textContent):[]
+ const values=all(data,'row').map(row=>{
+ const r=Array(8).fill('')
+ for(const c of all(row,'c')){
+ const col=c.getAttribute('r').charCodeAt(0)-66
+ if(col<0||col>7||!/^([B-I])\d+$/.test(c.getAttribute('r')))continue
+ const v=all(c,'v')[0]?.textContent||''
+ r[col]=(all(c,'f').length?'':c.getAttribute('t')==='s'?strings[v]:c.getAttribute('t')==='inlineStr'?c.textContent:v).trim()
+ }
+ return {n:+row.getAttribute('r'),r}})
+ if(values.find(x=>x.n===6)?.r.join('|')!=='Фамилия|Имя|Пол|Год рождения|Свой вес, кг|Дисциплина|Вес гири, кг|Команда')throw Error()
+ if(report.isConnected)previewRows(values.filter(x=>x.n>6&&x.r.some(Boolean)),report)
+ }catch{report.textContent='Не удалось прочитать шаблон. Проверьте название листа «Заявка», заголовки и формат XLSX.'}
+}
+function previewRows(rows,report){
+ const nextGroup=structuredClone(group).filter(p=>JSON.stringify(p)!==JSON.stringify(blank()))
+ let added=0,skipped=0
+ const lines=[]
+ const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ')
+ for(const {n,r} of rows){
+ const [last,first,s,y,k,disc,w,team]=r,sex=s.toUpperCase(),kg=k.replace(',','.')
+ const d=['Двоеборье','Рывок'].find(v=>norm(v)===norm(disc))
+ const found=nextGroup.find(p=>norm(p.last)===norm(last)&&norm(p.first)===norm(first)&&p.year===y)
+ let reason=!last?'B — укажите фамилию':!first?'C — укажите имя':!['М','Ж'].includes(sex)?'D — выберите М или Ж':
+ !/^\d{4}$/.test(y)||+y<1900||+y>2008?'E — проверьте год рождения':
+ !/^\d+(\.\d+)?$/.test(kg)||+kg<=0?'F — укажите вес числом':
+ !d?'G — выберите двоеборье или рывок':d==='Рывок'&&+y>1986?'G — рывок доступен с 40 лет':
+ !(d==='Рывок'?['16','20','24']:['24','32']).includes(w)?'H — допустимы '+(d==='Рывок'?'16, 20 или 24 кг':'24 или 32 кг'):
+ found&&(found.sex!==sex||+found.kg.replace(',','.')!==+kg||norm(found.team)!==norm(team))?'Сверьте пол, вес и команду с предыдущей записью':''
+ if(reason){lines.push('<div class="error">Строка '+n+', '+reason+'</div>');continue}
+ if(found?.entries.some(e=>e.d===d&&e.w===w)){skipped++;continue}
+ if(found)found.entries.push({d,w})
+ else nextGroup.push({last,first,sex,year:y,kg,team,entries:[{d,w}]})
+ added++
+ lines.push('<div>'+n+'. '+esc(last+' '+first)+' · '+d+' '+w+' кг</div>')
+ }
+ pending=nextGroup
+ report.innerHTML=rows.length?`<p>Новых строк — ${added}. Повторов — ${skipped}. Ошибок — ${rows.length-added-skipped}.</p><div class="preview">${lines.join('')}</div>${added?b('Добавить в черновик','applyRows()','primary'):''}`:'Лист «Заявка» пуст. Заполните его с 7-й строки.'
+}
+function applyRows(){group=pending;pending=null;editing=-1;$('dialog').close();render(false)}
+
+function VariantD(){
+ const extras=people().map((p,i)=>`<label>Команда${g?' · '+full(p):''}<input placeholder="Личное участие" value="${esc(p.team)}" oninput="people()[${i}].team=this.value;refresh()"></label>`).join('')
+ const body=done()?result():step===3?review()+footer():`
+ ${saved?b('Вернуться без изменений','rollback()','mini'):`<div class="tabs">${b('За себя','g=false;step=0;render()',!g?'chosen':'')}${b('За группу','g=true;step=0;render()',g?'chosen':'')}</div>`}
+ ${g?`<div class="spread"><h3>Состав группы</h3>${b('Загрузить из Excel','excelOpen()','soft')}</div>`:''}
+ ${g?roster():simplePerson(single[0],0)}
+ ${g?b('＋ Добавить спортсмена','editing=group.length;group.push(blank());render(false);document.querySelector(".more input")?.focus()'.replaceAll('"',"'"),'soft'):''}
+ <label>${g?'Контакт представителя':'Телефон, Telegram или почта'}<input value="${esc(contact)}" placeholder="@username" oninput="identify(this.value)"></label>
+ <details ${$('.simple details')?.open?'open':''}><summary>Дополнительные сведения</summary>${extras}</details>
+ ${error}
+ ${b(saved?'Отправить изменения':'Отправить заявку','next(3)','primary')}
+ <div class="spread"><small>До 15 октября, 20:00 по Минску</small>${b('Заполнить пример','demo()','mini')}</div>`
+ return `<div class="simple"><div class="side"><button class="flyer" aria-label="Программа турнира" onclick="rulesOpen()"><span>${art}</span></button><div><h1>${eventName}</h1><small>${date} · ${city}</small><br>${rules}</div></div><section class="compact">${body}</section></div>`
+}
+function VariantA(){return `<div class="layout"><aside class="poster"><section><div class="tag">X открытый турнир</div><h1>Турнир имени<br>Фёдора Ушакова</h1><div class="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>${date}</div><div class="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22Q-3 7 12 2Q27 7 12 22Z"/><circle cx="12" cy="10" r="2"/></svg>${city} · ФОК</div>${rules}</section>${art}</aside><div class="panel">${done()?result():head()+'<p class="muted">Подача и изменения до 15 октября, 20:00 по Минску</p><div class="steps">'+steps()+'</div>'+parts[step]()+footer()}</div></div>`}
+function VariantB(){return `<div class="spread"><h1>${eventName}</h1>${rules}</div><p>${date} · ${city} · Приём заявок до 15 октября, 20:00 по Минску</p>${done()||step===3?'<div class="panel" style="max-width:740px;margin:auto">'+(done()?result():review()+footer())+'</div>':`<div class="layout"><div class="panel">${head()}${athletes()}<div class="part">${program()}</div><div class="part">${connection()}</div></div><aside><h3>Ваша заявка</h3><div class="box" id="summary">${summary()}</div>${error}${b('Проверить заявку →','next(3)','primary')}<p class="muted">Без входа в аккаунт</p></aside></div>`}`}
+function VariantC(){return `<div class="ticket"><div class="tag">${city} · ${date}</div><h1>${eventName}</h1><small>Заявки до 15 октября, 20:00 по Минску</small> ${rules}</div>${done()?'<div class="panel">'+result()+'</div>':head()+['Кто выступает','Дисциплины и гири','Как с вами связаться','Проверка и отправка'].map((t,i)=>b(`<span class="num">${i+1}</span><span>${t}${step===i?'':`<small>${[g?'Группа · '+people().length:full(single[0]),people().flatMap(p=>p.entries).length+' стр.',esc(contact)||'Один контакт','Сводка заявки'][i]}</small>`}</span><span>${step===i?'−':'+'}</span>`,i<=step?`go(${i})`:`next(${i})`,'section '+(step===i?'active':''))+(step===i?'<div class="panel">'+parts[i]()+footer()+'</div>':'')).join('')}`}
+function render(top=true){document.body.className='D';$('main').innerHTML=VariantD();if(top)$('.viewport').scrollTo(0,0)}
+render()
+</script></body></html>

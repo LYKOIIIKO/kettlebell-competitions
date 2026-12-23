@@ -138,7 +138,8 @@ dialog tbody tr{cursor:default}
 </div></header>
 <main>
   <div class="row title">
-    <div><h1>Регистрация и взвешивание</h1></div>
+    <div><div><h1>Регистрация и взвешивание</h1>
+      <small>Проверка работы секретаря с клавиатуры</small></div></div>
     <div class="top-actions">
       <button id="guide">Сценарии</button>
       <button id="groups">Объединение категорий</button>
@@ -201,6 +202,8 @@ const labels = {expected: 'Ожидается', arrived: 'На взвешива�
 const kg = value => value == null ? '—' : (value / 10).toFixed(1).replace('.', ',')
 const mass = value => value == null ? '—' : kg(value) + ' кг'
 const categoryKey = (sex, discipline, bell, title) => [sex, discipline, bell, title].join('|')
+const entryCategoryKey = (event, athlete, entry, weight) =>
+  categoryKey(athlete.sex, entry.discipline, entry.bell, category(event, athlete, entry, weight))
 
 function makeEntry(discipline, bell, draw) {
   const exercises = discipline === 'Двоеборье' ? ['Толчок', 'Рывок'] : [discipline]
@@ -244,6 +247,58 @@ function seed(event) {
     decisions: []
   }
 }
+
+function confirmedMeasurements(athlete, weight, operation) {
+  const previous = actual(athlete)
+  if (operation === 'correction') {
+    return athlete.measurements.map(item => item === previous ? {
+      ...item, weight, corrections: [...item.corrections, {from: item.weight, to: weight}]
+    } : item)
+  }
+  if (operation === 'repeat') {
+    return athlete.measurements.map(item => item.confirmed ? item : {...item, confirmed: true})
+  }
+  return [...athlete.measurements, {weight, confirmed: true, corrections: []}]
+}
+
+function revisedEntry(entry, discipline, bell, draw, flow) {
+  const revised = makeEntry(discipline, bell, entry?.starts[0].draw ?? draw)
+  if (entry?.discipline === discipline) revised.starts = entry.starts
+  if (!entry && flow) revised.starts = revised.starts.map((start, index) => ({...start, flow: flow + index}))
+  return revised
+}
+
+function categoryCounts(event, athletes) {
+  const result = new Map()
+  for (const [sex, disciplines] of Object.entries(programs[event])) {
+    for (const [discipline, bells] of Object.entries(disciplines)) {
+      for (const [bell, limits] of Object.entries(bells)) {
+        const titles = limits.length ? [...limits.map(limit => `до ${limit} кг`), `${limits.at(-1)}+ кг`] : ['Абсолютная']
+        for (const title of titles) {
+          result.set(categoryKey(sex, discipline, bell, title), {
+            forecast: new Set(), arrived: new Set(), weighed: new Set(), admitted: new Set(), members: []
+          })
+        }
+      }
+    }
+  }
+  for (const athlete of athletes) {
+    const measured = actual(athlete)
+    for (const entry of athlete.entries) {
+      if (athlete.declared != null) result.get(entryCategoryKey(event, athlete, entry, athlete.declared)).forecast.add(athlete.id)
+      const weight = measured?.weight ?? athlete.declared
+      if (!athlete.arrived || weight == null) continue
+      const bucket = result.get(entryCategoryKey(event, athlete, entry, weight))
+      bucket.arrived.add(athlete.id)
+      if (!measured) continue
+      bucket.weighed.add(athlete.id)
+      bucket.admitted.add(athlete.id)
+      bucket.members.push({athlete, entry})
+    }
+  }
+  return result
+}
+
 </script>
 <script>
 const $ = selector => document.querySelector(selector)
@@ -261,7 +316,7 @@ const data = () => cases[event.value]
 const current = () => data().athletes.find(athlete => athlete.id === selected)
 const entryName = entry => `${entry.discipline} · ${entry.bell} кг`
 const cat = (athlete, entry, weight) => category(event.value, athlete, entry, weight)
-const keyFor = (athlete, entry, weight) => categoryKey(athlete.sex, entry.discipline, entry.bell, cat(athlete, entry, weight))
+const keyFor = (athlete, entry, weight) => entryCategoryKey(event.value, athlete, entry, weight)
 const startName = start => `${start.exercise}, поток ${start.flow}, помост ${start.platform}, жребий №${start.draw}${start.performed ? ' · выступил' : ''}`
 const notify = message => { $('#notice').textContent = message }
 const formatTime = time => new Date(time).toLocaleTimeString('ru', {hour: '2-digit', minute: '2-digit', second: '2-digit'})
@@ -417,14 +472,7 @@ function previewWeight(athlete, weight, operation) {
     <p>Потоки, помосты и жребий сохранятся. Выполненные выступления останутся в протоколе, а их зачёты потребуют проверки.</p>
     <form>${actions(titles[operation])}</form>`, true)
   dialogForm(() => {
-    if (operation === 'correction') {
-      previous.corrections.push({from: previous.weight, to: weight})
-      previous.weight = weight
-    } else if (operation === 'repeat') {
-      athlete.measurements.find(item => !item.confirmed).confirmed = true
-    } else {
-      athlete.measurements.push({weight, confirmed: true, corrections: []})
-    }
+    athlete.measurements = confirmedMeasurements(athlete, weight, operation)
     athlete.entries.forEach(entry => {
       if (entry.starts.some(start => start.performed)) entry.review = true
     })
@@ -473,6 +521,8 @@ function editEntry(athlete, index) {
       <label>Команда <input name="team" placeholder="Необязательно" maxlength="40"></label>` : `<p>${escape(athlete.name)}</p>`}
     <label>Дисциплина<select name="discipline" ${adding ? '' : 'data-focus'}></select></label>
     <label>Вес гири, кг<select name="bell"></select></label>
+    ${adding && data().merged?.started ? `<label>Будущий поток<select name="flow">
+      <option value="2">Поток 2</option><option value="3">Поток 3</option></select></label>` : ''}
     <p class="category" role="status"></p>${actions(adding ? 'Добавить и взвесить' : 'Сохранить заявку')}</form>`)
   const form = dialog.querySelector('form')
   const fields = form.elements
@@ -503,8 +553,7 @@ function editEntry(athlete, index) {
   if (adding) fields.sex.onchange = disciplines
   disciplines()
   dialogForm(() => {
-    const newEntry = makeEntry(fields.discipline.value, Number(fields.bell.value), entry?.starts[0].draw ?? nextDraw())
-    if (entry && entry.discipline === newEntry.discipline) newEntry.starts = entry.starts
+    const newEntry = revisedEntry(entry, fields.discipline.value, Number(fields.bell.value), nextDraw(), Number(fields.flow?.value))
     if (adding) {
       selected = Math.max(...data().athletes.map(person => person.id)) + 1
       data().athletes.push({
@@ -541,36 +590,7 @@ const groupLabel = key => {
   return `${sex} · ${discipline} · ${bell} кг · ${title}`
 }
 
-function categories() {
-  const result = new Map()
-  for (const [sex, disciplines] of Object.entries(programs[event.value])) {
-    for (const [discipline, bells] of Object.entries(disciplines)) {
-      for (const [bell, limits] of Object.entries(bells)) {
-        const titles = limits.length ? [...limits.map(limit => `до ${limit} кг`), `${limits.at(-1)}+ кг`] : ['Абсолютная']
-        for (const title of titles) {
-          result.set(categoryKey(sex, discipline, bell, title), {
-            forecast: new Set(), arrived: new Set(), weighed: new Set(), admitted: new Set(), members: []
-          })
-        }
-      }
-    }
-  }
-  for (const athlete of data().athletes) {
-    const measured = actual(athlete)
-    for (const entry of athlete.entries) {
-      if (athlete.declared != null) result.get(keyFor(athlete, entry, athlete.declared)).forecast.add(athlete.id)
-      const weight = measured?.weight ?? athlete.declared
-      if (!athlete.arrived || weight == null) continue
-      const bucket = result.get(keyFor(athlete, entry, weight))
-      bucket.arrived.add(athlete.id)
-      if (!measured) continue
-      bucket.weighed.add(athlete.id)
-      bucket.admitted.add(athlete.id)
-      bucket.members.push({athlete, entry})
-    }
-  }
-  return result
-}
+const categories = () => categoryCounts(event.value, data().athletes)
 
 function groupChoiceNeeded() {
   const group = data().merged
@@ -722,17 +742,40 @@ function resolveGroup(operation, stats) {
   })
 }
 
-$('#guide').onclick = () => modal('Сценарии для проверки', `<ul>
-  <li><strong>С клавиатуры.</strong> Нажмите <kbd>/</kbd>, введите «Белов» и выберите строку стрелками и <kbd>Enter</kbd>.
-    Карточка покажет год рождения, команду и номер спортсмена. Для Артёма сначала подтвердите явку.</li>
-  <li><strong>Ошибка ввода.</strong> В примере «Рождественский рывок» взвесьте Андрея Белова на 87 кг.
-    Введите 78 кг. Перед подтверждением сверьте обе заявки и старты. В истории останется одно измерение с исправлением.</li>
-  <li><strong>Повторное взвешивание.</strong> Запишите новое показание и проверьте, какой вес действует до подтверждения судьёй.</li>
-  <li><strong>Смена заявки.</strong> В примере «Турнир Ушакова» измените рывок 24 кг на двоеборье 32 кг.</li>
-  <li><strong>Объединение.</strong> После перезагрузки до взвешивания Белова объедините две группы на 24 кг.
-    Добавьте мужчину 1990 года рождения без заявки на 24 кг и взвесьте на 76 кг. Проверьте решение судей.
-    Для сравнения повторите сценарий с первым выступлением до позднего допуска. До выступления отдельно проверьте отмену с причиной.</li>
-</ul>`, true)
+$('#guide').onclick = () => {
+  modal('Сценарии для проверки', `
+    <details open><summary>Поиск и явка</summary><ol>
+      <li>Найдите «Белов» и выберите Артёма стрелками и <kbd>Enter</kbd>.</li>
+      <li>Сверьте год рождения, команду и номер. Подтвердите явку.</li>
+    </ol><button data-scenario="search">Перейти к поиску</button></details>
+    <details><summary>Ошибка ввода и повторное взвешивание</summary><ol>
+      <li>Подтвердите 87 кг у Андрея Белова. Затем введите 78 кг.</li>
+      <li>Сверьте обе заявки и старты. Подтвердите исправление и откройте историю.</li>
+      <li>Запишите новое показание. Сверьте действующий вес до и после подтверждения судьёй.</li>
+    </ol><button data-scenario="weight">Открыть карточку Андрея</button></details>
+    <details><summary>Смена заявки</summary><ol>
+      <li>На примере турнира Ушакова откройте заявку Андрея Белова.</li>
+      <li>Измените рывок 24 кг на двоеборье 32 кг.</li>
+    </ol><button data-scenario="entry">Открыть заявку Андрея</button></details>
+    <details><summary>Объединение, поздний допуск и отмена</summary><ol>
+      <li>На исходных данных объедините две группы на 24 кг до взвешивания Белова.</li>
+      <li>Добавьте мужчину 1990 года рождения без заявки на 24 кг. Подтвердите 76 кг.</li>
+      <li>Проверьте решение судей. До первого выступления отдельно проверьте отмену с причиной.</li>
+      <li>Перезагрузите страницу и повторите сценарий с первым выступлением до позднего допуска.</li>
+    </ol><button data-scenario="groups">Открыть категории</button></details>`, true)
+  dialog.querySelectorAll('[data-scenario]').forEach(button => {
+    button.onclick = () => {
+      const scenario = button.dataset.scenario
+      event.value = scenario === 'entry' ? 'ushakov' : 'christmas'
+      event.onchange()
+      if (scenario === 'groups') return groupsPanel()
+      if (scenario === 'entry') return editEntry(current(), 0)
+      dialog.close()
+      if (scenario === 'search') $('#search').focus()
+      else focusCard()
+    }
+  })
+}
 
 $('#add').onclick = () => editEntry()
 $('#groups').onclick = groupsPanel

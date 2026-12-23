@@ -145,6 +145,7 @@ function preview(){
   return `<nav class="tabs">${Object.entries(sections).map(([key,title])=>
     `<button class="${key===page?'primary':''}" data-page="${key}">${title}</button>`).join('')}</nav>
     <article><h2>${sections[page]}</h2><p>${info[page]}</p>
+    ${page==='registration'?`<p><a href="registration-prototype.html?${new URLSearchParams({example:current.day==='2026-10-17'?'ushakov':'christmas',day:new URLSearchParams(location.search).get('day')??today})}">Открыть учебный прототип регистрации →</a></p>`:''}
     <p class="muted">Предпросмотр раздела · Этап меняет секретарь на рабочем столе.</p></article>`
 }
 function render(){

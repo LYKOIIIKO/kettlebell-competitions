@@ -29,7 +29,7 @@ Read the signed regulations, issue and owner decisions. Verify the facts shared 
 ### Short edition and forwarding caption
 
 - **What, when and where.** Show the tournament name, sport, date, city, venue, full address and start times. If weigh-in and opening start at different times, label both. If they start together, show the shared time and both labels.
-- **Forward with the signed regulations.** Attach `regulations.pdf` to the message with the short image. When applicable, put the confirmed Viber contact and application deadline in the message caption. Confirm that the contact accepts applications through Viber before naming that channel.
+- **Forward with the signed regulations.** Attach `regulations.pdf` to the message with the short image. When applicable, put the confirmed Viber contact and application deadline in the message caption.
 
 ### Full edition
 
@@ -56,7 +56,7 @@ Leave calculation formulas, individual standings, category mergers and detailed 
 
 ## Export and verify
 
-Use the tournament's documented build (#75). Edit the shared data in `poster-source/content.json` and run `poster-source/generate.py` to build both editions. Render each PNG from its own PDF with the pinned PDFium renderer at 300 dpi. Keep drafts separate. After approval and both kinds of checks, archive all four exports together.
+Edit the shared data in `poster-source/content.json` and run `poster-source/generate.py` to build both editions. Use the [Christmas Snatch build](../tournaments/2027/01.%20christmas-snatch/poster-source/README.md) as an example for new tournaments. Render each PNG from its own PDF with the pinned PDFium renderer at 300 dpi. Keep drafts separate. After approval and both kinds of checks, archive all four exports together.
 
 For an existing PDF alone, render its PNG directly and report any missing sources needed for edits. The approved #67 release in the archive has a full edition only.
 

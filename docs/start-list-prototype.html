@@ -22,11 +22,10 @@ button, input, select { font: inherit; border: 1px solid #a8b8ae; border-radius:
 button { cursor: pointer; font-weight: 600 }
 button:hover:not(:disabled) { background: #e3ede5 }
 button:disabled { cursor: default; opacity: .55 }
-button.primary, button[aria-pressed=true] { background: #17604d; border-color: #17604d; color: white }
-button.primary:hover:not(:disabled), button[aria-pressed=true]:hover { background: #114637 }
+button.primary { background: #17604d; border-color: #17604d; color: white }
+button.primary:hover:not(:disabled) { background: #114637 }
 :focus-visible { outline: 3px solid #b57714; outline-offset: 2px }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-nav { margin: 16px 0 }
 .panel, .flow-card { background: white; border: 1px solid #d4ded6; border-radius: 10px; padding: 16px }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 16px; align-items: start }
 .stack { display: grid; gap: 12px }
@@ -82,15 +81,15 @@ dialog [role=alert] { color: #8d3022 }
 <header><div class="bar"><strong>Рабочий стол секретаря</strong><a id="home" href="home-prototype.html">← На рабочий стол</a></div></header>
 <main>
   <div id="heading">
+    <button id="to-flows" data-view="schedule" hidden>← К потокам</button>
     <div class="row">
-      <div><h1>Стартовые списки</h1><p class="muted">Прототип №41 · Вымышленные данные · Изменения сбрасываются при перезагрузке</p></div>
-      <label>Учебный турнир <select id="example"><option value="ushakov">Турнир Ушакова</option><option value="christmas">Рождественский рывок</option></select></label>
+      <div><h1 id="page-title" tabindex="-1">Стартовые списки</h1><p class="muted">Прототип №41 · Вымышленные данные · Изменения сбрасываются при перезагрузке</p></div>
+      <div class="actions">
+        <label>Учебный турнир <select id="example"><option value="ushakov">Турнир Ушакова</option><option value="christmas">Рождественский рывок</option></select></label>
+        <button id="to-print" class="primary" data-view="print" data-scope="all">К печати</button>
+      </div>
     </div>
     <p class="muted">Видно ли, как перенос влияет на помосты, расписание и выданные листы?</p>
-    <nav class="actions" aria-label="Разделы стартового списка">
-      <button data-view="schedule" aria-pressed="true">Потоки и помосты</button>
-      <button data-view="print" aria-pressed="false">Печать и экспорт</button>
-    </nav>
     <section id="guide" class="panel" aria-label="Шаги проверки" hidden></section>
     <div id="status" class="status" role="status"></div>
   </div>
@@ -113,7 +112,7 @@ dialog [role=alert] { color: #8d3022 }
       <section class="panel">
         <h2>Изменения для объявления</h2>
         <div id="changes"></div>
-        <button data-view="print" data-scope="pending">Проверить перед печатью</button>
+        <button id="reprint-changed" data-view="print" data-scope="changed" hidden>Перепечатать изменённые</button>
       </section>
       <section class="panel">
         <h2>Проверка прототипа</h2>
@@ -625,6 +624,7 @@ function renderSchedule(flows) {
   $('changes').innerHTML = news.size ? '<ul class="news">' + [...news].map(line => '<li>' + safe(line) + '</li>').join('') +
     '</ul>' : '<p class="muted">' + (Object.keys(state.issued).length ?
       'Все потоки соответствуют выданному списку.' : 'Список ещё не выдавали.') + '</p>'
+  $('reprint-changed').hidden = !flows.some(flow => flow.pending && state.issued[flow.num])
 }
 
 function paperBlock(flow, columns, judge, showTeam) {
@@ -698,10 +698,11 @@ function fitPaper() {
 function render() {
   eventLinks()
   const print = view === 'print'
+  $('page-title').textContent = print ? 'Предпросмотр стартового списка' : 'Стартовые списки'
+  $('to-flows').hidden = !print
+  $('to-print').hidden = print
   $('schedule').hidden = print
   $('print-wrap').hidden = !print
-  document.querySelectorAll('nav [data-view]').forEach(button =>
-    button.setAttribute('aria-pressed', button.dataset.view === view))
   const flows = printState(state, schedule(state))
   if (print) renderPaper(flows)
   else renderSchedule(flows)
@@ -779,6 +780,8 @@ document.addEventListener('click', event => {
     view = button.dataset.view
     if (button.dataset.scope) $('scope').value = button.dataset.scope
     render()
+    $('page-title').focus({ preventScroll: true })
+    window.scrollTo(0, 0)
     return
   }
   const num = Number(button.dataset.flow)

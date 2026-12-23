@@ -1,18 +1,19 @@
-"""Build the Christmas Snatch poster. Coordinates use points from the top left."""
+"""Build both Christmas Snatch poster editions. Coordinates use points from the top left."""
 
 import argparse
 import json
 import os
-import subprocess
 from math import cos, pi, sin
 from pathlib import Path
 from xml.etree import ElementTree
 
+import pypdfium2 as pdfium
 from reportlab.graphics import renderPDF
 from reportlab.graphics.shapes import Drawing
 from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -67,13 +68,17 @@ class Poster:
                         (min(WIDTH - 16, x + radius), bottom),
                     ])
 
-    def header(self, data):
+    def header(self, data, short=False):
         self.box(16, 16, WIDTH - 32, 192, "#E1F3FA")
         self.trees([(40, 60), (70, 100), (102, 159), (127, 178), (149, 194)],
                    "#86BCCF", 4, .105, .044, .205, .38)
         self.trees([(30, 111), (54, 147), (83, 186)], NAVY, 3, .14, .07, .27, .47)
         first, second = data["title"]
-        self.text(None, 45, data["event"], 13, "Bold")
+        if short:
+            for index, line in enumerate(simpleSplit(data["event"], "Bold", 22, 425)):
+                self.text(None, 40 + index * 23, line, 22, "Bold", limit=425)
+        else:
+            self.text(None, 45, data["event"], 13, "Bold")
         self.text(None, 102, first, 47, "Serif", NAVY, 421)
         self.text(None, 179, second, 79, "Serif", RED, 309)
         for x, y, radius in [(119, 146, 11), (467, 145, 11), (72, 54, 9),
@@ -160,12 +165,42 @@ class Poster:
         renderPDF.draw(drawing, c, 0, 0)
         c.restoreState()
 
-    def render(self, data, assets):
+    def short_details(self, data):
+        self.text(None, 294, data["date"].upper(), 62, "Impact", RED)
+        self.text(None, 355, data["address"], 31, "Bold")
+        for index, line in enumerate(simpleSplit(data["venue"], "Regular", 28, 495)):
+            self.text(None, 402 + index * 34, line, 28, "Regular", BLUE, 495)
+        self.box(34, 494, WIDTH - 68, 229, NAVY)
+        registration, *registration_label = data["registration"]
+        opening, opening_label = data["opening"]
+        registration_label = " ".join(registration_label)
+        if registration == opening:
+            self.text(61, 626, registration, 53, "Impact", WHITE, 150)
+            self.text(238, 604, registration_label, 27, "Bold", WHITE, 290)
+            self.text(238, 638, opening_label, 27, "Bold", WHITE, 290)
+        else:
+            self.text(61, 579, registration, 53, "Impact", WHITE, 150)
+            self.text(238, 572, registration_label, 27, "Bold", WHITE, 290)
+            self.box(61, 608, WIDTH - 122, 1, BLUE)
+            self.text(61, 684, opening, 53, "Impact", WHITE, 150)
+            self.text(238, 677, opening_label, 27, "Bold", WHITE, 290)
+
+    def render(self, data, assets, short=False):
         c = self.canvas
         city = data["address"].split(",")[0]
         c.setTitle(" • ".join((" ".join(data["title"]), city, data["date"])))
         c.setAuthor(data["author"])
-        self.header(data)
+        self.header(data, short)
+        if short:
+            self.short_details(data)
+        else:
+            self.full_details(data)
+        self.partners(data, assets)
+        c.showPage()
+        c.save()
+
+    def full_details(self, data):
+        c = self.canvas
         # Tighten only the vertical gaps between sections.
         c.saveState()
         c.translate(0, .48)
@@ -179,9 +214,13 @@ class Poster:
         c.translate(0, 2.02)
         self.entry(data)
         c.restoreState()
-        self.partners(data, assets)
-        c.showPage()
-        c.save()
+
+
+def export_png(pdf_path):
+    with pdfium.PdfDocument(pdf_path) as document:
+        page = document[0]
+        bitmap = page.render(scale=300 / 72)
+        bitmap.to_pil().save(pdf_path.with_suffix(".png"), dpi=(300, 300))
 
 
 def main():
@@ -196,10 +235,10 @@ def main():
         pdfmetrics.registerFont(TTFont(name, str(args.fonts / file)))
     data = json.loads(args.content.read_text(encoding="utf-8-sig"))
     args.output.mkdir(parents=True, exist_ok=True)
-    pdf = args.output / "poster.pdf"
-    Poster(pdf).render(data, args.content.parent)
-    subprocess.run(["pdftoppm", "-singlefile", "-r", "300", "-png",
-                    pdf, args.output / "poster"], check=True)
+    for name, short in (("poster", False), ("poster-short", True)):
+        pdf_path = args.output / f"{name}.pdf"
+        Poster(pdf_path).render(data, args.content.parent, short=short)
+        export_png(pdf_path)
 
 
 if __name__ == "__main__":

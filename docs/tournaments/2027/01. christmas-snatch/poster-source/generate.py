@@ -168,22 +168,27 @@ class Poster:
     def short_details(self, data):
         self.text(None, 294, data["date"].upper(), 62, "Impact", RED)
         self.text(None, 355, data["address"], 31, "Bold")
-        for index, line in enumerate(simpleSplit(data["venue"], "Regular", 28, 495)):
-            self.text(None, 402 + index * 34, line, 28, "Regular", BLUE, 495)
-        self.box(34, 494, WIDTH - 68, 229, NAVY)
+        venue_lines = simpleSplit(data["venue"], "Regular", 27, WIDTH - 68)
+        venue_top = 388 if len(venue_lines) > 2 else 410
+        for index, line in enumerate(venue_lines):
+            self.text(None, venue_top + index * 34, line, 27, "Regular", BLUE, WIDTH - 68)
+        self.box(34, 473, WIDTH - 68, 177, NAVY)
         registration, *registration_label = data["registration"]
         opening, opening_label = data["opening"]
         registration_label = " ".join(registration_label)
         if registration == opening:
-            self.text(61, 626, registration, 53, "Impact", WHITE, 150)
-            self.text(238, 604, registration_label, 27, "Bold", WHITE, 290)
-            self.text(238, 638, opening_label, 27, "Bold", WHITE, 290)
+            self.text(61, 581, registration, 53, "Impact", WHITE, 150)
+            self.text(238, 553, registration_label, 27, "Bold", WHITE, 290)
+            self.text(238, 588, opening_label, 27, "Bold", WHITE, 290)
         else:
-            self.text(61, 579, registration, 53, "Impact", WHITE, 150)
-            self.text(238, 572, registration_label, 27, "Bold", WHITE, 290)
-            self.box(61, 608, WIDTH - 122, 1, BLUE)
-            self.text(61, 684, opening, 53, "Impact", WHITE, 150)
-            self.text(238, 677, opening_label, 27, "Bold", WHITE, 290)
+            self.text(61, 533, registration, 53, "Impact", WHITE, 150)
+            self.text(238, 526, registration_label, 27, "Bold", WHITE, 290)
+            self.box(61, 561, WIDTH - 122, 1, BLUE)
+            self.text(61, 622, opening, 53, "Impact", WHITE, 150)
+            self.text(238, 615, opening_label, 27, "Bold", WHITE, 290)
+        for index, line in enumerate(data.get("short_entry", [data["contact"]])):
+            self.text(None, 670 + index * 20, line, 20, "Bold")
+        self.text(None, 730, data["phone"], 42, "Impact", RED)
 
     def render(self, data, assets, short=False):
         c = self.canvas

@@ -15,10 +15,14 @@ The short edition uses `poster-short.pdf` and `poster-short.png`.
 Each PDF is one portrait A4 page. Each PNG is rendered from its matching PDF at
 300 dpi (2481 × 3508). Use `--output DIR` to choose another draft folder.
 
-The short edition demonstrates the new release workflow. The archived release
-has only the approved full edition. Its PNG uses Poppler antialiasing.
-Keep trial exports separate from the archive and follow the poster guide for approval.
-The archived PDF comes from 549f450. Compare rendered pixels and text because
+The archive contains both approved editions. The full PNG uses Poppler
+antialiasing. Keep trial exports separate from the archive and follow the
+poster guide for approval.
+
+Forward `poster-short.png`, `regulations.pdf` and the text in
+`poster-short-caption.txt` together.
+
+The archived full PDF comes from 549f450. Compare rendered pixels and text because
 PDF metadata and object identifiers can differ. Font versions and Poppler builds
 can affect pixels. The reference font SHA-256 values are
 
@@ -42,7 +46,10 @@ of arrays. Each text item occupies one line. Inspect long replacements for overf
   four `rows` of group, category and equipment, and a `note` for row two.
   `press.rules` contains three lines. `team` contains a heading and a rule.
 - `deadline`, `contact`, `phone` and `admission` are printed verbatim.
-  Check the deadline separately when changing the event date.
+  The short edition uses the same phone number. Its optional `short_entry`
+  has two lines for the deadline and how to apply. If absent, the short
+  edition uses `contact`. Check the deadline in both editions and in the
+  caption when changing the event date.
 - `partners` has a heading and two club lines. Asset paths resolve beside the JSON.
   `logos` is the 1038 × 185 RGB strip from the [section post](https://vk.ru/wall-122567196_3003).
   `logo` replaces its second mark. Use a square PNG for a new logo.

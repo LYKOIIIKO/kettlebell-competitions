@@ -8,15 +8,19 @@ python tools/check-posters.py
 ```
 
 The checker scans `docs/tournaments/YYYY/NN. name/`. A folder with only regulations or results is skipped.
-Any poster export or source directory requires both exports, a non-empty JSON object in
+Any poster export or source directory requires both editions (`poster.pdf`, `poster.png`,
+`poster-short.pdf` and `poster-short.png`), a non-empty JSON object in
 `poster-source/content.json` and a Python generator in `poster-source/generate.py`.
+The approved Christmas Snatch release requires the full pair. If you add either
+short export there, the checker requires the short pair as well.
 The checker parses the source files and opens the logo files named by `logo` and `logos`.
 It never runs the generator. Check the rebuild separately when source files change.
 
 PDFium checks one portrait A4 page, extractable text and embedded fonts used by text objects.
 Use the pinned PDFium renderer at 300 dpi for new PNGs
 (`page.render(scale=300/72).to_pil().save(path, dpi=(300, 300))`).
-RGB pixels must match exactly. PNG resolution metadata is optional.
+RGB pixels must match the corresponding PDF render exactly. New exports require
+300 dpi resolution metadata.
 For #70 the original PNG was rendered by Poppler 26.11.0. Its RGB digest is accepted only
 when PDFium renders the PDF exactly like the approved page. Other renderers may produce different antialiasing.
 
@@ -25,7 +29,7 @@ Inspect the indicated PNG in `poster-diffs/` or download the failed workflow's a
 Black means identical. Differences are amplified eight times for equal-sized images.
 For size errors the preview scales the candidate to fit. Previous local diffs are retained.
 
-Run `python -m unittest discover -s tools -p test_posters.py` for temporary test archives based on #70.
+Run `python -m unittest discover -s tools -p test_posters.py` for temporary test archives.
 The tests also run before the archive check in CI.
 
 ## Approving a reference

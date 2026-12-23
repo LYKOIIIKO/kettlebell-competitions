@@ -1,4 +1,4 @@
-"""Regression cases built from #70 in a temporary archive, independent of #75."""
+"""Regression cases for poster releases in temporary archives."""
 
 import json
 import runpy
@@ -19,9 +19,12 @@ class Posters(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.archive = Path(temp.name) / "archive"
-        self.folder = self.archive / checker["CHRISTMAS"]
-        self.folder.mkdir(parents=True)
+        self.use_tournament(checker["CHRISTMAS"])
         self.diffs = Path(temp.name) / "diffs"
+
+    def use_tournament(self, key):
+        self.folder = self.archive / key
+        self.folder.mkdir(parents=True)
         self.pdf = self.folder / "poster.pdf"
         self.png = self.folder / "poster.png"
 
@@ -39,6 +42,50 @@ class Posters(unittest.TestCase):
         Image.new("RGB", (4, 4)).save(source / "b.png")
         shutil.copyfile(REFERENCE, self.pdf)
         checker["read_pdf"](self.pdf)[1].save(self.png, dpi=(300, 300))
+
+    def prepare_both_editions(self):
+        self.use_tournament("2027/02. test-tournament")
+        self.prepare()
+        short_pdf = self.folder / "poster-short.pdf"
+        short_png = self.folder / "poster-short.png"
+        writer = PdfWriter(clone_from=REFERENCE)
+        writer.pages[0].add_transformation(Transformation().translate(ty=10))
+        writer.write(short_pdf)
+        checker["read_pdf"](short_pdf)[1].save(short_png, dpi=(300, 300))
+        return short_pdf, short_png
+
+    def test_new_release_requires_all_exports(self):
+        short_pdf, short_png = self.prepare_both_editions()
+        self.assertEqual(self.scan(), "")
+        for path in (self.pdf, self.png, short_pdf, short_png):
+            with self.subTest(path=path.name):
+                draft = path.with_suffix(".draft")
+                path.rename(draft)
+                self.assertIn(f"{path.name} [", self.scan())
+                draft.rename(path)
+
+    def test_short_only_triggers_release_check(self):
+        self.use_tournament("2027/02. test-tournament")
+        (self.folder / "poster-short.png").touch()
+        for name in ("poster.pdf", "poster.png", "poster-short.pdf", "content.json"):
+            self.assertIn(f"{name} [", self.scan())
+
+    def test_each_png_must_match_its_edition(self):
+        _, short_png = self.prepare_both_editions()
+        full = self.png.read_bytes()
+        self.png.write_bytes(short_png.read_bytes())
+        short_png.write_bytes(full)
+        errors = self.scan()
+        self.assertIn("poster.png [300 dpi]", errors)
+        self.assertIn("poster-short.png [300 dpi]", errors)
+        for edition in ("poster", "poster-short"):
+            self.assertTrue((self.diffs / "2027/02. test-tournament"
+                             / f"{edition}-export.png").is_file())
+
+    def test_new_export_requires_dpi_metadata(self):
+        short_pdf, short_png = self.prepare_both_editions()
+        checker["read_pdf"](short_pdf)[1].save(short_png)
+        self.assertIn("poster-short.png [export] expected 300 dpi", self.scan())
 
     def test_partial_archive(self):
         (self.folder / "regulations.pdf").touch()

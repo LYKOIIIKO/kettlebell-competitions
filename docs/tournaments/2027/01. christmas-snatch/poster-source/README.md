@@ -1,8 +1,7 @@
 # Christmas Snatch poster
 
 From the tournament folder, install Python 3.12 and run
-`python -m pip install reportlab==4.4.9 Pillow==13.0.0`.
-Put Poppler's `pdftoppm` on PATH (tested with 26.11.0 on Windows).
+`python -m pip install reportlab==4.4.9 Pillow==13.0.0 pypdfium2==5.13.0`.
 Use licensed copies of the four fonts below. Windows uses %WINDIR%/Fonts by default.
 On other systems append `--fonts /path/to/ttf-directory` to the build command.
 
@@ -10,9 +9,15 @@ On other systems append `--fonts /path/to/ttf-directory` to the build command.
 python poster-source/generate.py
 ```
 
-This writes build/poster.pdf (one portrait A4 page) and renders it to
-build/poster.png (300 dpi, 2481 × 3508). Use `--output DIR` to change the destination.
-Keep trial exports separate. Only replace both archived files after approval.
+This reads `content.json` once and writes both editions to `build/`.
+The full edition uses `poster.pdf` and `poster.png`.
+The short edition uses `poster-short.pdf` and `poster-short.png`.
+Each PDF is one portrait A4 page. Each PNG is rendered from its matching PDF at
+300 dpi (2481 × 3508). Use `--output DIR` to choose another draft folder.
+
+The short edition demonstrates the new release workflow. The archived release
+has only the approved full edition. Its PNG uses Poppler antialiasing.
+Keep trial exports separate from the archive and follow the poster guide for approval.
 The archived PDF comes from 549f450. Compare rendered pixels and text because
 PDF metadata and object identifiers can differ. Font versions and Poppler builds
 can affect pixels. The reference font SHA-256 values are
@@ -47,4 +52,5 @@ of arrays. Each text item occupies one line. Inspect long replacements for overf
 
 For a trial, copy poster-source to trial, edit trial/content.json and run
 `python poster-source/generate.py --content trial/content.json --output trial/build`.
-Check the date, phone and second mark in both exports.
+Check the date, venue, times and second mark in both editions. Check the phone
+in the full edition.

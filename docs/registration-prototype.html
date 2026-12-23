@@ -111,6 +111,8 @@ a{color:var(--green)}
 .entries{list-style:none;padding:0;margin:12px 0}
 .entries li{border-top:1px solid var(--line);padding:8px 0}
 .entries small{display:block}
+.start-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
+.start-row button{font-size:13px}
 .secondary{width:100%;margin:8px 0}
 .warning{color:#885000}
 .wide{width:min(840px,93vw)}
@@ -269,10 +271,15 @@ function confirmedMeasurements(athlete, weight, operation) {
   return [...athlete.measurements, {weight, confirmed: true, corrections: []}]
 }
 
-function revisedEntry(entry, discipline, bell, draw, flow) {
-  const revised = makeEntry(discipline, bell, entry?.starts[0].draw ?? draw)
-  if (entry?.discipline === discipline) revised.starts = entry.starts
-  if (!entry && flow) revised.starts = revised.starts.map((start, index) => ({...start, flow: flow + index}))
+function revisedEntry(entry, discipline, bell, slot, flow) {
+  const revised = makeEntry(discipline, bell, slot)
+  revised.starts = revised.starts.map((start, index) => {
+    const previous = entry?.starts.find(item => item.exercise === start.exercise)
+    if (previous) return previous
+    const plannedFlow = flow ? flow + index : start.flow
+    const occupied = entry?.starts.some(item => item.flow === plannedFlow && revised.starts.some(next => next.exercise === item.exercise))
+    return {...start, draw: null, flow: occupied ? plannedFlow + 1 : plannedFlow}
+  })
   return revised
 }
 
@@ -327,7 +334,8 @@ const athleteStatus = athlete => status(event.value, athlete)
 const entryName = entry => `${entry.discipline} · ${entry.bell} кг`
 const cat = (athlete, entry, weight) => category(event.value, athlete, entry, weight)
 const keyFor = (athlete, entry, weight) => entryCategoryKey(event.value, athlete, entry, weight)
-const startName = start => `${start.exercise}, поток ${start.flow}, помост ${start.platform}, жребий №${start.draw}${start.performed ? ' · выступил' : ''}`
+const drawLabel = start => start.draw == null ? 'жребий не внесён' : `жребий №${start.draw}`
+const startName = start => `${start.exercise}, поток ${start.flow}, помост ${start.platform}, ${drawLabel(start)}${start.performed ? ' · выступил' : ''}`
 const notify = message => { $('#notice').textContent = message }
 const formatTime = time => new Date(time).toLocaleTimeString('ru', {hour: '2-digit', minute: '2-digit', second: '2-digit'})
 const dialog = $('#dialog')
@@ -425,7 +433,10 @@ function card() {
           `<small>${measurement ? 'Исходная категория' : 'По заявке'} · ${cat(athlete, entry, weight)}</small>` :
           '<small class="warning">Дисциплина или гиря недоступны для указанного пола.</small>'}
         ${merged ? `<small>Группа зачёта · ${escape(group.title)}</small>` : ''}
-        ${entry.starts.map(start => `<small>${startName(start)}</small>`).join('')}
+        ${entry.starts.map((start, startIndex) => `<div class="start-row"><small>${startName(start)}</small>
+          ${start.performed ? '' : `<button class="entry" data-draw-entry="${index}" data-draw-start="${startIndex}"
+            aria-label="${start.draw == null ? 'Внести' : 'Изменить'} жребий: ${start.exercise}, гиря ${entry.bell} кг">${start.draw == null ? 'Внести жребий' : 'Изменить жребий'}</button>`}
+          </div>`).join('')}
         ${entry.review ? '<small class="warning">Зачёты требуют проверки судей</small>' : ''}</li>`
     }).join('')}</ul>
     <button id="add-entry">＋ Добавить заявку на дисциплину</button>`
@@ -569,6 +580,38 @@ function editAthlete(athlete) {
   }
 }
 
+function editDraw(athlete, entryIndex, startIndex) {
+  const entry = athlete.entries[entryIndex]
+  const start = entry.starts[startIndex]
+  modal('Номер жеребьёвки', `<p>${escape(athlete.name)} · ${start.exercise} · ${entry.bell} кг</p>
+    <form class="editor"><label>Номер жеребьёвки
+      <input name="draw" data-focus type="text" inputmode="numeric" pattern="[0-9]+" required value="${start.draw ?? ''}"></label>
+      <p class="warning" role="status"></p>${actions('Сохранить номер')}</form>`)
+  const form = dialogForm(fields => {
+    start.draw = Number(fields.draw.value)
+    dialog.close()
+    render()
+    $(`[data-draw-entry="${entryIndex}"][data-draw-start="${startIndex}"]`).focus()
+    notify(`${athlete.name} · ${start.exercise} · жребий №${start.draw} сохранён`)
+  })
+  const input = form.elements.draw
+  const button = form.querySelector('.primary')
+  const warning = form.querySelector('[role=status]')
+  function preview() {
+    const number = Number(input.value)
+    const valid = /^[0-9]+$/.test(input.value) && Number.isSafeInteger(number) && number > 0
+    const duplicate = valid && event.value === 'ushakov' && data().athletes.find(person =>
+      person.entries.some(application => application.starts.some(other => other !== start && other.draw === number)))
+    input.setCustomValidity(valid || !input.value ? '' : 'Введите целый положительный номер.')
+    warning.textContent = duplicate ? `Номер №${number} уже указан у спортсмена ${duplicate.name}. Сверьте карточки.` : ''
+    button.textContent = duplicate ? 'Сохранить после сверки' : 'Сохранить номер'
+    button.disabled = !valid || number === start.draw
+  }
+  input.oninput = preview
+  input.select()
+  preview()
+}
+
 function editEntry(athlete, index) {
   const entry = athlete?.entries[index]
   const adding = !athlete
@@ -613,7 +656,8 @@ function editEntry(athlete, index) {
   if (adding) fields.sex.onchange = disciplines
   disciplines()
   dialogForm(() => {
-    const newEntry = revisedEntry(entry, fields.discipline.value, Number(fields.bell.value), nextDraw(), Number(fields.flow?.value))
+    const slot = 1 + data().athletes.flatMap(person => person.entries.flatMap(application => application.starts)).length
+    const newEntry = revisedEntry(entry, fields.discipline.value, Number(fields.bell.value), slot, Number(fields.flow?.value))
     if (adding) {
       selected = Math.max(...data().athletes.map(person => person.id)) + 1
       data().athletes.push({
@@ -637,9 +681,6 @@ function editEntry(athlete, index) {
   })
 }
 
-function nextDraw() {
-  return 1 + Math.max(...data().athletes.flatMap(athlete => athlete.entries.flatMap(entry => entry.starts.map(start => start.draw))))
-}
 const thresholds = {christmas: 3}
 const defaultGroup = () => [
   categoryKey('М', 'Армейский рывок', 24, 'до 80 кг'),
@@ -727,7 +768,7 @@ function groupsPanel() {
   dialog.querySelector('[data-undo]')?.addEventListener('click', () => resolveGroup('undo', stats))
   dialog.querySelector('[data-first-start]')?.addEventListener('click', () => {
     const first = membersOf(group.keys, stats).flatMap(({entry}) => entry.starts)
-      .sort((left, right) => left.flow - right.flow || left.draw - right.draw)[0]
+      .sort((left, right) => left.flow - right.flow || (left.draw ?? Infinity) - (right.draw ?? Infinity))[0]
     if (!first) return
     first.performed = true
     group.started = true
@@ -813,9 +854,10 @@ $('#guide').onclick = () => {
       <li>Сверьте обе заявки и старты. Подтвердите исправление и откройте историю.</li>
       <li>Запишите новое показание. Сверьте действующий вес до и после подтверждения судьёй.</li>
     </ol><button data-scenario="weight">Открыть карточку Андрея</button></details>
-    <details><summary>Смена заявки</summary><ol>
+    <details><summary>Смена заявки и ввод жребия</summary><ol>
       <li>На примере турнира Ушакова откройте заявку Андрея Белова.</li>
       <li>Измените рывок 24 кг на двоеборье 32 кг.</li>
+      <li>В карточке внесите жребий для толчка. Проверьте, что рывок сохранил свой номер.</li>
     </ol><button data-scenario="entry">Открыть заявку Андрея</button></details>
     <details><summary>Объединение, поздний допуск и отмена</summary><ol>
       <li>На исходных данных объедините две группы на 24 кг до взвешивания Белова.</li>
@@ -895,6 +937,7 @@ $('#card').addEventListener('click', click => {
   if (!button) return
   const athlete = current()
   if (button.id === 'edit-athlete') editAthlete(athlete)
+  if (button.hasAttribute('data-draw-entry')) editDraw(athlete, Number(button.dataset.drawEntry), Number(button.dataset.drawStart))
   if (button.hasAttribute('data-edit')) editEntry(athlete, Number(button.dataset.edit))
   if (button.id === 'add-entry') editEntry(athlete)
   if (button.hasAttribute('data-repeat')) repeat(athlete)

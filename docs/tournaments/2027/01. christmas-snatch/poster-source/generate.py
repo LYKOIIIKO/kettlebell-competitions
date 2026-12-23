@@ -168,8 +168,10 @@ class Poster:
     def short_details(self, data):
         self.text(None, 294, data["date"].upper(), 62, "Impact", RED)
         self.text(None, 355, data["address"], 31, "Bold")
-        for index, line in enumerate(simpleSplit(data["venue"], "Regular", 27, WIDTH - 68)):
-            self.text(None, 410 + index * 34, line, 27, "Regular", BLUE, WIDTH - 68)
+        venue_lines = simpleSplit(data["venue"], "Regular", 27, WIDTH - 68)
+        venue_top = 388 if len(venue_lines) > 2 else 410
+        for index, line in enumerate(venue_lines):
+            self.text(None, venue_top + index * 34, line, 27, "Regular", BLUE, WIDTH - 68)
         self.box(34, 473, WIDTH - 68, 177, NAVY)
         registration, *registration_label = data["registration"]
         opening, opening_label = data["opening"]

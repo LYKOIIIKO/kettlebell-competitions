@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоги и протоколы · Гиревой спорт</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f1;color:#162e2b;font:15px/1.45 "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #d5e4dc}
+header div,main{max-width:1240px;padding:16px;margin:auto}
+header b,a{color:#066049}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:26px}
+h2{font-size:20px}
+h3{font-size:16px}
+small,.muted{color:#536960;font-size:14px}
+.flex,.line,.sign,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.flex{flex-wrap:wrap}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,input,select{font:inherit;border:1px solid #bdcfc7;background:white;border-radius:8px;padding:9px;color:#143c32;max-width:100%}
+button{cursor:pointer;color:#065741;font-weight:600}
+button[aria-pressed=true],button:hover{background:#e2f4ed;border-color:#067650}
+button.primary{background:#066049;color:white}
+button:disabled{opacity:.55;cursor:default}
+input{accent-color:#066049}
+label{display:block;margin:8px 0}
+label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px}
+nav{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+section,aside,dialog{background:white;padding:18px;border:1px solid #d5e4dc;border-radius:14px;min-width:0}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+aside{align-self:start}
+aside button{width:100%;text-align:left;margin:4px 0}
+aside small{display:block;font-weight:400}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:#065741}
+.warn,.notice{padding:12px;background:#fff1d8;border-radius:8px;color:#693e09;margin:12px 0}
+.notice{background:#e6f4ee;color:#084937}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{border-bottom:1px solid #d5e4dc;padding:10px 8px}
+th{background:#edf4f1;font-size:14px}
+td button{padding:5px 8px}
+td:first-child{font-weight:600}
+tr.selected{background:#eef9f3}
+dialog{color:inherit;width:min(650px,95vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:#112e2999}
+#paper{width:fit-content;margin:16px auto}
+article{width:210mm;height:296.8mm;background:white;padding:12mm;color:#14251f;font:10pt/1.25 Arial,sans-serif;position:relative;box-shadow:0 3px 16px #16352c14}
+article .line{font-size:11pt;border-bottom:1.5pt solid;padding-bottom:3mm}
+article h2{font-size:19pt;margin:5mm 0 1mm}
+article .flow{font-size:12pt;font-weight:bold;margin:5mm 0 2mm;overflow-wrap:anywhere}
+article table{table-layout:fixed;text-align:center}
+article th,article td{border:1px solid #85958e;padding:1.3mm .9mm;overflow-wrap:anywhere}
+article th{background:#e9efec;font-size:9pt}
+article td{height:9mm;font-size:9.5pt}
+article td:nth-child(2),article th:nth-child(2){text-align:left}
+article .note{font-size:9.5pt;margin:2.5mm 0 0}
+article .sign{position:absolute;bottom:25mm;left:12mm;right:12mm}
+article footer{position:absolute;bottom:10mm;left:12mm;right:12mm;border-top:1px solid;padding-top:2mm;font-size:9pt}
+article+article{margin-top:14px}
+@media(max-width:850px){.layout{display:block}aside{margin-bottom:12px}header div,main,aside,section{padding:12px}aside button{width:auto}h1{font-size:22px}}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body,main,section,.layout,.scroll,#paper{display:block;background:white;padding:0;margin:0;width:auto;overflow:visible;max-width:none}
+  header,main>:not(.layout),aside,section>:not(.scroll),dialog{display:none}
+  #paper{zoom:1!important}article{box-shadow:none;break-inside:avoid}article+article{margin:0;break-before:page}
+}
+</style>
+<header><div class="flex"><a id="home" href="home-prototype.html">← Рабочий стол</a><small>Прототип №43 · Вымышленные данные · Сброс при перезагрузке</small></div></header>
+<main>
+<div class="flex"><h1>Итоги и протоколы</h1><select id="event" aria-label="Турнир"></select></div>
+<p class="muted">Как проверить место спортсмена, вклад в команду и изменения в протоколе после пересмотра?</p>
+<div id="walk"></div>
+<nav id="tabs"></nav>
+<div id="status" role="status"></div>
+<div class="layout"><aside id="groups"></aside><section id="content"></section></div>
+</main>
+<dialog><form id="form"></form></dialog>
+<script src="print-jszip.min.js"></script>
+<script src="print-pdf-lib.min.js"></script>
+<script src="print-export.js"></script>
+<script>
+const north = 'Север', south = 'Восход'
+const fmt = value => value.toLocaleString('ru-RU')
+const kg = value => fmt(value) + ' кг'
+const date = () => new Date().toLocaleString('ru-RU', {timeZone:'Europe/Minsk'})
+const men = 'Мужчины', women = 'Женщины'
+const category = limit => 'до ' + limit + ' кг'
+const titles = {points:'Очки', lifts:'Подъёмы', tons:'Тоннаж, кг'}
+const modes = {places:'Сумма мест', awards:'Очки за места', lifts:'Подъёмы', tons:'Тоннаж, кг'}
+const rules = {
+  points:'Толчок × 1 + рывок × 0,5. Без округления.',
+  lifts:'Сумма засчитанных подъёмов.',
+  tons:'Вес одной гири × подъёмы.'
+}
+function group(id, discipline, division, limit, method, entries) {
+  const title = [discipline, division, limit && category(limit)].filter(Boolean).join(' · ')
+  const rows = entries.map(([name, team, weight, bell, reps, jerk, lot], index) => ({
+    name, team, weight, bell, reps, jerk, lot:lot ?? index+1, original:title,
+    flow:1, platform:index+1, id:id+index
+  }))
+  return {id, discipline, division, limit, method, title, rows}
+}
+function sample(christmas) {
+  const groups = christmas ? [
+    group('a','Рывок',men,80,'lifts',[
+      ['Климов Иван',north,79,24,148],['Соколов Павел',south,77,24,140]
+    ]),
+    group('b','Рывок',men,90,'lifts',[
+      ['Громов Артём',south,85,24,142],['Громов Артём',south,85,24,154],
+      ['Белов Егор',north,83,24,148],['Мороз Кирилл',south,88,24,138],['Зайцев Марк',north,87,24,130]
+    ]),
+    group('v','Рывок','Ветераны 40–50',null,'tons',[
+      ['Орлов Максим',north,81,24,100],['Волков Илья',south,82,20,110],
+      ['Руднев Олег',north,78.5,16,130,null,3],['Лапин Антон',south,78.5,16,130,null,5]
+    ]),
+    group('s','Рывок','Ветераны 51+',null,'tons',[
+      ['Лукин Пётр',south,85,24,95],['Серов Борис',north,88,20,120]
+    ]),
+    group('f','Рывок',women,60,'tons',[
+      ['Лебедева Вера',south,56,12,120],['Никитина Анна',north,54,10,146]
+    ])
+  ] : [
+    group('a','Двоеборье',men,75,'points',[
+      ['Орлов Максим',north,72,24,140,80],['Волков Илья',south,73,24,140,75],
+      ['Руднев Олег',north,74,24,120,70],['Лапин Антон',south,71,24,120,64]
+    ]),
+    group('b','Двоеборье',men,90,'points',[
+      ['Иванов Иван Сергеевич',north,79,24,136,71],['Петров Илья Андреевич',south,78,24,139,70],
+      ['Климов Иван',north,82,24,135,72],['Громов Артём',south,85,24,136,70]
+    ]),
+    group('r','Рывок',men,90,'lifts',[
+      ['Иванов Иван Сергеевич',north,79,24,136],['Петров Илья Андреевич',south,78,24,139],
+      ['Климов Иван',north,82,24,135],['Громов Артём',south,85,24,136]
+    ]),
+    group('f','Рывок',women,60,'lifts',[
+      ['Никитина Анна',north,54,16,90],['Лебедева Вера',south,56,16,88],
+      ['Дроздова Инна',north,55,16,85],['Зорина Ольга',south,58,16,81]
+    ])
+  ]
+  return {christmas, groups, merged:false, name:'До 90 кг', mode:christmas?'places':'points',
+    approved:{}, history:[], versions:[], review:null, closed:false, started:true, revision:1}
+}
+function groupsOf(state) {
+  if (!state.merged) return state.groups
+  const [first, second, ...others] = state.groups
+  const merged = {...first, id:'ab', title:'Рывок · Мужчины · ' + xmlText(state.name),
+    issues:[...first.issues || [], ...second.issues || []],
+    rows:[...first.rows, ...second.rows]}
+  return [merged, ...others]
+}
+function calculate(group) {
+  const rows = group.rows.map(row => {
+    const lifts = (row.jerk || 0) + row.reps
+    const tons = lifts * row.bell
+    const score = group.method === 'points' ? row.jerk + row.reps/2 : group.method === 'tons' ? tons : row.reps
+    const formula = group.method === 'points' ? row.jerk + ' + ' + row.reps + ' × 0,5' :
+      group.method === 'tons' ? kg(row.bell) + ' × ' + row.reps : String(row.reps)
+    return {...row, score, lifts, tons, formula}
+  }).sort((a,b) => b.score-a.score || a.weight-b.weight || a.lot-b.lot)
+  const ranked = []
+  for (const row of rows) {
+    const best = ranked.find(other => other.name === row.name)
+    if (best) row.reason = 'Учтён лучший результат · ' + fmt(best.score)
+    else if (row.reps === null) row.reason = 'Нет карточки'
+    else if (!row.reps) row.reason = 'Ноль · без места'
+    else ranked.push(row)
+  }
+  const problems = []
+  for (const [index,row] of ranked.entries()) {
+    const previous = ranked[index-1]
+    const next = ranked[index+1]
+    const tied = other => other && other.score === row.score && other.weight === row.weight && other.lot === row.lot
+    if (tied(previous) || tied(next)) {
+      row.reason = 'Нужно решение судей'
+      problems.push(row.reason)
+    } else {
+      row.place = index+1
+      row.reason = !previous || previous.score !== row.score ? 'По результату' :
+        previous.weight !== row.weight ? 'Меньший вес · ' + kg(row.weight) + ' против ' + kg(previous.weight) :
+        'Жребий № ' + row.lot + ' раньше № ' + previous.lot
+    }
+  }
+  if (rows.some(row => row.reps === null)) problems.push('Нет карточки')
+  for (const issue of group.issues || []) problems.push(issue)
+  return {...group, rows, problems:[...new Set(problems)]}
+}
+function teamResults(state, groups, mode = state.mode) {
+  const lower = mode === 'places'
+  const candidates = groups.filter(group => group.id !== 'r').flatMap(group => group.rows.map(row => ({
+    ...row, division:group.division, title:group.title, group:group.id,
+    nomination:row.original + ' · ' + kg(row.bell),
+    value:lower ? row.place : mode === 'awards' ? Math.max(0, 6-row.place) :
+      mode === 'points' ? row.score : row[mode]
+  })))
+  const teams = [north,south].map(name => {
+    const rows = candidates.filter(row => row.team === name)
+      .sort((a,b) => lower ? a.value-b.value : b.value-a.value)
+    const selected = []
+    for (const row of rows) {
+      const female = row.division === women
+      const quota = female ? 1 : 3
+      const used = selected.filter(other => (other.division === women) === female)
+      if (!row.place) row.exclusion = row.reason
+      else if (selected.some(other => other.name === row.name)) row.exclusion = 'Уже учтён спортсмен'
+      else if (state.christmas && selected.some(other => other.nomination === row.nomination)) row.exclusion = 'Номинация учтена'
+      else if (used.length === quota) row.exclusion = 'Вне квоты'
+      else selected.push(row)
+    }
+    const total = selected.reduce((sum,row) => sum+row.value,0)
+    return {name, rows, selected, total, complete:selected.length === 4}
+  }).sort((a,b) => lower ? a.total-b.total : b.total-a.total)
+  const problems = []
+  if (groups.some(group => group.id !== 'r' && group.problems.length)) problems.push('Проверьте личные итоги')
+  if (teams.some(team => !team.complete)) problems.push('Неполный состав · нужно решение организатора')
+  if (teams[0].total === teams[1].total) problems.push('Равенство команд · нужно решение судей')
+  teams.forEach((team,index) => {if (!problems.length) team.place = index+1})
+  return {teams, problems}
+}
+function results(state) {
+  const groups = groupsOf(state).map(calculate)
+  return {groups, ...teamResults(state, groups)}
+}
+function norm(row, group) {
+  if (group.method !== 'points') return 'Нет подходящего норматива'
+  const threshold = group.limit === 90 ? 140 : 145
+  return 'Учебный порог ' + threshold + ' очков · ' + (row.score >= threshold ? 'порог выполнен' : 'порог не достигнут')
+}
+</script>
+<script>
+const $ = id => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+const params = new URLSearchParams(location.search)
+const events = [
+  {title:'Турнир Ушакова', day:'17.10.2026', state:sample(false)},
+  {title:'Рождественский рывок', day:'09.01.2027', state:sample(true)}
+]
+let current = events[params.get('event') === 'christmas' ? 1 : 0]
+let state = current.state
+let tab = params.get('doc') === 'protocol' ? 'protocol' : 'personal'
+let selected = 'b', documentType = 'all', original = true, archive = null, busy = false
+let guide = '', step = 0
+const tabs = {personal:'Личный зачёт', team:'Командный зачёт', protocol:'Протоколы', history:'История'}
+$('home').href += '?' + new URLSearchParams({day:params.get('day') || '2027-01-09'})
+$('event').innerHTML = events.map((event,i) => `<option value="${i}">${event.title} · ${event.day}</option>`).join('')
+$('event').value = events.indexOf(current)
+const btn = (action,text,active=false) => `<button data-action="${action}" aria-pressed="${active}">${text}</button>`
+const table = (headers,rows,widths=[]) => `<div class="scroll"><table><colgroup>${widths.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
+  <thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const notice = text => `<div class="notice">${text}</div>`
+const warn = text => `<div class="warn">${text}</div>`
+const label = id => state.approved[id] ? 'Утверждено · в. ' + state.approved[id].version :
+  state.review?.ids.includes(id) ? 'Пересмотр' : 'Предварительно'
+const titleFor = (result,id) => id === 'team' ? 'Командный зачёт' : result.groups.find(g=>g.id===id)?.title
+const groupFor = result => result.groups.find(group => group.id === selected)
+const teamFormula = team => team.selected.map(row=>fmt(row.value)).join(' + ') + ' = ' + fmt(team.total)
+const teamRules = () => state.christmas ?
+  'Три мужчины, включая ветеранов, и одна женщина. Номинация зависит от группы, гири и исходной категории. Каждую номинацию учитываем один раз. Побеждает меньшая сумма мест.' :
+  'Три лучших двоеборья и один женский рывок. В примере один подъём в рывке даёт одно очко. Побеждает большая сумма очков.'
+const eventTitle = () => current.title + ' · ' + current.day
+function show(text, error=false) {
+  $('status').innerHTML = text ? (error ? warn(text) : notice(text)) : ''
+}
+function openForm(title,body,action,submit) {
+  $('form').innerHTML = `<h2>${title}</h2>${body}<div class="actions">
+    ${action ? `<button class="primary" type="submit">${action}</button>` : ''}
+    <button type="button" data-action="cancel">${action?'Отмена':'Закрыть'}</button></div>`
+  $('form').onsubmit = async event => {
+    event.preventDefault()
+    const data = new FormData(event.target)
+    if ([...data.values()].some(value=>!value.trim())) return
+    dialog.close()
+    await submit(data)
+  }
+  dialog.showModal()
+}
+const person = (name,value) => `<label>${name}<input name="${value}" required maxlength="60" pattern=".*\\S.*"></label>`
+function history(text) {
+  state.history.unshift(date() + ' · ' + text)
+}
+function personal(result) {
+  const group = groupFor(result)
+  const locked = state.approved[selected]
+  const merged = selected === 'ab'
+  const rows = group.rows.map(row=>[
+    row.place ?? '—', btn('row:'+row.id,row.name) + '<br><small>'+row.team+'</small>',
+    kg(row.weight), kg(row.bell), row.jerk ?? '—', row.reps ?? '—',
+    row.reps === null ? '—' : fmt(row.score), row.reason
+  ])
+  const problems = group.problems.length ? warn(group.problems.join(' · ') + '. Утверждение категории приостановлено.') : ''
+  const controls = state.christmas && ['a','b','ab'].includes(selected) ?
+    `<div class="actions">${btn('merge',merged?'Отменить объединение':'Объединить категории')}
+    ${!state.started && !state.groups[0].rows.some(r=>r.id==='a2') ? btn('late','Допустить участника 76 кг') : ''}
+    ${!state.started ? btn('start','Первое выступление') : ''}</div>
+    <p class="muted">Минимум 3 · До 80 кг — ${state.groups[0].rows.length} · До 90 кг — 5 · ${state.started?'Выступления начались':'До первого выступления'}</p>
+    ${merged ? '<p>Объединены категории до 80 и до 90 кг. Один комплект наград.</p>' : ''}` :
+    selected === 'b' || selected === 'r' ? btn('correct','Исправить рывок Иванова') : ''
+  return `<div class="flex"><h2>${group.title}</h2><strong>${label(selected)}</strong></div>
+    <p>${rules[group.method]} При равенстве сравниваем вес спортсмена, затем очередь по жребию.</p>
+    ${controls}${problems}
+    ${state.started ? table(['Место','Спортсмен','Вес','Гиря','Толчок','Рывок',titles[group.method],'Основание'],rows) : ''}
+    <p class="muted">Выберите спортсмена, чтобы проверить расчёт, исходную категорию и норматив.</p>
+    <div class="actions">
+    ${!locked && state.started && !group.problems.length ? btn('approve','Утвердить категорию') : ''}
+    ${locked && affected().includes(selected) && !state.review ? btn('review','Разрешить пересмотр') : ''}
+    ${state.started ? btn('categoryDoc','Протокол категории') : ''}
+    ${state.started && !locked ? btn('check','Проверки перед утверждением') : ''}
+    </div>`
+}
+function explain(id) {
+  const group = results(state).groups.find(g=>g.rows.some(row=>row.id===id))
+  const row = group.rows.find(item=>item.id===id)
+  const attempts = group.rows.filter(item=>item.name===row.name)
+  openForm(row.name,`<p>${row.team} · ${row.original} · Вес ${kg(row.weight)}</p>
+    ${attempts.map(item=>`<h3>Поток ${item.flow} · Помост ${item.platform} · Жребий № ${item.lot}</h3>
+    <p>${item.reps===null?'Нет карточки':item.formula+' = '+fmt(item.score)+' · '+titles[group.method]}<br>
+    ${item.place ? 'Место '+item.place+' · ' : ''}${item.reason}</p>
+    <p>Гиря ${kg(item.bell)} · ${item.original} · ${state.christmas?'12':'10'} мин</p>
+    <p>${norm(item,group)}</p>`).join('')}
+    <small>Учебная таблица №1. Проверяем фактическое выступление по исходной категории. Разряд требует отдельного подтверждения.</small>`)
+}
+function teamView(result) {
+  const pending = result.groups.filter(g=>g.id!=='r' && !state.approved[g.id])
+  const ready = !pending.length && !result.problems.length
+  return `<div class="flex"><h2>Командный зачёт</h2><strong>${label('team')}</strong></div>
+    <p>${teamRules()} Один результат от спортсмена.</p>
+    ${result.problems.length?warn(result.problems.join(' · ')):''}
+    ${pending.length?notice('До утверждения проверьте личные итоги · '+pending.map(g=>g.title).join(', ')):''}
+    ${result.teams.map(team=>`<h3>${team.place?team.place+' место · ':''}${team.name} · ${teamFormula(team)}</h3>
+      ${table(['Спортсмен','Номинация','Место','Вклад','Отбор'],team.rows.map(row=>[
+        row.name,row.nomination,row.place??'—',row.exclusion?'—':fmt(row.value),row.exclusion??'В зачёте'
+      ]))}`).join('')}
+    <div class="actions">${ready && !state.approved.team ? btn('approveTeam','Утвердить команды') : ''}
+    ${btn('teamDoc','Командный протокол')}</div>
+    ${state.christmas?'<details><summary>Сравнить способы подсчёта</summary>'+comparison(state)+'</details>':''}`
+}
+function comparison(source) {
+  const groups = results(source).groups
+  return '<p>Учебный расчёт · 5 очков за первое место, 4 за второе, далее по убыванию до нуля. Для подъёмов и тоннажа берём фактические результаты.</p>'+
+    table(['Способ',north,south],Object.keys(modes).map(mode=>{
+      const teams = teamResults(source,groups,mode).teams
+      return [modes[mode],...[north,south].map(name=>teamFormula(teams.find(t=>t.name===name)))]
+    }))
+}
+function changes(before,after) {
+  const old = results(before), next = results(after)
+  const rows = []
+  for (const group of next.groups) {
+    for (const row of group.rows) {
+      const previous = old.groups.flatMap(g=>g.rows).find(item=>item.id===row.id)
+      if (!previous || previous.place !== row.place || previous.score !== row.score) {
+        rows.push([row.name,group.title,previous?.place??'—',row.place??'—',
+          previous?.score!==row.score ? fmt(previous.score)+' → '+fmt(row.score) : fmt(row.score)])
+      }
+    }
+  }
+  return table(['Спортсмен','Группа','Было','Стало','Результат'],rows)+
+    table(['Команда','Было','Стало'],next.teams.map(team=>[team.name,
+      teamFormula(old.teams.find(t=>t.name===team.name)),teamFormula(team)]))
+}
+function affected() {
+  return state.christmas ? [state.merged?'ab':'a',...state.merged?[]:['b'],'team'] : ['b','r','team']
+}
+function correction() {
+  const old = state.groups[1].rows[0].reps
+  const value = old === 136 ? 138 : 136
+  const next = {...state, groups:structuredClone(state.groups)}
+  for (const group of next.groups.filter(g=>['b','r'].includes(g.id))) group.rows[0].reps = value
+  const blocked = affected().some(id=>state.approved[id])
+  const message = 'Иванов · Рывок '+old+' → '+value+' · Толчок 71'
+  openForm('Исправление по карточке',`<p>${message}</p>${changes(state,next)}
+    <p>${norm(calculate(next.groups[1]).rows.find(r=>r.id==='b0'),next.groups[1])}</p>
+    ${blocked ? warn('Сначала получите разрешение на пересмотр утверждённых итогов.') : '<label><input type="checkbox" required> Судьи подтвердили исправление</label>'}`,
+    blocked?'':'Подтвердить',()=>{
+      state.groups = next.groups
+      history(message)
+      advance('correct')
+      render(message)
+    })
+}
+function merge() {
+  const next = {...state, merged:!state.merged}
+  const title = next.merged ? 'Объединить категории' : 'Отменить объединение'
+  const blocked = affected().some(id=>state.approved[id])
+  const counts = state.groups.slice(0,2).map(g=>g.rows.length).join(' + ')
+  const duplicate = state.groups[1].rows.filter(r=>r.name==='Громов Артём')
+  openForm(title,`<p>Мужчины · Рывок · 24 кг · До 80 и до 90 кг · ${counts} участников</p>
+    ${warn('Громов Артём выступил дважды. Сохраняем оба результата. Для мест учитываем лучший · '+duplicate.map(r=>r.reps).join(' и ')+'.')}
+    <h3>Затронутые команды · Север и Восход</h3>
+    ${state.started ? changes(state,next) : ''}
+    <p>Потоки, помосты и жребий сохраняются.</p>
+    ${blocked ? warn('Сначала получите разрешение на пересмотр.') : `
+      ${next.merged ? '<label>Название группы<input name="name" required maxlength="28" value="'+xmlText(state.name).replaceAll('"','&quot;')+'"></label>' : person('Причина отмены','reason')}
+      ${next.merged || state.started ? person('Решение судейской коллегии','judge') : ''}
+      ${person('Секретарь','secretary')}`}`,blocked?'':'Подтвердить',data=>{
+    if (next.merged) state.name = data.get('name').trim()
+    state.merged = next.merged
+    selected = state.merged?'ab':'a'
+    if (state.review) state.review.ids = affected()
+    history([title,xmlText(state.name),'До 80 и до 90 кг',counts,
+      data.has('judge') ? 'Судьи · '+xmlText(data.get('judge')) : 'До первого выступления',
+      'Секретарь · '+xmlText(data.get('secretary')),
+      data.has('reason') ? 'Причина · '+xmlText(data.get('reason')) : ''].filter(Boolean).join(' · '))
+    advance('merge')
+    render(title+' · '+xmlText(state.name))
+  })
+}
+function review() {
+  const ids = affected()
+  openForm('Разрешить пересмотр',`<p>Рабочая копия · ${ids.map(id=>titleFor(results(state),id)).join(', ')}</p>
+    <p>После изменения проверьте протоколы, нормативы и списки призёров. Сохранённые документы доступны в истории.</p>
+    ${person('Уполномоченное лицо','judge')}`,'Открыть рабочую копию',data=>{
+    state.review = {ids, before:structuredClone({...state,versions:[],review:null})}
+    state.closed = false
+    state.revision++
+    for (const id of ids) delete state.approved[id]
+    history('Пересмотр · '+xmlText(data.get('judge')))
+    advance('review')
+    render('Рабочая копия открыта. Сравните изменения перед утверждением.')
+  })
+}
+</script>
+<script>
+const docs = {all:'Сводный протокол', personal:'Личный зачёт', team:'Командный зачёт', podium:'Список призёров',
+  points:'Двоеборье', lifts:'Рывок'}
+const note = text => '<div class="note">'+text+'</div>'
+const heading = text => '<div class="flow">'+text+'</div>'
+function groupSheet(group, podium, showOriginal) {
+  const merged = group.id === 'ab'
+  const rows = group.rows.filter(row=>podium ? row.place <= 3 : row.place)
+  const headers = ['Место','Спортсмен','Команда','Гиря, кг','Толчок','Рывок','Итог','Исх. кат.']
+  const values = rows.map(row=>[row.place,row.name,row.team,row.bell,row.jerk??'—',row.reps,
+    fmt(row.score)+(group.method==='tons'?' кг':group.method==='points'?' оч.':' раз'),
+    merged && showOriginal ? row.original.split(' · ').at(-1) : '—'])
+  if (!showOriginal || !state.merged) {
+    headers.pop()
+    values.forEach(row=>row.pop())
+  }
+  const widths = headers.length===8 ? [8,23,15,10,10,10,12,12] : [8,29,16,10,11,11,15]
+  return heading(group.title) + table(headers,values,widths) +
+    note(rules[group.method]) + (merged ? note('Объединены категории до 80 и до 90 кг. Один комплект наград.') : '') +
+    group.rows.filter(row=>!row.place).map(row=>note(row.name+' · '+(row.reps??'—')+' · '+row.reason)).join('')
+}
+function teamSheet(result) {
+  return note(teamRules()) + result.teams.map(team=>
+    heading((team.place ? team.place+' место · ' : '')+team.name+' · '+teamFormula(team))+
+    table(['Место','Спортсмен','Номинация','Гиря, кг','Итог','Вклад'],team.selected.map(row=>[
+      row.place,row.name,row.original,row.bell,fmt(row.score),fmt(row.value)
+    ]),[9,26,30,11,12,12])+
+    note('Вне зачёта · '+team.rows.filter(row=>row.exclusion).map(row=>row.name+' ('+row.exclusion+')').join(', '))
+  ).join('')
+}
+function groupsFor(result,type) {
+  if (type==='personal') return [groupFor(result)]
+  if (type==='points' || type==='lifts') return result.groups.filter(group=>group.discipline===docs[type])
+  return result.groups
+}
+function idsFor(result,type) {
+  if (type==='team') return ['team']
+  const ids = groupsFor(result,type).map(group=>group.id)
+  if (type==='all') ids.push('team')
+  return ids
+}
+function savedDocument() {
+  return archive || state.versions.findLast(item=>item.type===documentType && item.active &&
+    (item.type!=='personal' || item.ids.includes(selected)))
+}
+function sheets(result,type,stamp,showOriginal) {
+  const groups = groupsFor(result,type)
+  const sheets = []
+  if (type!=='team') {
+    const contents = groups.map(group=>groupSheet(group,type==='podium',showOriginal))
+    for (let index=0;index<contents.length;index+=2) sheets.push(contents.slice(index,index+2).join(''))
+  }
+  if (type==='team' || type==='all') sheets.push(teamSheet(result))
+  const name = docs[type]
+  return sheets.map((body,index)=>`<article><div class="line"><strong>${eventTitle()}</strong>Учебный пример</div>
+    <h2>${name}</h2>${stamp}
+    ${body}<div class="sign">Главный судья _______________<span>Главный секретарь _______________</span></div>
+    <footer>Версия ${state.revision}<span>${current.day}</span>Лист ${index+1} из ${sheets.length}</footer></article>`).join('')
+}
+function preview(result) {
+  const record = savedDocument()
+  const title = record ? record.title : docs[documentType]
+  return `<div class="flex"><h2>${title}</h2><strong>${record ? (record.active?'Утверждено':'Заменено')+' · в. '+record.version:'Предварительно'}</strong></div>
+    ${record ? '<p>'+record.stamp+'</p>' : ''}
+    ${!record && state.merged && documentType!=='team' ? '<label><input type="checkbox" id="original" '+(original?'checked':'')+'> Показывать исходную категорию</label>':''}
+    <div class="actions">${btn('print','Печать')}${btn('pdf','Скачать PDF')}${btn('excel','Скачать Excel')}
+    ${archive?btn('back','К истории'):''}</div>
+    <div class="scroll"><div id="paper">${record?.markup ?? sheets(result,documentType,'Предварительно · '+date(),original)}</div></div>`
+}
+function protocolList(result) {
+  if (archive) return '<h3>Архив</h3>'
+  return Object.entries(docs).filter(([key])=>!state.christmas || !['points','lifts'].includes(key))
+    .map(([key,title])=>btn('doc:'+key,title,key===documentType)).join('')+
+    (documentType==='personal'?result.groups.map(g=>btn('group:'+g.id,g.title,g.id===selected)).join(''):'')
+}
+function historyView() {
+  return `<h2>Утверждённые документы</h2>
+    <label>Поиск по турниру, дате, спортсмену или команде<input id="search" type="search"></label>
+    <div id="records">${records('')}</div><h3>Решения и исправления</h3>
+    ${state.history.map(entry=>'<p>'+entry+'</p>').join('')||'Пока нет записей.'}`
+}
+function records(query) {
+  const rows = state.versions.map((record,index)=>({record,index})).reverse()
+    .filter(({record})=>record.search.includes(query.trim().toLowerCase()))
+  return rows.length ? table(['Документ','Версия','Состояние','Утверждение'],rows.map(({record,index})=>[
+    btn('archive:'+index,record.title),record.version,record.active?'Действует':'Заменён',record.stamp
+  ])) : 'Нет документов.'
+}
+function fit() {
+  if ($('paper')) $('paper').style.zoom = Math.min(1,($('paper').parentElement.clientWidth-2)/794)
+}
+async function saveDocument(result,type,stamp) {
+  const ids = idsFor(result,type)
+  const title = type==='personal' ? groupFor(result).title : docs[type]
+  const markup = sheets(result,type,stamp,original)
+  const holder = document.createElement('div')
+  holder.style.cssText = 'position:fixed;left:-3000px;top:0'
+  holder.innerHTML = markup
+  document.body.append(holder)
+  const pages = [...holder.children]
+  try {
+    const pdf = await printablePdf(pages)
+    const excel = await editableWorkbook(pages)
+    return {type,ids,title,stamp,markup,pdf,excel,version:state.revision,active:true,
+      snapshot:structuredClone({groups:groupsFor(result,type),teams:result.teams,mode:state.mode,rules}),
+      search:(eventTitle()+' '+holder.innerText).toLowerCase()}
+  } finally {
+    holder.remove()
+  }
+}
+function approval(team) {
+  const result = results(state)
+  const ids = team ? ['team'] : [selected]
+  const ready = result.groups.filter(g=>!state.approved[g.id] && !g.problems.length)
+  openForm('Утверждение итогов',`<p>${titleFor(result,ids[0])}</p>
+    ${!team && ready.length>1 ? '<label><input type="checkbox" name="all" value="yes"> Все готовые категории ('+ready.length+')</label>' : ''}
+    ${person('Главный судья или назначенное лицо','judge')}
+    <label><input type="checkbox" required> Карточки, допуск, спорные места, протесты и основания снижения очков проверены</label>
+    ${team?'<label><input type="checkbox" required> Состав и квоты проверены</label>':''}
+    <p>Сохраним PDF и Excel. При повторной выгрузке вернём эти файлы.</p>`,'Утвердить',async data=>{
+    if (data.has('all')) ids.splice(0,1,...ready.map(g=>g.id))
+    const stamp = 'Утверждено · '+xmlText(data.get('judge'))+' · '+date()
+    const approved = {...state.approved}
+    for (const id of ids) approved[id] = {version:state.revision, stamp}
+    const complete = result.groups.every(g=>approved[g.id])
+    const documents = []
+    const previous = selected
+    busy = true
+    render('Сохраняем документы…')
+    try {
+      for (const id of ids) {
+        if (id!=='team') selected = id
+        documents.push(await saveDocument(result,id==='team'?'team':'personal',stamp))
+      }
+      if (!team && !state.christmas) {
+        for (const type of ['points','lifts']) {
+          const scope = idsFor(result,type)
+          if (scope.some(id=>ids.includes(id)) && scope.every(id=>approved[id])) {
+            documents.push(await saveDocument(result,type,stamp))
+          }
+        }
+      }
+      if (complete && !team) documents.push(await saveDocument(result,'podium',stamp))
+      if (complete && approved.team) documents.push(await saveDocument(result,'all',stamp))
+      state.approved = approved
+      for (const doc of documents) {
+        for (const old of state.versions) {
+          if (old.type===doc.type && (doc.type!=='personal' || !titleFor(result,old.ids[0]) || doc.ids.includes(old.ids[0]))) old.active = false
+        }
+        state.versions.push(doc)
+      }
+      history(stamp+' · '+ids.map(id=>titleFor(result,id)).join(', ')+' · Версия '+state.revision)
+      if (state.review?.ids.every(id=>approved[id])) state.review = null
+      advance('approved')
+      show('Сохранены документы · Версия '+state.revision)
+    } catch (error) {
+      console.error(error)
+      show('Не удалось сохранить документы. Повторите утверждение.',true)
+    } finally {
+      busy = false
+      selected = previous
+      render()
+    }
+  })
+}
+async function download(format) {
+  const record = savedDocument()
+  const pages = [...$('paper').children]
+  busy = true
+  show('Подготовка файла…')
+  try {
+    const blob = record ? record[format] : format==='pdf' ? await printablePdf(pages) : await editableWorkbook(pages)
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = current.title+' · '+pages[0].querySelector('h2').textContent+' · '+(record?'в. '+record.version:'Предварительно')+(format==='pdf'?'.pdf':'.xlsx')
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    show(record?'Выгружен сохранённый файл · Версия '+record.version:'Подготовлен предварительный файл')
+  } catch (error) {
+    console.error(error)
+    show('Не удалось выгрузить файл. Попробуйте печать.',true)
+  } finally {
+    busy = false
+  }
+}
+</script>
+<script>
+const walks = {
+  correction:['Исправление',0,[
+    ['Проверьте расчёт Иванова при 136 рывках.','Открыть расчёт','row:b0'],
+    ['Сравните места и состав команды при 138 рывках.','Исправить по карточке','correct'],
+    ['Проверьте, кто вошёл в команду.','Открыть командный зачёт','tab:team']
+  ]],
+  merge:['Объединение',1,[
+    ['Сравните места и командные суммы до объединения.','Объединить категории','merge'],
+    ['Проверьте оба выступления Громова.','Открыть расчёт','row:b1'],
+    ['Сверьте список призёров общей группы.','Список призёров','doc:podium'],
+    ['Проверьте, как восстановятся места.','Отменить объединение','merge']
+  ]],
+  review:['Пересмотр',0,[
+    ['Утвердите все готовые категории.','Утвердить категории','approve'],
+    ['Сначала попробуйте исправить утверждённый результат.','Проверить доступ','correct'],
+    ['Получите разрешение на пересмотр.','Открыть рабочую копию','review'],
+    ['Сравните версии и подтвердите исправление.','Исправить по карточке','correct'],
+    ['Посмотрите сохранённую версию.','Открыть историю','tab:history']
+  ]],
+  late:['Поздний допуск',1,[
+    ['До первого выступления объедините две категории.','Объединить категории','merge'],
+    ['Третий участник достиг минимума для отдельной группы.','Допустить участника 76 кг','late'],
+    ['Сохраните группу или отмените объединение.','Начать выступления','start']
+  ]]
+}
+function advance(action) {
+  if (!guide) return
+  const steps = walks[guide][2]
+  if (steps[step]?.[2]===action || (action==='approved' && steps[step]?.[2]==='approve')) step++
+}
+function walkthrough() {
+  const steps = guide && walks[guide][2]
+  return `<details ${guide?'open':''}><summary>Сценарии проверки</summary>
+    <p class="muted">Выбор сценария сбрасывает данные этого турнира.</p>
+    <div class="actions">${Object.entries(walks).map(([id,[name]])=>btn('walk:'+id,name,id===guide)).join('')}
+    ${guide?btn('free','Завершить сценарий'):''}</div>
+    ${steps ? steps[step] ? '<p>'+steps[step][0]+'</p>'+btn('next',steps[step][1]) : notice('Сценарий завершён.') : ''}
+    </details>`
+}
+function render(message) {
+  const result = results(state)
+  const pending = result.groups.filter(g=>!state.approved[g.id]).length
+  const complete = !pending && state.approved.team
+  $('event').value = events.indexOf(current)
+  $('walk').innerHTML = walkthrough()
+  $('tabs').innerHTML = Object.entries(tabs).filter(([id])=>state.started || id==='personal'||id==='history').map(([id,title])=>btn('tab:'+id,title,id===tab)).join('')
+  $('groups').innerHTML = tab==='protocol' ? protocolList(result) :
+    tab==='personal' ? result.groups.filter(g=>state.started || ['a','b','ab'].includes(g.id)).map(g=>btn('group:'+g.id,g.title+'<small>'+label(g.id)+'</small>',g.id===selected)).join('') :
+    '<h3>'+eventTitle()+'</h3><p>'+result.groups.length+' групп · Утверждено '+(result.groups.length-pending)+'</p><p>Команды · '+label('team')+'</p>'
+  $('groups').innerHTML += complete ? state.closed ? notice('Соревнование закрыто') : btn('close','Закрыть соревнование') : ''
+  $('content').innerHTML = tab==='personal' ? personal(result) : tab==='team' ? teamView(result) :
+    tab==='protocol' ? preview(result) : historyView()
+  if (state.review && tab!=='history') {
+    $('content').insertAdjacentHTML('beforeend',`<details open><summary>Изменения после пересмотра</summary>
+      ${changes(state.review.before,state)}<p>Проверьте протоколы и списки призёров. Передайте исправленные документы получателям.</p></details>`)
+  }
+  if (message!==undefined) show(message)
+  fit()
+}
+function selectEvent(index) {
+  current = events[index]
+  state = current.state
+  tab = 'personal'
+  selected = state.merged?'ab':'b'
+  documentType = 'all'
+  archive = null
+  guide = ''
+  step = 0
+}
+function checks() {
+  const groups = state.groups.filter(g=>g.id===selected || (selected==='ab' && ['a','b'].includes(g.id)))
+  const flags = ['Открыт протест','Нужно проверить допуск','Нет основания снижения очков']
+  openForm('Проверки перед утверждением',`<p>Отметьте нерешённые вопросы. Они блокируют только зависимые итоги.</p>
+    ${groups.map(group=>'<h3>'+group.title+'</h3>'+flags.map(text=>`<label><input type="checkbox" name="${group.id}" value="${text}" ${group.issues?.includes(text)?'checked':''}> ${text}</label>`).join('')).join('')}`,
+    'Сохранить',data=>{
+      for (const group of groups) group.issues = data.getAll(group.id)
+      render('Проверки обновлены.')
+    })
+}
+function run(action) {
+  const [key,value] = action.split(':')
+  if (key==='cancel') return dialog.close()
+  if (busy) return
+  if (key==='next') {
+    const target = walks[guide][2][step][2]
+    if (target.startsWith('row:') || ['correct','merge','review','approve'].includes(target)) {
+      tab = 'personal'
+      selected = state.merged ? 'ab' : 'b'
+    }
+    return run(target)
+  }
+  if (key==='walk') {
+    const index = walks[value][1]
+    events[index].state = sample(index===1)
+    selectEvent(index)
+    guide = value
+    if (guide==='late') state.started = false
+  }
+  if (key==='free') guide = ''
+  if (key==='tab' || key==='back') {
+    archive = null
+    tab = value || 'history'
+  }
+  if (key==='group') selected = value
+  if (key==='archive') {
+    archive = state.versions[Number(value)]
+    tab = 'protocol'
+  }
+  if (key==='doc' || key==='categoryDoc' || key==='teamDoc') {
+    tab = 'protocol'
+    archive = null
+    documentType = value || (key==='categoryDoc'?'personal':'team')
+  }
+  if (key==='check') return checks()
+  if (key==='row') explain(value)
+  if (key==='approve' || key==='approveTeam') return approval(key==='approveTeam')
+  if (key==='merge') return merge()
+  if (key==='correct') {
+    correction()
+    if (affected().some(id=>state.approved[id])) advance(action)
+    return render('')
+  }
+  if (key==='review') return review()
+  if (key==='pdf' || key==='excel') return download(key)
+  if (key==='print') return window.print()
+  if (key==='late') {
+    const first = state.groups[0]
+    first.rows.push({...first.rows[0],id:'a2',name:'Петров Семён',weight:76,reps:145,lot:3,platform:3})
+    history('Допущен Петров Семён · 76 кг · До 80 кг')
+    show('Минимум достигнут. Судьи могут сохранить общую группу из 8 участников или восстановить группы из 3 и 5.')
+  }
+  if (key==='start') {
+    state.started = true
+    history('Первое выступление · '+(state.merged?'Общая группа':'Исходные категории'))
+  }
+  if (key==='close') {
+    state.closed = true
+    history('Соревнование закрыто')
+  }
+  advance(action)
+  render(key==='late'?undefined:'')
+}
+$('event').onchange = event => {
+  if (!busy) selectEvent(Number(event.target.value))
+  render('')
+}
+document.onclick = event => {
+  const button = event.target.closest('[data-action]')
+  if (button) {
+    event.preventDefault()
+    run(button.dataset.action)
+  }
+}
+document.oninput = event => {
+  if (event.target.id==='search') $('records').innerHTML = records(event.target.value)
+  if (event.target.id==='original' && !busy) {
+    original = event.target.checked
+    render()
+  }
+}
+window.onresize = fit
+render()
+</script>
+</html>

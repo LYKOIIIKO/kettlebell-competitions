@@ -149,6 +149,7 @@ function preview(){
     ${page==='registration'?`<p><a href="registration-prototype.html?${new URLSearchParams({example:current.day==='2026-10-17'?'ushakov':'christmas',day:new URLSearchParams(location.search).get('day')??today})}">Открыть учебный прототип регистрации →</a></p>`:''}
     ${page==='flows' && startListExample?`<p><a href="start-list-prototype.html?${new URLSearchParams({example:startListExample,day:today})}">Открыть учебный прототип стартовых списков →</a></p>`:''}
     ${page==='performances'?`<p><a href="results-prototype.html?${new URLSearchParams({day:demo??today})}">Открыть учебный прототип ввода результатов →</a></p>`:''}
+    ${(page==='review'||page==='finished') && startListExample?`<p><a href="standings-prototype.html?${new URLSearchParams({event:startListExample,day:demo??today,doc:page==='finished'?'protocol':'personal'})}">Открыть учебный прототип итогов и протоколов →</a></p>`:''}
     <p class="muted">Предпросмотр раздела · Этап меняет секретарь на рабочем столе.</p></article>`
 }
 function render(){

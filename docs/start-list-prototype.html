@@ -43,6 +43,14 @@ tr[data-action=move] td:last-child { position: relative; padding-right: 28px }
 tr[data-action=move]:is(:hover,:focus-within) td:last-child::after {
   content: '↗'; position: absolute; right: 8px; color: #17604d; font-weight: bold
 }
+#flows tr.drop-free { background: #dcf3e6 }
+#flows tr.drop-source, #flows tr.drop-target { background: #c3ead8; outline: 2px solid #17604d; outline-offset: -2px }
+#flows tr.drop-blocked { background: #ffe4dd; outline: 2px solid #a33822; outline-offset: -2px }
+#drop-note {
+  position: fixed; z-index: 2; pointer-events: none; max-width: 360px; padding: 8px 12px;
+  color: white; background: #153e34; border-radius: 6px; font-weight: 600
+}
+#drop-note.blocked { background: #8d3022 }
 #last-move {
   position: sticky; top: 0; z-index: 1; margin-bottom: 12px; padding: 12px 16px;
   background: #dcf3e6; border: 2px solid #17604d; color: #153e34
@@ -107,6 +115,7 @@ dialog [role=alert] { color: #8d3022 }
     <section id="guide" class="panel" aria-label="Шаги проверки" hidden></section>
     <div id="status" class="status" role="status"></div>
   </div>
+  <div id="drop-note" role="status" hidden></div>
   <div id="last-move" class="panel row" hidden>
     <div><div id="move-message" role="status"><strong id="moved-athlete"></strong><span id="move-route"></span></div>
       <small id="undo-reason"></small></div>
@@ -475,13 +484,9 @@ function move(trigger) {
   'Применить', data => {
     const to = Number(data.get('flow'))
     const toSlot = Number(data.get('platform'))
-    const result = moveStart(state, from, fromSlot, to, toSlot)
-    if (result.error) return result.error
-    lastMove = { from, fromSlot, to, toSlot, athlete: entry.athlete, route:
-      place({ flow: from, platform: fromSlot + 1 }) + ' → ' + place({ flow: to, platform: toSlot + 1 }) }
-    state = result.state
+    const error = transfer(from, fromSlot, to, toSlot)
+    if (error) return error
     focusFlow = from
-    status('')
   })
   const flowInput = form.elements.flow
   const platformInput = form.elements.platform
@@ -503,6 +508,16 @@ function move(trigger) {
   flowInput.onchange = showSlots
   platformInput.onchange = showMoveNote
   showSlots()
+}
+
+function transfer(from, fromSlot, to, toSlot) {
+  const result = moveStart(state, from, fromSlot, to, toSlot)
+  if (result.error) return result.error
+  const entry = state.entries[state.flows[from - 1].slots[fromSlot]]
+  lastMove = { from, fromSlot, to, toSlot, athlete: entry.athlete, route:
+    place({ flow: from, platform: fromSlot + 1 }) + ' → ' + place({ flow: to, platform: toSlot + 1 }) }
+  state = result.state
+  status('')
 }
 
 function reverseMove() {
@@ -644,14 +659,14 @@ function renderSchedule(flows) {
     const label = flow.fixed != null ? 'Начат' : 'По плану'
     const slots = flow.slots.map((id, slot) => {
       const entry = state.entries[id]
-      const rowClass = flow.rows[slot] ? 'changed' : ''
-      if (!entry) return '<tr class="' + rowClass + '"><td><b>' + (slot + 1) +
-        '</b></td><td class="muted">Свободно</td><td>—</td><td>—</td><td>—</td></tr>'
-      const movable = flow.fixed == null
-      const action = movable ? ' data-action="move" data-flow="' + flow.num + '" data-slot="' + slot + '"' : ''
+      const movable = entry && flow.fixed == null
+      const action = movable ? ' draggable="true" data-action="move"' : ''
+      const startRow = '<tr' + action + ' data-flow="' + flow.num + '" data-slot="' + slot +
+        '" class="' + (flow.rows[slot] ? 'changed' : '') + '"><td><b>' + (slot + 1) + '</b></td>'
+      if (!entry) return startRow + '<td class="muted">Свободно</td><td>—</td><td>—</td><td>—</td></tr>'
       const name = movable ? '<button class="athlete-name" aria-label="Перенести старт · ' +
         safe(entry.athlete) + ' · ' + entry.exercise + '">' + safe(entry.athlete) + '</button>' : '<b>' + safe(entry.athlete) + '</b>'
-      return '<tr' + action + ' class="' + rowClass + '"><td><b>' + (slot + 1) + '</b></td>' +
+      return startRow +
         '<td>' + name + '<small>' + groups[entry.group] + ' · ' + category(entry) +
           ' · ' + safe(entry.team) + '</small></td><td>' + entry.exercise + (entry.paired ? '<small>Двоеборье</small>' : '') +
           (flow.rests[id] == null ? '' : '<small>Отдых · ' + flow.rests[id] + ' мин</small>') +
@@ -666,7 +681,7 @@ function renderSchedule(flows) {
       (flow.fixed == null ? '<button data-action="time" data-flow="' + flow.num + '">Время</button>' : '') +
       (first?.num === flow.num ? '<button data-action="begin" data-flow="' + flow.num +
         '"' + (problems.length ? ' disabled' : '') + '>Начать поток</button>' : '') + '</div></div>' +
-      (flow.num === first?.num ? '<p class="move-hint"><strong>Нажмите на строку спортсмена</strong>, чтобы выбрать другой поток или помост.</p>' : '') +
+      (flow.num === first?.num ? '<p class="move-hint"><strong>Перетащите строку</strong> на помост в этом или соседнем потоке. <strong>Нажмите на строку</strong>, чтобы выбрать любой поток.</p>' : '') +
       '<table aria-label="Помосты потока ' + flow.num + '"><thead><tr><th>Помост</th><th>ФИО</th><th>Упражнение</th>' +
       '<th>Гиря</th><th>Жребий</th></tr></thead><tbody>' + slots + '</tbody></table></article>'
   }).join('')
@@ -826,6 +841,82 @@ async function download(format) {
     })
   }
 }
+
+let drag = null
+const flowTable = $('flows')
+
+function dropTarget(row) {
+  const to = Number(row.dataset.flow)
+  const toSlot = Number(row.dataset.slot)
+  const { from, fromSlot } = drag
+  if (Math.abs(to - from) > 1) return { error: 'Для другого потока нажмите на строку спортсмена.' }
+  const result = moveStart(state, from, fromSlot, to, toSlot)
+  return { to, toSlot, error: result.error, occupied: Boolean(state.flows[to - 1].slots[toSlot]) }
+}
+
+function clearDropTarget() {
+  drag?.target?.classList.remove('drop-target', 'drop-blocked')
+  if (drag) drag.target = null
+  $('drop-note').hidden = true
+}
+
+function finishDrag() {
+  clearDropTarget()
+  flowTable.querySelectorAll('.drop-free, .drop-source').forEach(row => row.classList.remove('drop-free', 'drop-source'))
+  drag = null
+}
+
+flowTable.addEventListener('dragstart', event => {
+  const source = event.target.closest('tr[data-action=move]')
+  if (!source) return
+  drag = { from: Number(source.dataset.flow), fromSlot: Number(source.dataset.slot), target: null }
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', 'Перенос старта')
+  source.classList.add('drop-source')
+  flowTable.querySelectorAll('tbody tr').forEach(row => {
+    if (!row.dataset.action && !dropTarget(row).error) row.classList.add('drop-free')
+  })
+})
+
+flowTable.addEventListener('dragover', event => {
+  if (!drag) return
+  const row = event.target.closest('tbody tr')
+  if (!row || row.classList.contains('drop-source')) {
+    clearDropTarget()
+    return
+  }
+  event.preventDefault()
+  if (drag.target !== row) {
+    clearDropTarget()
+    drag.target = row
+    drag.proposal = dropTarget(row)
+    const { error, occupied } = drag.proposal
+    row.classList.add(error ? 'drop-blocked' : 'drop-target')
+    const note = $('drop-note')
+    note.textContent = error || (occupied ? 'Поменять местами' : 'Перенести на свободный помост')
+    note.classList.toggle('blocked', Boolean(error))
+    note.hidden = false
+    const bounds = row.getBoundingClientRect()
+    note.style.left = Math.max(8, Math.min(bounds.right - note.offsetWidth, innerWidth - note.offsetWidth - 8)) + 'px'
+    note.style.top = (bounds.top > note.offsetHeight + 8 ? bounds.top - note.offsetHeight - 4 : bounds.bottom + 4) + 'px'
+  }
+  event.dataTransfer.dropEffect = drag.proposal.error ? 'none' : 'move'
+})
+
+flowTable.addEventListener('dragleave', event => {
+  if (drag?.target && !drag.target.contains(event.relatedTarget)) clearDropTarget()
+})
+flowTable.addEventListener('dragend', finishDrag)
+flowTable.addEventListener('drop', event => {
+  if (!drag) return
+  event.preventDefault()
+  const row = event.target.closest('tbody tr')
+  const { from, fromSlot } = drag
+  const target = row === drag.target && drag.proposal
+  finishDrag()
+  if (!target || target.error) return
+  if (!transfer(from, fromSlot, target.to, target.toSlot)) render()
+})
 
 document.addEventListener('click', event => {
   const row = event.target.closest('tr[data-action=move]')

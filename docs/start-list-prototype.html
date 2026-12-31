@@ -35,7 +35,15 @@ button.primary:hover:not(:disabled) { background: #114637 }
 table { width: 100%; border-collapse: collapse; text-align: left }
 th, td { padding: 6px 8px; border-bottom: 1px solid #e1e8e3; vertical-align: middle }
 th { color: #40554a; font-size: 13px; background: #edf2ed }
-td:last-child button { padding: 4px 9px }
+tr[data-action=move] { cursor: pointer }
+tr[data-action=move]:hover, tr[data-action=move]:focus-within { background: #e3ede5 }
+tr.changed[data-action=move]:hover, tr.changed[data-action=move]:focus-within { background: #ffe39b }
+.athlete-name { border: 0; padding: 0; background: transparent; text-align: left }
+tr[data-action=move] td:last-child { position: relative; padding-right: 28px }
+tr[data-action=move]:is(:hover,:focus-within) td:last-child::after {
+  content: '↗'; position: absolute; right: 8px; color: #17604d; font-weight: bold
+}
+#last-move { position: sticky; top: 0; z-index: 1; margin-bottom: 12px; padding: 10px 16px }
 td small { display: block }
 tr.changed { background: #fff0c9 }
 .badge { color: #21513e; background: #e4eee6; border-radius: 4px; font-size: 13px; padding: 3px 7px }
@@ -93,10 +101,15 @@ dialog [role=alert] { color: #8d3022 }
     <section id="guide" class="panel" aria-label="Шаги проверки" hidden></section>
     <div id="status" class="status" role="status"></div>
   </div>
+  <div id="last-move" class="panel row" hidden>
+    <div><span id="move-message" role="status"></span><small id="undo-reason"></small></div>
+    <button id="undo" data-action="undo">Отменить перенос</button>
+  </div>
   <div id="schedule" class="layout">
     <section class="stack" aria-label="Потоки">
       <div class="panel row">
-        <div><strong id="overview"></strong><br><small id="configuration"></small></div>
+        <div><strong id="overview"></strong><br><small id="configuration"></small>
+          <p class="muted">Нажмите на строку спортсмена, чтобы перенести его.</p></div>
         <div class="actions"><button data-action="settings">Настройки</button><button data-action="append">Добавить поток</button></div>
       </div>
       <div id="conflicts" class="panel" hidden></div>
@@ -338,6 +351,7 @@ let state = arrange(sample(params.get('example') === 'christmas' ? 'christmas' :
 let paperFlows = []
 let downloading = false
 let focusFlow = null
+let lastMove = null
 let guide = null
 const walkthroughs = {
   vacancy: [
@@ -436,6 +450,7 @@ function settings() {
     const error = firstProblem(schedule(next))
     if (error) return error
     state = next
+    if (rebuild) lastMove = null
     status(rebuild ? 'Потоки пересобраны. Проверьте назначение помостов.' : 'Настройки применены. Время будущих потоков пересчитано.')
   })
 }
@@ -456,10 +471,11 @@ function move(button) {
     const toSlot = Number(data.get('platform'))
     const result = moveStart(state, from, fromSlot, to, toSlot)
     if (result.error) return result.error
+    lastMove = { from, fromSlot, to, toSlot, message: entry.athlete + ' · ' +
+      place({ flow: from, platform: fromSlot + 1 }) + ' → ' + place({ flow: to, platform: toSlot + 1 }) }
     state = result.state
     focusFlow = from
-    status(entry.athlete + ' · ' + place({ flow: from, platform: fromSlot + 1 }) +
-      ' → ' + place({ flow: to, platform: toSlot + 1 }) + '.')
+    status('')
   })
   const flowInput = form.elements.flow
   const platformInput = form.elements.platform
@@ -481,6 +497,22 @@ function move(button) {
   flowInput.onchange = showSlots
   platformInput.onchange = showMoveNote
   showSlots()
+}
+
+function reverseMove() {
+  const { from, fromSlot, to, toSlot } = lastMove
+  return moveStart(state, to, toSlot, from, fromSlot)
+}
+
+function undoMove() {
+  const result = reverseMove()
+  if (result.error) return
+  state = result.state
+  if (guide?.name === 'vacancy') guide.step = state.issued[1] ? 1 : 0
+  lastMove = null
+  status('Перенос отменён.')
+  render()
+  $('page-title').focus()
 }
 
 function changeTime(num) {
@@ -574,6 +606,12 @@ function eventLinks() {
 }
 
 function renderSchedule(flows) {
+  if (lastMove) {
+    const error = reverseMove().error
+    $('move-message').textContent = lastMove.message
+    $('undo').disabled = Boolean(error)
+    $('undo-reason').textContent = error ? ' · ' + error : ''
+  }
   const entries = Object.values(state.entries)
   const admitted = entries.filter(entry => entry.admitted)
   const count = new Set(admitted.map(entry => entry.athlete)).size
@@ -593,14 +631,18 @@ function renderSchedule(flows) {
     const label = flow.fixed != null ? 'Начат' : 'По плану'
     const slots = flow.slots.map((id, slot) => {
       const entry = state.entries[id]
-      return '<tr class="' + (flow.rows[slot] ? 'changed' : '') + '"><td><b>' + (slot + 1) + '</b></td>' +
-        (entry ? '<td><b>' + safe(entry.athlete) + '</b><small>' + groups[entry.group] + ' · ' + category(entry) +
+      const rowClass = flow.rows[slot] ? 'changed' : ''
+      if (!entry) return '<tr class="' + rowClass + '"><td><b>' + (slot + 1) +
+        '</b></td><td class="muted">Свободно</td><td>—</td><td>—</td><td>—</td></tr>'
+      const movable = flow.fixed == null
+      const action = movable ? ' data-action="move" data-flow="' + flow.num + '" data-slot="' + slot + '"' : ''
+      const name = movable ? '<button class="athlete-name" aria-label="Перенести старт · ' +
+        safe(entry.athlete) + ' · ' + entry.exercise + '">' + safe(entry.athlete) + '</button>' : '<b>' + safe(entry.athlete) + '</b>'
+      return '<tr' + action + ' class="' + rowClass + '"><td><b>' + (slot + 1) + '</b></td>' +
+        '<td>' + name + '<small>' + groups[entry.group] + ' · ' + category(entry) +
           ' · ' + safe(entry.team) + '</small></td><td>' + entry.exercise + (entry.paired ? '<small>Двоеборье</small>' : '') +
           (flow.rests[id] == null ? '' : '<small>Отдых · ' + flow.rests[id] + ' мин</small>') +
-          '</td><td>' + entry.bell + ' кг</td><td>№' + entry.draw + '</td><td>' +
-          (flow.fixed == null ? '<button data-action="move" data-flow="' + flow.num + '" data-slot="' + slot +
-            '" title="Перенести ' + safe(entry.athlete) + '">Перенести</button>' : '—') + '</td>' :
-          '<td class="muted">Свободно</td><td>—</td><td>—</td><td>—</td><td>—</td>') + '</tr>'
+          '</td><td>' + entry.bell + ' кг</td><td>№' + entry.draw + '</td></tr>'
     }).join('')
     return '<article class="flow-card" id="flow-' + flow.num + '"><div class="row"><div>' +
       '<h2 tabindex="-1">Поток ' + flow.num + ' <span class="badge">' + label + '</span></h2>' +
@@ -612,7 +654,7 @@ function renderSchedule(flows) {
       (first?.num === flow.num ? '<button data-action="begin" data-flow="' + flow.num +
         '"' + (problems.length ? ' disabled' : '') + '>Начать поток</button>' : '') + '</div></div>' +
       '<table aria-label="Помосты потока ' + flow.num + '"><thead><tr><th>Помост</th><th>ФИО</th><th>Упражнение</th>' +
-      '<th>Гиря</th><th>Жребий</th><th>Действие</th></tr></thead><tbody>' + slots + '</tbody></table></article>'
+      '<th>Гиря</th><th>Жребий</th></tr></thead><tbody>' + slots + '</tbody></table></article>'
   }).join('')
   const news = new Set()
   flows.filter(flow => flow.pending).forEach(flow => {
@@ -702,6 +744,7 @@ function render() {
   $('to-flows').hidden = !print
   $('to-print').hidden = print
   $('schedule').hidden = print
+  $('last-move').hidden = print || !lastMove
   $('print-wrap').hidden = !print
   const flows = printState(state, schedule(state))
   if (print) renderPaper(flows)
@@ -746,6 +789,7 @@ function openExample(example, walkthrough = null) {
     const next = sample(example)
     const vacancy = walkthrough === 'vacancy'
     state = arrange(vacancy ? { ...next, platforms: 7 } : next)
+    lastMove = null
     guide = walkthrough ? { name: walkthrough, step: 0 } : null
     $('scope').value = 'all'
     view = 'schedule'
@@ -770,6 +814,11 @@ async function download(format) {
 }
 
 document.addEventListener('click', event => {
+  const row = event.target.closest('tr[data-action=move]')
+  if (row) {
+    move(row)
+    return
+  }
   const button = event.target.closest('button')
   if (!button) return
   if (button.dataset.guide) {
@@ -787,7 +836,7 @@ document.addEventListener('click', event => {
   const num = Number(button.dataset.flow)
   switch (button.dataset.action) {
     case 'settings': settings(); break
-    case 'move': move(button); break
+    case 'undo': undoMove(); break
     case 'time': changeTime(num); break
     case 'begin': begin(num); break
     case 'late': lateAdmission(); break

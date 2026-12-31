@@ -71,6 +71,7 @@ article+article{margin-top:14px}
 <div class="flex"><h1>Итоги и протоколы</h1><select id="event" aria-label="Турнир"></select></div>
 <p class="muted">Как проверить место спортсмена, вклад в команду и изменения в протоколе после пересмотра?</p>
 <div id="walk"></div>
+<div id="summary" class="muted"></div>
 <nav id="tabs"></nav>
 <div id="status" role="status"></div>
 <div class="layout"><aside id="groups"></aside><section id="content"></section></div>
@@ -97,6 +98,7 @@ function group(id, discipline, division, limit, method, entries) {
   const title = [discipline, division, limit && category(limit)].filter(Boolean).join(' · ')
   const rows = entries.map(([name, team, weight, bell, reps, jerk, lot], index) => ({
     name, team, weight, bell, reps, jerk, lot:lot ?? index+1, original:title,
+    limit, discipline, division, minutes:discipline==='Двоеборье'?10:12,
     flow:1, platform:index+1, id:id+index
   }))
   return {id, discipline, division, limit, method, title, rows}
@@ -221,10 +223,42 @@ function results(state) {
   const groups = groupsOf(state).map(calculate)
   return {groups, ...teamResults(state, groups)}
 }
-function norm(row, group) {
-  if (group.method !== 'points') return 'Нет подходящего норматива'
-  const threshold = group.limit === 90 ? 140 : 145
-  return 'Учебный порог ' + threshold + ' очков · ' + (row.score >= threshold ? 'порог выполнен' : 'порог не достигнут')
+const trainingTable = [
+  {discipline:'Двоеборье',division:men,minutes:10,bell:24,limit:75,min:0,threshold:145},
+  {discipline:'Двоеборье',division:men,minutes:10,bell:24,limit:90,min:75,threshold:140},
+  {discipline:'Рывок',division:men,minutes:12,bell:24,limit:80,min:0,threshold:145},
+  {discipline:'Рывок',division:men,minutes:12,bell:24,limit:90,min:80,threshold:150}
+]
+function norm(row) {
+  const rule = trainingTable.find(entry=>entry.discipline===row.discipline && entry.division===row.division &&
+    entry.minutes===row.minutes && entry.bell===row.bell && entry.limit===row.limit &&
+    row.weight>=entry.min && row.weight<entry.limit)
+  if (!rule || row.reps===null) return 'Нет подходящего норматива'
+  const biathlon = row.discipline==='Двоеборье'
+  const value = biathlon ? row.jerk + row.reps/2 : row.reps
+  return 'Учебный порог '+rule.threshold+(biathlon?' очков':' подъёмов')+' · '+
+    (value>=rule.threshold?'порог выполнен':'порог не достигнут')
+}
+function affected(source) {
+  if (!source.christmas) return ['b','r','team']
+  return source.merged ? ['ab','team'] : ['a','b','team']
+}
+function corrected(source, value) {
+  const groups = structuredClone(source.groups)
+  for (const group of groups.filter(g=>['b','r'].includes(g.id))) group.rows[0].reps = value
+  return {...source,groups}
+}
+function beginReview(source) {
+  const ids = affected(source)
+  const before = structuredClone({...source,versions:[],review:null})
+  const approved = {...source.approved}
+  for (const id of ids) delete approved[id]
+  return {...source,approved,review:{ids,before},closed:false,revision:source.revision+1}
+}
+function changeGroups(source, name) {
+  const next = {...source,merged:!source.merged,name}
+  if (source.review) next.review = {...source.review,ids:affected(next)}
+  return next
 }
 </script>
 <script>
@@ -302,7 +336,7 @@ function personal(result) {
     <p class="muted">Выберите спортсмена, чтобы проверить расчёт, исходную категорию и норматив.</p>
     <div class="actions">
     ${!locked && state.started && !group.problems.length ? btn('approve','Утвердить категорию') : ''}
-    ${locked && affected().includes(selected) && !state.review ? btn('review','Разрешить пересмотр') : ''}
+    ${affected(state).includes(selected) && !state.review && affected(state).some(id=>state.approved[id]) ? btn('review','Разрешить пересмотр') : ''}
     ${state.started ? btn('categoryDoc','Протокол категории') : ''}
     ${state.started && !locked ? btn('check','Проверки перед утверждением') : ''}
     </div>`
@@ -315,8 +349,8 @@ function explain(id) {
     ${attempts.map(item=>`<h3>Поток ${item.flow} · Помост ${item.platform} · Жребий № ${item.lot}</h3>
     <p>${item.reps===null?'Нет карточки':item.formula+' = '+fmt(item.score)+' · '+titles[group.method]}<br>
     ${item.place ? 'Место '+item.place+' · ' : ''}${item.reason}</p>
-    <p>Гиря ${kg(item.bell)} · ${item.original} · ${state.christmas?'12':'10'} мин</p>
-    <p>${norm(item,group)}</p>`).join('')}
+    <p>Гиря ${kg(item.bell)} · ${item.original} · ${item.minutes} мин</p>
+    <p>${norm(item)}</p>`).join('')}
     <small>Учебная таблица №1. Проверяем фактическое выступление по исходной категории. Разряд требует отдельного подтверждения.</small>`)
 }
 function teamView(result) {
@@ -337,10 +371,17 @@ function teamView(result) {
 function comparison(source) {
   const groups = results(source).groups
   return '<p>Учебный расчёт · 5 очков за первое место, 4 за второе, далее по убыванию до нуля. Для подъёмов и тоннажа берём фактические результаты.</p>'+
+    '<label>Проверить вклад каждого спортсмена<select id="method">'+Object.entries(modes).map(([key,title])=>'<option value="'+key+'">'+title+'</option>').join('')+'</select></label>'+
+    '<div id="contributions">'+contributions(source,'places')+'</div>'+
     table(['Способ',north,south],Object.keys(modes).map(mode=>{
       const teams = teamResults(source,groups,mode).teams
       return [modes[mode],...[north,south].map(name=>teamFormula(teams.find(t=>t.name===name)))]
     }))
+}
+function contributions(source,method) {
+  const teams = teamResults(source,results(source).groups,method).teams
+  return table(['Команда','Спортсмен','Место','Подъёмы','Тоннаж, кг','Вклад'],teams.flatMap(team=>
+    team.selected.map(row=>[team.name,row.name,row.place,row.lifts,fmt(row.tons),fmt(row.value)])))
 }
 function changes(before,after) {
   const old = results(before), next = results(after)
@@ -358,18 +399,14 @@ function changes(before,after) {
     table(['Команда','Было','Стало'],next.teams.map(team=>[team.name,
       teamFormula(old.teams.find(t=>t.name===team.name)),teamFormula(team)]))
 }
-function affected() {
-  return state.christmas ? [state.merged?'ab':'a',...state.merged?[]:['b'],'team'] : ['b','r','team']
-}
 function correction() {
   const old = state.groups[1].rows[0].reps
   const value = old === 136 ? 138 : 136
-  const next = {...state, groups:structuredClone(state.groups)}
-  for (const group of next.groups.filter(g=>['b','r'].includes(g.id))) group.rows[0].reps = value
-  const blocked = affected().some(id=>state.approved[id])
+  const next = corrected(state,value)
+  const blocked = affected(state).some(id=>state.approved[id])
   const message = 'Иванов · Рывок '+old+' → '+value+' · Толчок 71'
   openForm('Исправление по карточке',`<p>${message}</p>${changes(state,next)}
-    <p>${norm(calculate(next.groups[1]).rows.find(r=>r.id==='b0'),next.groups[1])}</p>
+    <p>${norm(next.groups[1].rows[0])}</p>
     ${blocked ? warn('Сначала получите разрешение на пересмотр утверждённых итогов.') : '<label><input type="checkbox" required> Судьи подтвердили исправление</label>'}`,
     blocked?'':'Подтвердить',()=>{
       state.groups = next.groups
@@ -381,7 +418,7 @@ function correction() {
 function merge() {
   const next = {...state, merged:!state.merged}
   const title = next.merged ? 'Объединить категории' : 'Отменить объединение'
-  const blocked = affected().some(id=>state.approved[id])
+  const blocked = affected(state).some(id=>state.approved[id])
   const counts = state.groups.slice(0,2).map(g=>g.rows.length).join(' + ')
   const duplicate = state.groups[1].rows.filter(r=>r.name==='Громов Артём')
   openForm(title,`<p>Мужчины · Рывок · 24 кг · До 80 и до 90 кг · ${counts} участников</p>
@@ -393,10 +430,8 @@ function merge() {
       ${next.merged ? '<label>Название группы<input name="name" required maxlength="28" value="'+xmlText(state.name).replaceAll('"','&quot;')+'"></label>' : person('Причина отмены','reason')}
       ${next.merged || state.started ? person('Решение судейской коллегии','judge') : ''}
       ${person('Секретарь','secretary')}`}`,blocked?'':'Подтвердить',data=>{
-    if (next.merged) state.name = data.get('name').trim()
-    state.merged = next.merged
+    Object.assign(state,changeGroups(state,next.merged ? data.get('name').trim() : state.name))
     selected = state.merged?'ab':'a'
-    if (state.review) state.review.ids = affected()
     history([title,xmlText(state.name),'До 80 и до 90 кг',counts,
       data.has('judge') ? 'Судьи · '+xmlText(data.get('judge')) : 'До первого выступления',
       'Секретарь · '+xmlText(data.get('secretary')),
@@ -406,14 +441,11 @@ function merge() {
   })
 }
 function review() {
-  const ids = affected()
+  const ids = affected(state)
   openForm('Разрешить пересмотр',`<p>Рабочая копия · ${ids.map(id=>titleFor(results(state),id)).join(', ')}</p>
     <p>После изменения проверьте протоколы, нормативы и списки призёров. Сохранённые документы доступны в истории.</p>
     ${person('Уполномоченное лицо','judge')}`,'Открыть рабочую копию',data=>{
-    state.review = {ids, before:structuredClone({...state,versions:[],review:null})}
-    state.closed = false
-    state.revision++
-    for (const id of ids) delete state.approved[id]
+    Object.assign(state,beginReview(state))
     history('Пересмотр · '+xmlText(data.get('judge')))
     advance('review')
     render('Рабочая копия открыта. Сравните изменения перед утверждением.')
@@ -637,13 +669,17 @@ function advance(action) {
   const steps = walks[guide][2]
   if (steps[step]?.[2]===action || (action==='approved' && steps[step]?.[2]==='approve')) step++
 }
+function currentStep() {
+  return guide && walks[guide][2][step]
+}
 function walkthrough() {
-  const steps = guide && walks[guide][2]
+  const active = currentStep()
   return `<details ${guide?'open':''}><summary>Сценарии проверки</summary>
     <p class="muted">Выбор сценария сбрасывает данные этого турнира.</p>
-    <div class="actions">${Object.entries(walks).map(([id,[name]])=>btn('walk:'+id,name,id===guide)).join('')}
+    <div class="actions" role="tablist" aria-label="Сценарии">${Object.entries(walks).map(([id,[name]])=>
+      `<button role="tab" data-action="walk:${id}" aria-selected="${id===guide}" aria-pressed="${id===guide}">${name}</button>`).join('')}
     ${guide?btn('free','Завершить сценарий'):''}</div>
-    ${steps ? steps[step] ? '<p>'+steps[step][0]+'</p>'+btn('next',steps[step][1]) : notice('Сценарий завершён.') : ''}
+    ${guide ? '<div role="tabpanel">'+(active ? '<p>'+active[0]+'</p>'+btn('next',active[1]) : notice('Сценарий завершён.'))+'</div>' : ''}
     </details>`
 }
 function render(message) {
@@ -651,6 +687,10 @@ function render(message) {
   const pending = result.groups.filter(g=>!state.approved[g.id]).length
   const complete = !pending && state.approved.team
   $('event').value = events.indexOf(current)
+  $('summary').textContent = state.started ?
+    'Версия '+state.revision+' · Личные итоги утверждены в '+(result.groups.length-pending)+' из '+result.groups.length+' групп · Команды — '+label('team')+
+    (state.review?' · Идёт пересмотр':'')+(state.closed?' · Соревнование закрыто':'') :
+    'До первого выступления · '+(state.merged?'Общая группа':'Исходные категории')
   $('walk').innerHTML = walkthrough()
   $('tabs').innerHTML = Object.entries(tabs).filter(([id])=>state.started || id==='personal'||id==='history').map(([id,title])=>btn('tab:'+id,title,id===tab)).join('')
   $('groups').innerHTML = tab==='protocol' ? protocolList(result) :
@@ -660,8 +700,13 @@ function render(message) {
   $('content').innerHTML = tab==='personal' ? personal(result) : tab==='team' ? teamView(result) :
     tab==='protocol' ? preview(result) : historyView()
   if (state.review && tab!=='history') {
+    const originalIds = affected(state.review.before)
+    const affectedDocs = state.versions.filter(doc=>doc.active && doc.ids.some(id=>originalIds.includes(id)))
     $('content').insertAdjacentHTML('beforeend',`<details open><summary>Изменения после пересмотра</summary>
-      ${changes(state.review.before,state)}<p>Проверьте протоколы и списки призёров. Передайте исправленные документы получателям.</p></details>`)
+      ${changes(state.review.before,state)}
+      <h3>Документы для замены</h3>
+      ${affectedDocs.length ? '<ul>'+affectedDocs.map(doc=>'<li>'+doc.title+' · Версия '+doc.version+'</li>').join('')+'</ul>' : '<p>Все затронутые документы обновлены.</p>'}
+      <p>Передайте исправленные документы получателям.</p></details>`)
   }
   if (message!==undefined) show(message)
   fit()
@@ -691,7 +736,7 @@ function run(action) {
   if (key==='cancel') return dialog.close()
   if (busy) return
   if (key==='next') {
-    const target = walks[guide][2][step][2]
+    const target = currentStep()[2]
     if (target.startsWith('row:') || ['correct','merge','review','approve'].includes(target)) {
       tab = 'personal'
       selected = state.merged ? 'ab' : 'b'
@@ -726,7 +771,7 @@ function run(action) {
   if (key==='merge') return merge()
   if (key==='correct') {
     correction()
-    if (affected().some(id=>state.approved[id])) advance(action)
+    if (affected(state).some(id=>state.approved[id])) advance(action)
     return render('')
   }
   if (key==='review') return review()
@@ -761,6 +806,7 @@ document.onclick = event => {
   }
 }
 document.oninput = event => {
+  if (event.target.id==='method') $('contributions').innerHTML = contributions(state,event.target.value)
   if (event.target.id==='search') $('records').innerHTML = records(event.target.value)
   if (event.target.id==='original' && !busy) {
     original = event.target.checked

@@ -455,9 +455,9 @@ function settings() {
   })
 }
 
-function move(button) {
-  const from = Number(button.dataset.flow)
-  const fromSlot = Number(button.dataset.slot)
+function move(trigger) {
+  const from = Number(trigger.dataset.flow)
+  const fromSlot = Number(trigger.dataset.slot)
   const entry = state.entries[state.flows[from - 1].slots[fromSlot]]
   const targets = state.flows.filter(flow => flow.fixed == null)
   const options = targets.map(flow => '<option value="' + flow.num + '"' +

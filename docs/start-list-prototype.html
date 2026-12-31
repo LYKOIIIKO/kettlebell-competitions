@@ -513,12 +513,18 @@ function reverseMove() {
 function undoMove() {
   const result = reverseMove()
   if (result.error) return
+  const { from, fromSlot } = lastMove
+  const originalRow = () => $('flow-' + from).querySelector('tbody').rows[fromSlot]
+  const top = originalRow().getBoundingClientRect().top
   state = result.state
   if (guide?.name === 'vacancy') guide.step = state.issued[1] ? 1 : 0
   lastMove = null
   status('Перенос отменён.')
   render()
-  $('page-title').focus()
+  const row = originalRow()
+  row.querySelector('.athlete-name').focus({ preventScroll: true })
+  // Keep the platform in place when the sticky message disappears.
+  window.scrollBy(0, row.getBoundingClientRect().top - top)
 }
 
 function changeTime(num) {

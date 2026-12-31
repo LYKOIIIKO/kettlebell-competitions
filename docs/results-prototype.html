@@ -109,13 +109,13 @@ const results = (() => {
     return { total, hands: counts.length === 2 ? counts : null }
   }
 
-  function next(rows, current) {
+  function nextMissing(rows, current) {
     const flow = rows.filter(row => row.flow === current.flow)
     const index = flow.indexOf(current)
     return [...flow.slice(index + 1), ...flow.slice(0, index)].find(row => row.result === null)
   }
 
-  function save(row, result, time, reason) {
+  function recordChange(row, result, time, reason) {
     const change = { before: row.result, after: result, time, reason }
     return { ...row, result, history: [change, ...row.history] }
   }
@@ -133,7 +133,7 @@ const results = (() => {
       snatch: rank(person => person.snatch)
     }
   }
-  return { read, next, save, standings }
+  return { read, nextMissing, recordChange, standings }
 })()
 </script>
 <script>
@@ -181,14 +181,14 @@ const steps = {
     ['Сравните рабочую копию с утверждёнными итогами.']
   ]
 }
-let rows, current, scenario, step, approved, reviewing, baseline
+let rows, current, scenario, step, approved, reviewing, originalStandings
 
 function start(name) {
   scenario = name
   step = 0
   approved = name === 'review'
   reviewing = false
-  baseline = null
+  originalStandings = null
   rows = sample.map(([flow, athlete, exercise, weight, mode, total], index) => ({
     flow, athlete, exercise, weight, mode,
     platform: index + 1 - sample.findIndex(start => start[0] === flow),
@@ -383,9 +383,11 @@ function save(result, reason = '') {
   const index = rows.indexOf(current)
   const initial = !current.result
   const time = new Date().toLocaleString('ru-RU')
-  rows[index] = results.save(current, result, time, reason)
-  if (current.flow === 3 && !baseline) baseline = current.result
-  const next = initial && results.next(rows, current)
+  rows[index] = results.recordChange(current, result, time, reason)
+  if (current.flow === 3 && !originalStandings) {
+    originalStandings = results.standings(current.result.total)
+  }
+  const next = initial && results.nextMissing(rows, current)
   const message = `Помост ${current.platform} · ${current.athlete.split(' ')[0]} · ${value(result)} · Сохранено`
   select(next || rows[index], message + (initial && !next ? ' · Поток заполнен' : ''))
   if (initial && !next) $('flow').focus()
@@ -419,8 +421,8 @@ function renderHistory() {
 function renderImpact() {
   $('impact').hidden = current.flow !== 3
   if (current.flow !== 3) return
-  const before = results.standings((baseline || current.result).total)
   const after = results.standings(current.result.total)
+  const before = originalStandings || after
   const table = (title, key) => {
     const cell = (ranking, name) => {
       const index = ranking.findIndex(person => person.name === name)
@@ -442,7 +444,7 @@ function renderImpact() {
     ${table('Двоеборье · Очки', 'biathlon')}
     ${table('Отдельный рывок · Подъёмы', 'snatch')}
     <small>При равенстве выше спортсмен с меньшим собственным весом. Иванов 79 кг, Петров 78 кг.</small>
-    ${baseline ? '<p class="warn">Проверьте командный отбор, нормативы и отпечатанные списки призёров.</p>' : ''}`
+    ${originalStandings ? '<p class="warn">Проверьте командный отбор, нормативы и отпечатанные списки призёров.</p>' : ''}`
 }
 
 document.querySelectorAll('[data-case]').forEach(button => button.onclick = () => start(button.dataset.case))

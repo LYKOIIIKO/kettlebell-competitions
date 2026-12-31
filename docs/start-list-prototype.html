@@ -43,7 +43,13 @@ tr[data-action=move] td:last-child { position: relative; padding-right: 28px }
 tr[data-action=move]:is(:hover,:focus-within) td:last-child::after {
   content: '↗'; position: absolute; right: 8px; color: #17604d; font-weight: bold
 }
-#last-move { position: sticky; top: 0; z-index: 1; margin-bottom: 12px; padding: 10px 16px }
+#last-move {
+  position: sticky; top: 0; z-index: 1; margin-bottom: 12px; padding: 12px 16px;
+  background: #dcf3e6; border: 2px solid #17604d; color: #153e34
+}
+#move-message strong { display: block; font-size: 17px }
+#undo-reason { display: block; color: #633d10 }
+.flow-card .move-hint { margin-top: 14px; color: #153e34 }
 td small { display: block }
 tr.changed { background: #fff0c9 }
 .badge { color: #21513e; background: #e4eee6; border-radius: 4px; font-size: 13px; padding: 3px 7px }
@@ -102,14 +108,14 @@ dialog [role=alert] { color: #8d3022 }
     <div id="status" class="status" role="status"></div>
   </div>
   <div id="last-move" class="panel row" hidden>
-    <div><span id="move-message" role="status"></span><small id="undo-reason"></small></div>
-    <button id="undo" data-action="undo">Отменить перенос</button>
+    <div><div id="move-message" role="status"><strong id="moved-athlete"></strong><span id="move-route"></span></div>
+      <small id="undo-reason"></small></div>
+    <button id="undo" class="primary" data-action="undo">Отменить перенос</button>
   </div>
   <div id="schedule" class="layout">
     <section class="stack" aria-label="Потоки">
       <div class="panel row">
-        <div><strong id="overview"></strong><br><small id="configuration"></small>
-          <p class="muted">Нажмите на строку спортсмена, чтобы перенести его.</p></div>
+        <div><strong id="overview"></strong><br><small id="configuration"></small></div>
         <div class="actions"><button data-action="settings">Настройки</button><button data-action="append">Добавить поток</button></div>
       </div>
       <div id="conflicts" class="panel" hidden></div>
@@ -471,7 +477,7 @@ function move(trigger) {
     const toSlot = Number(data.get('platform'))
     const result = moveStart(state, from, fromSlot, to, toSlot)
     if (result.error) return result.error
-    lastMove = { from, fromSlot, to, toSlot, message: entry.athlete + ' · ' +
+    lastMove = { from, fromSlot, to, toSlot, athlete: entry.athlete, route:
       place({ flow: from, platform: fromSlot + 1 }) + ' → ' + place({ flow: to, platform: toSlot + 1 }) }
     state = result.state
     focusFlow = from
@@ -608,9 +614,10 @@ function eventLinks() {
 function renderSchedule(flows) {
   if (lastMove) {
     const error = reverseMove().error
-    $('move-message').textContent = lastMove.message
+    $('moved-athlete').textContent = lastMove.athlete
+    $('move-route').textContent = lastMove.route
     $('undo').disabled = Boolean(error)
-    $('undo-reason').textContent = error ? ' · ' + error : ''
+    $('undo-reason').textContent = error || ''
   }
   const entries = Object.values(state.entries)
   const admitted = entries.filter(entry => entry.admitted)
@@ -653,6 +660,7 @@ function renderSchedule(flows) {
       (flow.fixed == null ? '<button data-action="time" data-flow="' + flow.num + '">Время</button>' : '') +
       (first?.num === flow.num ? '<button data-action="begin" data-flow="' + flow.num +
         '"' + (problems.length ? ' disabled' : '') + '>Начать поток</button>' : '') + '</div></div>' +
+      (flow.num === first?.num ? '<p class="move-hint"><strong>Нажмите на строку спортсмена</strong>, чтобы выбрать другой поток или помост.</p>' : '') +
       '<table aria-label="Помосты потока ' + flow.num + '"><thead><tr><th>Помост</th><th>ФИО</th><th>Упражнение</th>' +
       '<th>Гиря</th><th>Жребий</th></tr></thead><tbody>' + slots + '</tbody></table></article>'
   }).join('')

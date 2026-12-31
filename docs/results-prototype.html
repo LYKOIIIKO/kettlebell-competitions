@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ввод результатов · Гиревой спорт</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f1f3ef; color: #202b26; font: 15px/1.45 "Segoe UI", sans-serif }
+header { background: #153e34; color: white }
+main, .bar { max-width: 1210px; margin: auto; padding: 16px 24px }
+.bar, .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.bar a { color: white }
+h1, h2, h3, p { margin: 0 0 8px }
+h1 { font-size: 30px }
+h2 { font-size: 20px }
+h3 { font-size: 16px }
+small, .muted { color: #4e6157 }
+button, input, select { font: inherit; padding: 8px 10px; border: 1px solid #a8b8ae; border-radius: 6px; color: inherit; background: white }
+button { cursor: pointer; font-weight: 600 }
+button:hover { background: #e3ede5 }
+.primary, button[aria-pressed=true] { background: #17604d; color: white; border-color: #17604d }
+.primary:hover, button[aria-pressed=true]:hover { background: #114637 }
+:focus-visible { outline: 3px solid #b57714; outline-offset: 2px }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start }
+section, dialog { background: white; border: 1px solid #d4ded6; border-radius: 10px; padding: 16px; color: inherit }
+section + section, details, #guide { margin-top: 12px }
+#guide { background: #e4eee6; padding: 10px 14px; border-radius: 8px }
+#status { min-height: 24px; margin: 10px 0; color: #17604d; font-weight: 600 }
+#list button { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 0; border-top: 1px solid #dfe6e0; padding: 11px 6px }
+#list button[aria-current=true] { background: #dcf3e6; box-shadow: inset 4px 0 #17604d }
+#list small { display: block; font-weight: 400 }
+#list { margin-top: 10px }
+.number { text-align: center; font-size: 19px }
+.value { text-align: right; font-variant-numeric: tabular-nums }
+.warn { color: #744600; background: #fff0c9; padding: 3px 7px; border-radius: 4px }
+.zero { color: #932e18 }
+.fields { display: flex; gap: 10px; margin: 14px 0 }
+.fields label { flex: 1; min-width: 0 }
+.fields input { display: block; width: 100%; margin-top: 4px; font-size: 24px; font-weight: 600 }
+#sum { font-size: 18px; font-weight: 600 }
+#entry .actions { margin-top: 12px }
+[role=alert] { color: #932e18; font-weight: 600 }
+dialog { width: min(460px, 92vw); padding: 22px }
+dialog::backdrop { background: #172b25a0 }
+dialog label { display: block; margin: 14px 0 }
+dialog input[type=text] { width: 100% }
+summary { font-weight: 600; cursor: pointer }
+table { border-collapse: collapse; width: 100%; text-align: left; margin: 8px 0 }
+td, th { padding: 6px; border-bottom: 1px solid #dfe6e0 }
+th { font-size: 13px; background: #edf2ed }
+td:last-child, th:last-child { text-align: right }
+.changed { background: #fff0c9 }
+.history { padding: 12px 0; border-top: 1px solid #dfe6e0; overflow-wrap: anywhere }
+[hidden] { display: none !important }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr }
+  main, .bar { padding: 12px }
+  section { padding: 12px }
+  #list button { grid-template-columns: 24px 1fr auto; font-size: 14px }
+  input[type=search] { width: 100% }
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><strong>Рабочий стол секретаря</strong><a id="home" href="home-prototype.html">← На рабочий стол</a></div></header>
+<main>
+  <h1>Ввод результатов</h1>
+  <p class="muted">Прототип №42 · Вымышленные данные · Перезагрузка и запуск сценария сбрасывают изменения</p>
+  <p>Успеете ли вы перенести результат за 10 секунд, заметить пропуск и проверить исправление?</p>
+  <nav class="actions" aria-label="Сценарии">
+    <button data-case="free">Свободный ввод</button>
+    <button data-case="cards">Карточки по порядку</button>
+    <button data-case="zero">Пропуск и ноль</button>
+    <button data-case="edit">Исправление по карточке</button>
+    <button data-case="review">После утверждения</button>
+  </nav>
+  <div id="guide" class="row" hidden></div>
+  <div id="status" role="status"></div>
+  <div class="layout">
+    <div>
+      <section aria-label="Выступления">
+        <div class="row">
+          <label>Поток <select id="flow"></select></label>
+          <strong id="count"></strong>
+          <input id="search" type="search" placeholder="Поиск по фамилии" aria-label="Поиск по фамилии во всех потоках">
+        </div>
+        <div id="list"></div>
+      </section>
+      <section id="impact" hidden></section>
+    </div>
+    <div>
+      <section id="entry" aria-label="Карточка участника"></section>
+      <section id="history" hidden></section>
+    </div>
+  </div>
+</main>
+<dialog aria-labelledby="question"><form id="confirm"></form></dialog>
+<script>
+const results = (() => {
+  function read(fields) {
+    if (fields.every(value => value === '')) return 'Поле пустое. Введите число подъёмов или выберите отметку.'
+    if (fields.includes('')) return 'Уточните число подъёмов второй руки. Если подъёмов нет, введите 0.'
+    if (fields.some(value => !/^\d+$/.test(value))) return 'Введите целое число подъёмов от 0 без знака.'
+    const counts = fields.map(Number)
+    const total = counts.reduce((sum, count) => sum + count, 0)
+    if (!Number.isSafeInteger(total)) return 'Слишком большое число. Сверьте карточку.'
+    return { total, hands: counts.length === 2 ? counts : null }
+  }
+
+  function nextMissing(rows, current) {
+    const flow = rows.filter(row => row.flow === current.flow)
+    const index = flow.indexOf(current)
+    return [...flow.slice(index + 1), ...flow.slice(0, index)].find(row => row.result === null)
+  }
+
+  function recordChange(row, result, time, reason) {
+    const change = { before: row.result, after: result, time, reason }
+    return { ...row, result, history: [change, ...row.history] }
+  }
+
+  function standings(snatch) {
+    const athletes = [
+      { name: 'Иванов', jerk: 71, snatch, weight: 79 },
+      { name: 'Петров', jerk: 70, snatch: 139, weight: 78 }
+    ]
+    const rank = score => athletes.map(person => ({ ...person, score: score(person) }))
+      .filter(person => person.score > 0)
+      .sort((a, b) => b.score - a.score || a.weight - b.weight)
+    return {
+      biathlon: rank(person => person.snatch ? person.jerk + person.snatch / 2 : 0),
+      snatch: rank(person => person.snatch)
+    }
+  }
+  return { read, nextMissing, recordChange, standings }
+})()
+</script>
+<script>
+const $ = id => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+const day = new URLSearchParams(location.search).get('day') || '2027-01-09'
+$('home').href = 'home-prototype.html?' + new URLSearchParams({ day })
+const ivan = 'Иванов Иван Сергеевич'
+const snatch = 'Рывок'
+const sample = [
+  [1, 'Иванов Николай Сергеевич', 'Толчок', 24],
+  [1, 'Петров Павел Андреевич', 'Длинный цикл', 32],
+  [1, 'Соколова Анна Игоревна', 'Армейский рывок', 16],
+  [1, 'Орлова Мария Викторовна', snatch, 16, 'hands'],
+  [1, 'Козлов Алексей Олегович', snatch, 24, 'total'],
+  [1, 'Сидоров Олег Павлович', 'Толчок', 32],
+  [2, ivan, snatch, 16, 'hands'],
+  [2, 'Петров Илья Андреевич', snatch, 24, 'total'],
+  [2, 'Зайцев Максим Игоревич', 'Длинный цикл', 24],
+  [3, ivan, snatch, 24, 'total', 136]
+]
+const steps = {
+  cards: [
+    ['Пришла карточка с помоста 1. Enter переведёт к следующему пропуску.', 'Записать 71', () => enter('71')],
+    ['Проверьте ФИО и упражнение на помосте 2.', 'Записать 54', () => enter('54')],
+    ['Карточка с помоста 4 пришла раньше третьей.', 'Выбрать помост 4', () => select(rows[3])],
+    ['Сложите подъёмы обеих рук.', 'Записать 42 и 38', () => enter('42', '38')],
+    ['Помост 3 остался пустым. Его видно в списке и счётчике.']
+  ],
+  zero: [
+    ['На карточке указан результат только левой руки.', 'Ввести 35 и оставить пропуск', () => enter('35', '')],
+    ['Уточните результат. Судья подтвердил ноль правой рукой.', 'Записать 0 справа', () => enter('35', '0')],
+    ['На помосте 5 судья засчитал ноль подъёмов.', 'Ввести 0', () => enter('0')],
+    ['Сверьте ноль, пустые поля и отдельные отметки.']
+  ],
+  edit: [
+    ['Категория завершена. В карточке Иванова 138 подъёмов.', 'Исправить 136 на 138', () => enter('138')],
+    ['Сверьте очки и места. В истории можно вернуть прежнее значение.', 'Восстановить 136', () => restore(0)],
+    ['Восстановление добавило запись. Проверьте историю и рабочие итоги.']
+  ],
+  review: [
+    ['Итоги утверждены. Попробуйте изменить решение судей.', 'Проверить доступ', () => enter('138')],
+    ['Уполномоченное лицо разрешило пересмотр рывка Иванова.', 'Открыть рабочую копию', openReview],
+    ['Для изменения решения требуется подтверждение судей.', 'Предложить 138', () => enter('138')],
+    ['Сравните рабочую копию с утверждёнными итогами.']
+  ]
+}
+let rows, current, scenario, step, approved, reviewing, originalStandings
+
+function start(name) {
+  scenario = name
+  step = 0
+  approved = name === 'review'
+  reviewing = false
+  originalStandings = null
+  rows = sample.map(([flow, athlete, exercise, weight, mode, total], index) => ({
+    flow, athlete, exercise, weight, mode,
+    platform: index + 1 - sample.findIndex(start => start[0] === flow),
+    result: total ? { total } : null, history: []
+  }))
+  $('flow').innerHTML = [1, 2, 3].map(n => `<option value="${n}">${n}${n === 3 ? ' · Категория завершена' : ''}</option>`).join('')
+  document.querySelectorAll('[data-case]').forEach(button => button.setAttribute('aria-pressed', button.dataset.case === name))
+  select(rows[name === 'zero' ? 3 : ['edit', 'review'].includes(name) ? rows.length - 1 : 0])
+  showStep()
+}
+
+function showStep() {
+  const instruction = steps[scenario]?.[step]
+  $('guide').hidden = !instruction
+  if (!instruction) return
+  const [message, label, action] = instruction
+  $('guide').innerHTML = `<span>${message}</span>${label ? '<button>' + label + '</button>' : ''}`
+  if (action) $('guide').querySelector('button').onclick = () => {
+    action()
+    if (dialog.open) {
+      dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'saved') {
+          step++
+          showStep()
+        }
+      }, { once: true })
+      return
+    }
+    step++
+    showStep()
+  }
+}
+
+function freePlay() {
+  if (scenario === 'free') return
+  scenario = 'free'
+  $('guide').hidden = true
+  document.querySelectorAll('[data-case]').forEach(button => button.setAttribute('aria-pressed', button.dataset.case === 'free'))
+}
+
+function description(row) {
+  return `${row.exercise} · ${row.weight} кг${row.mode === 'hands' ? ' · По рукам' : ''}`
+}
+
+function value(result) {
+  if (!result) return 'Пропуск'
+  if (result.mark) return result.mark
+  return result.hands ? result.hands.join(' + ') + ' = ' + result.total : String(result.total)
+}
+
+function renderList() {
+  const query = $('search').value.trim().toLowerCase()
+  const flow = rows.filter(row => row.flow === current.flow)
+  const missing = flow.filter(row => !row.result).length
+  $('count').innerHTML = missing ? `<span class="warn">Пропуски · ${missing} из ${flow.length}</span>` : 'Все карточки внесены'
+  const visible = query ? rows.filter(row => row.athlete.toLowerCase().startsWith(query)) : flow
+  $('list').innerHTML = visible.map(row => `<button data-row="${rows.indexOf(row)}" aria-current="${row === current}">
+    <span class="number">${row.platform}</span>
+    <span>${row.athlete}<small>${query ? 'Поток ' + row.flow + ' · ' : ''}${description(row)}</small></span>
+    <span class="value ${!row.result ? 'warn' : row.result.total === 0 ? 'zero' : ''}">${value(row.result)}</span>
+  </button>`).join('') || '<p>Спортсмен не найден.</p>'
+}
+
+function select(row, message = '') {
+  current = row
+  $('status').textContent = message
+  $('search').value = ''
+  $('flow').value = row.flow
+  renderList()
+  renderEntry()
+  renderImpact()
+  renderHistory()
+  $('entry').querySelector('input,button')?.focus({ preventScroll: true })
+}
+function renderEntry() {
+  const locked = current.flow === 3 && approved && !reviewing
+  const labels = current.mode === 'hands' ? ['Левая рука', 'Правая рука'] : ['Всего подъёмов']
+  $('entry').innerHTML = `<div class="row"><strong>Поток ${current.flow} · Помост ${current.platform}</strong>
+    <span class="muted">${current.flow === 3 ? reviewing ? 'Рабочая копия' : approved ? 'Утверждено' : 'До утверждения' : 'Ввод карточек'}</span></div>
+    <h2>${current.athlete}</h2>
+    <p>${description(current)} · Записано <b>${value(current.result)}</b></p>
+    ${locked ? '<p>Для правки нужно разрешение уполномоченного лица.</p><button id="permit">Разрешить пересмотр</button>' : `
+    <form id="card">
+      <div class="fields">${labels.map(label => `<label>${label}<input inputmode="numeric" autocomplete="off" placeholder="—"></label>`).join('')}</div>
+      <p id="sum" hidden></p>
+      <p role="alert"></p>
+      <div class="actions"><button class="primary">Сохранить · Enter</button>
+        <button type="button" data-mark="Отказ">Отказ</button>
+        <button type="button" data-mark="Не стартовал">Не стартовал</button>
+      </div>
+    </form>`}`
+  if (locked) {
+    $('permit').onclick = () => { freePlay(); openReview() }
+    return
+  }
+  const inputs = [...$('card').querySelectorAll('input')]
+  const fields = () => inputs.map(input => input.value)
+  $('card').oninput = event => {
+    if (event) freePlay()
+    $('card').querySelector('[role=alert]').textContent = ''
+    if (inputs.length === 2) {
+      const result = results.read(fields())
+      $('sum').hidden = false
+      $('sum').textContent = result.hands ? 'Сумма · ' + value(result) : 'Сумма · —'
+    }
+  }
+  $('card').onsubmit = event => {
+    event.preventDefault()
+    const result = results.read(fields())
+    if (typeof result === 'string') {
+      $('card').querySelector('[role=alert]').textContent = result
+      inputs.find(input => !/^\d+$/.test(input.value))?.focus()
+      return
+    }
+    propose(result)
+  }
+  $('card').querySelectorAll('[data-mark]').forEach(button => {
+    button.onclick = () => {
+      freePlay()
+      propose({ mark: button.dataset.mark })
+    }
+  })
+}
+
+function enter(...fields) {
+  if (current.flow === 3 && approved && !reviewing) {
+    $('status').textContent = 'Правка заблокирована. Сначала разрешите пересмотр.'
+    return
+  }
+  $('card').querySelectorAll('input').forEach((input, index) => input.value = fields[index])
+  $('card').oninput()
+  $('card').requestSubmit()
+}
+
+function openReview() {
+  reviewing = true
+  select(current, 'Открыта рабочая копия. Утверждённые итоги сохранены.')
+}
+
+function restore(index) {
+  propose(current.history[index].before, true)
+}
+
+function propose(result, restoring = false) {
+  const previous = current.result
+  if (value(previous) === value(result)) {
+    $('status').textContent = 'Такой результат уже записан.'
+    return
+  }
+  if (!previous && result.total !== 0) {
+    save(result)
+    return
+  }
+  const action = restoring ? 'Восстановить' : previous ? 'Заменить' : 'Подтвердить ноль'
+  $('confirm').innerHTML = `<h2 id="question">${action}?</h2>
+    <p>${current.athlete} · Помост ${current.platform}</p>
+    <p>${description(current)}</p>
+    <h3>${previous ? value(previous) + ' → ' : ''}${value(result)}</h3>
+    ${result.total === 0 ? '<p class="zero">Судья засчитал 0 подъёмов.</p>' : ''}
+    ${previous ? `<label>Основание <select id="basis">
+      <option>Ошибка переноса по карточке</option><option>Изменение решения судей</option>
+    </select></label>
+    <label id="judges" hidden><input type="checkbox" id="agreed"> Судьи подтвердили изменение</label>
+    <label>Причина (необязательно)<input type="text" id="reason" maxlength="160"></label>` : ''}
+    <p role="alert"></p>
+    <div class="actions"><button type="button" id="cancel" autofocus>Отмена</button><button class="primary">${action}</button></div>`
+  if (previous) {
+    $('basis').selectedIndex = current.flow === 3 && approved ? 1 : 0
+    $('basis').onchange = () => {
+      $('judges').hidden = !$('basis').selectedIndex
+      $('agreed').checked = false
+      $('confirm').querySelector('[role=alert]').textContent = ''
+    }
+    $('basis').onchange()
+  }
+  $('cancel').onclick = () => dialog.close()
+  $('confirm').onsubmit = event => {
+    event.preventDefault()
+    if ($('basis')?.selectedIndex && !$('agreed').checked) {
+      $('confirm').querySelector('[role=alert]').textContent = 'Нужно подтверждение судей.'
+      return
+    }
+    const reason = previous ? [$('basis').value, $('reason').value.trim()].filter(Boolean).join(' · ') : ''
+    dialog.close('saved')
+    save(result, reason)
+  }
+  dialog.returnValue = ''
+  dialog.showModal()
+}
+
+function save(result, reason = '') {
+  const index = rows.indexOf(current)
+  const initial = !current.result
+  const time = new Date().toLocaleString('ru-RU')
+  rows[index] = results.recordChange(current, result, time, reason)
+  if (current.flow === 3 && !originalStandings) {
+    originalStandings = results.standings(current.result.total)
+  }
+  const next = initial && results.nextMissing(rows, current)
+  const message = `Помост ${current.platform} · ${current.athlete.split(' ')[0]} · ${value(result)} · Сохранено`
+  select(next || rows[index], message + (initial && !next ? ' · Поток заполнен' : ''))
+  if (initial && !next) $('flow').focus()
+}
+
+function renderHistory() {
+  $('history').hidden = !current.history.length
+  $('history').innerHTML = '<h2>История записи</h2>'
+  current.history.forEach((change, index) => {
+    const line = document.createElement('div')
+    line.className = 'history'
+    line.innerHTML = `<small>${change.time}</small><p><b>${value(change.before)} → ${value(change.after)}</b></p>`
+    if (change.reason) {
+      const note = document.createElement('p')
+      note.textContent = change.reason
+      line.append(note)
+    }
+    if (change.before && value(change.before) !== value(current.result)) {
+      const button = document.createElement('button')
+      button.textContent = 'Восстановить ' + value(change.before)
+      button.onclick = () => {
+        freePlay()
+        restore(index)
+      }
+      line.append(button)
+    }
+    $('history').append(line)
+  })
+}
+
+function renderImpact() {
+  $('impact').hidden = current.flow !== 3
+  if (current.flow !== 3) return
+  const after = results.standings(current.result.total)
+  const before = originalStandings || after
+  const table = (title, key) => {
+    const cell = (ranking, name) => {
+      const index = ranking.findIndex(person => person.name === name)
+      if (index < 0) return 'Без места'
+      return `${ranking[index].score.toLocaleString('ru-RU')} · ${index + 1} место`
+    }
+    return `<h3>${title}</h3><table><thead><tr><th>Спортсмен</th>
+      <th>${approved ? 'Утверждено' : 'До правки'}</th><th>Рабочие итоги</th></tr></thead>
+      <tbody>${['Иванов', 'Петров'].map(name => {
+        const old = cell(before[key], name)
+        const now = cell(after[key], name)
+        return `<tr class="${old === now ? '' : 'changed'}"><td>${name}</td><td>${old}</td><td>${now}</td></tr>`
+      }).join('')}</tbody></table>`
+  }
+  const count = current.result.total
+  $('impact').innerHTML = `<h2>Проверка итогов</h2>
+    <p>Иванов · Толчок 71 · Рывок ${value(current.result)}</p>
+    <p>${count ? '71 + ' + count + ' / 2 = ' + (71 + count / 2).toLocaleString('ru-RU') + ' очков' : 'Суммы двоеборья нет'}</p>
+    ${table('Двоеборье · Очки', 'biathlon')}
+    ${table('Отдельный рывок · Подъёмы', 'snatch')}
+    <small>При равенстве выше спортсмен с меньшим собственным весом. Иванов 79 кг, Петров 78 кг.</small>
+    ${originalStandings ? '<p class="warn">Проверьте командный отбор, нормативы и отпечатанные списки призёров.</p>' : ''}`
+}
+
+document.querySelectorAll('[data-case]').forEach(button => button.onclick = () => start(button.dataset.case))
+$('flow').onchange = () => {
+  freePlay()
+  const flow = rows.filter(row => row.flow === Number($('flow').value))
+  select(flow.find(row => !row.result) || flow[0])
+}
+$('search').oninput = renderList
+$('list').onclick = event => {
+  const button = event.target.closest('[data-row]')
+  if (!button) return
+  freePlay()
+  select(rows[button.dataset.row])
+}
+start('free')
+</script>
+</body>
+</html>
